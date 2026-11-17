@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "slug": "paradox-of-storytelling",
+  "entry_order": 154,
+  "mode": "TOY",
+  "toy_scope": "any real theory, story or how often real anecdotes are wrong",
+  "limitation": "A toy model, our own: a theory that fails by 3 sd in a small share of cases, noisy reports with occasional gross errors, and a re-measurement that checks the details. It illustrates Gelman and Basbøll's two conditions, not how often real stories hold up.",
+  "minutes": 4,
+  "at_a_glance": "The paradox of storytelling: we learn when stories confound our expectations, yet statistics teaches us to seek representative samples. Gelman and Basbøll's resolution is that a good story is anomalous and immutable, and is used to test a theory, not to estimate how common something is.",
+  "practice_context": "A researcher builds a paper around a handful of striking case studies where a well-established theory seems to fail, and a reviewer objects that the cases weren't sampled representatively.",
+  "objectives": [
+    "Predict, in the toy model, how many of the most surprising stories are real anomalies, and how checking their details changes that.",
+    "Distinguish using a story to test a theory from using it to estimate a frequency."
+  ],
+  "prediction": {
+    "prompt": "Make real anomalies rare and gross errors common (Stress). What share of the 30 most surprising stories are real anomalies?",
+    "choices": [
+      "Most of them, as surprising stories usually are",
+      "Few: most of the most striking stories are errors, so checking the details is essential",
+      "Exactly the share in the population"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The most surprising reports are a mix of real anomalies and gross errors; when errors are common and anomalies rare, errors dominate the top.",
+      "Right. Selecting the most surprising cases selects for errors too; only checking (immutability) separates the anomalies that teach something.",
+      "Selecting on surprise concentrates both anomalies and errors far above their population shares."
+    ],
+    "try": "Run Baseline, then Contrast (no gross errors), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Rare failures, rare errors", "values": {"q": 0.01, "errRate": 0.005, "seed": 154},
+     "note": "The page's defaults: the theory fails in 1% of cases, and 0.5% of reports have gross errors."},
+    {"id": "contrast", "label": "No gross errors", "values": {"q": 0.01, "errRate": 0, "seed": 154},
+     "note": "Every report is accurate up to ordinary noise: the most surprising stories are mostly real anomalies."},
+    {"id": "stress", "label": "Very rare failures, common errors", "values": {"q": 0.002, "errRate": 0.03, "seed": 154},
+     "note": "Real anomalies are rare and gross errors common: the most striking stories are mostly errors until checked."}
+  ],
+  "metrics": [
+    {"id": "avg", "label": "Representative sample's average deviation", "unit": "number", "digits": 2, "suffix": "sd", "origin": "Toy-model output",
+     "definition": "Average deviation from the theory in a random sample of 200 cases: the theory looks fine on average."},
+    {"id": "real_top", "label": "Real anomalies among the top 30", "unit": "count", "suffix": "of 30", "origin": "Toy-model output",
+     "definition": "How many of the 30 most surprising reported cases are real failures of the theory."},
+    {"id": "real_kept", "label": "Real anomalies that hold up", "unit": "count", "origin": "Toy-model output",
+     "definition": "Real anomalies among the top 30 whose re-measured deviation is still beyond 2 sd."},
+    {"id": "false_kept", "label": "Non-anomalies that hold up", "unit": "count", "origin": "Toy-model output",
+     "definition": "Cases among the top 30 that aren't real anomalies but still look anomalous when re-measured."}
+  ],
+  "explanation": "A representative sample is dominated by cases where the theory works, so its average can't show where the theory fails. The most surprising reports do contain the real failures, but they also concentrate the gross errors, because a large error is another way to look surprising. Re-measuring the details removes most of the errors and keeps most of the real anomalies: anomalous and immutable, as Gelman and Basbøll put it.",
+  "assumptions": [
+    "10,000 cases; in the chosen share, the truth deviates from the theory by 3 sd.",
+    "Reports add normal noise with sd 1, plus an N(0, 4²) gross error in the chosen share.",
+    "Checking re-measures the case without gross error; a story holds up if the new deviation exceeds 2 sd."
+  ],
+  "boundary": "Without gross errors (Contrast), surprising stories are mostly real; when errors are common (Stress), checking is everything. Stories used this way test whether a theory can be right everywhere; they can't say how often it fails, which is what representative samples are for.",
+  "takeaway": "Learn from anomalies that are surprising and survive scrutiny, and use them to test theories, not to estimate how common things are.",
+  "question": {
+    "prompt": "A striking case seems to contradict a well-established theory. How should a researcher use it?",
+    "choices": [
+      "Discard it, since a single case isn't a representative sample.",
+      "Check its details carefully, and if it holds up, treat it as evidence about where the theory fails.",
+      "Use it to estimate how often the theory fails."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "A single anomaly can't estimate a frequency, but it can show a theory isn't universal; discarding it loses that.",
+      "Right. An anomaly that is immutable (it holds up) tests the theory, which is the job a story can do.",
+      "A selected case says nothing about how common failures are; that needs a representative sample."
+    ]
+  },
+  "apply": {
+    "scenario": "You come across a vivid case that contradicts your field's standard model.",
+    "action": "Verify its details from primary sources or by re-measurement, then ask what the model would have to change to accommodate it, and test that change on representative data."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "The 30 most surprising reported cases (30 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (154).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "rank": "Rank by surprise.",
+      "reported_deviation": "Reported deviation from the theory (sd).",
+      "real_anomaly": "Whether the theory really fails for this case.",
+      "gross_error": "Whether the report has a gross error.",
+      "holds_up": "Whether the case still looks anomalous when re-measured."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const t = stories.top, kept = t.filter(d => d.holdsUp);",
+    "  return {",
+    "    metrics: {avg: stories.avg, real_top: lx.count(t, d => d.real), real_kept: lx.count(kept, d => d.real), false_kept: lx.count(kept, d => !d.real)},",
+    "    rows: t.map(d => ({rank: d.rank, reported_deviation: lx.round(d.report, 4), real_anomaly: d.real, gross_error: d.gross, holds_up: d.holdsUp}))",
+    "  };",
+    "}"
+  ]
+}

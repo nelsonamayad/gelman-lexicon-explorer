@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "slug": "scaffolding",
+  "entry_order": 21,
+  "mode": "STAT",
+  "limitation": "A three-rung scaffold for group means with an empirical-Bayes estimate of the between-group spread. Real scaffolds add predictors, interactions or varying slopes one at a time; this one shows only the logic of comparing neighbouring models.",
+  "minutes": 3,
+  "at_a_glance": "To understand a complex model, fit simpler and richer relatives next to it and compare their results. Seeing which modeling choice moves which estimate is how you learn what the final model is doing.",
+  "practice_context": "Your multilevel model of school test scores gives one small school a much lower estimate than its raw average, and the principal asks why.",
+  "objectives": [
+    "Interpret how group estimates move across a scaffold of complete, no and partial pooling.",
+    "Predict how group size and the true spread between groups set the amount of pooling."
+  ],
+  "prediction": {
+    "prompt": "Make the groups truly very different (Contrast: τ = 1). Compared with Baseline, how far toward complete pooling will the smallest group (n = 2) be pulled?",
+    "choices": [
+      "Further, because big differences need more correction",
+      "About the same share of the way",
+      "Less of the way: when groups really differ, the model trusts each group's own mean more"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Large real differences are a reason to pool less, not more. The model shrinks a group toward the center only to the extent that the groups look alike.",
+      "The share of the way a group moves depends on τ, the spread between groups, so changing τ changes it for every group.",
+      "Right. The share is σ²/n ÷ (τ² + σ²/n). With τ near 1, a group of two keeps much of its own mean; with τ near 0.3, it is pulled most of the way to the center."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress, where groups barely differ."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Modest differences",
+      "values": {
+        "tau": 0.3,
+        "seed": 21
+      },
+      "note": "The page's defaults: ten groups of sizes 2 to 200 whose true means differ by an sd of 0.3."
+    },
+    {
+      "id": "contrast",
+      "label": "Groups really differ",
+      "values": {
+        "tau": 1,
+        "seed": 21
+      },
+      "note": "An sd of 1 between groups: partial pooling stays close to no pooling except for the tiniest groups."
+    },
+    {
+      "id": "stress",
+      "label": "Groups barely differ",
+      "values": {
+        "tau": 0.05,
+        "seed": 21
+      },
+      "note": "Almost no real differences: partial pooling collapses toward complete pooling for nearly every group."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "pull_small",
+      "label": "Smallest group pulled toward the center",
+      "unit": "percent",
+      "origin": "Monte Carlo",
+      "definition": "How far the n = 2 group moves from its own mean toward complete pooling: 0% stays put, 100% goes all the way.",
+      "na": "Undefined if the group's own mean equals the overall mean."
+    },
+    {
+      "id": "pull_big",
+      "label": "Largest group pulled toward the center",
+      "unit": "percent",
+      "origin": "Monte Carlo",
+      "definition": "The same share for the n = 200 group.",
+      "na": "Undefined if the group's own mean equals the overall mean."
+    },
+    {
+      "id": "spread_none",
+      "label": "Spread, no pooling",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Standard deviation of the ten groups' raw means."
+    },
+    {
+      "id": "spread_partial",
+      "label": "Spread, partial pooling",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Standard deviation of the ten partially pooled estimates."
+    }
+  ],
+  "explanation": "Partial pooling weights each group's own mean against the overall mean according to how much information the group has (its size) and how much the groups really differ (τ). Fitting the simpler models next to it shows that trade directly: small groups slide toward complete pooling, large groups stay near their own means.",
+  "assumptions": [
+    "Ten groups with sizes from 2 to 200; true means normal(0, τ); observations have sd 1.",
+    "Complete pooling is the overall weighted mean; no pooling is each group's own mean.",
+    "Partial pooling uses an empirical-Bayes estimate of τ from the same data.",
+    "The scaffold shows point estimates, not their uncertainty."
+  ],
+  "boundary": "When the groups really differ (Contrast), partial pooling stays close to no pooling for all but the tiniest groups; when they hardly differ (Stress), it collapses toward complete pooling. Two rungs agreeing doesn't prove either is right: it may mean the data can't tell the models apart, which is itself worth knowing.",
+  "takeaway": "Understand a model by its neighbours: fit simpler and richer versions and see which choice moves which estimate.",
+  "question": {
+    "prompt": "In a scaffold of complete, no and partial pooling, one group's estimate barely changes between no pooling and partial pooling. What is the most likely reason?",
+    "choices": [
+      "The model is wrong for that group.",
+      "The group is large, so its own data dominate.",
+      "Partial pooling was not applied to that group."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Nothing in that pattern suggests misfit. Stability under pooling is what a well-measured group shows.",
+      "Right. A large group's mean has a small standard error, so the model keeps it nearly where the data put it; the scaffold makes that visible.",
+      "Partial pooling applies to every group; it just moves well-measured groups very little."
+    ]
+  },
+  "apply": {
+    "scenario": "A reviewer asks how much your multilevel model's state estimates depend on pooling.",
+    "action": "Fit complete pooling, no pooling and the multilevel model, plot every state's estimate across the three with point size showing sample size, and report which estimates move most and why."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The empirical-Bayes estimate of τ is the standard method-of-moments version and is not compared with a full multilevel fit.",
+  "data": {
+    "description": "One row per group and model (30 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (21).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "group": "Group label with its size.",
+      "n": "Group size.",
+      "model": "Complete, no or partial pooling.",
+      "estimate": "The group's estimated mean under that model."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const g = k => scaffold.filter(d => d.group.startsWith(k + \" \"));",
+    "  const pull = s => lx.ratio(s[1].est - s[2].est, s[1].est - s[0].est);",
+    "  const sdOf = m => lx.sd(scaffold.filter(d => d.model === m).map(d => d.est));",
+    "  return {",
+    "    metrics: {pull_small: pull(g(\"G1\")), pull_big: pull(g(\"G10\")), spread_none: sdOf(\"2. No pooling\"), spread_partial: sdOf(\"3. Partial pooling\")},",
+    "    rows: scaffold.map(d => ({group: d.group, n: d.n, model: d.model, estimate: lx.round(d.est, 4)}))",
+    "  };",
+    "}"
+  ]
+}

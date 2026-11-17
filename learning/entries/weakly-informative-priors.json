@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "slug": "weakly-informative-priors",
+  "entry_order": 7,
+  "mode": "STAT",
+  "limitation": "The demonstration compares point estimates (posterior modes) only. It shows no prior predictive simulation of outcomes and no posterior intervals, and the data are generated from the very model being fit. A weakly informative prior is a sensible default, not a universal recommendation: in real work the scale comes from substantive knowledge, and conclusions should be checked for sensitivity to it.",
+  "minutes": 5,
+  "at_a_glance": "A weakly informative prior rules out absurd parameter values without pretending to know the answer. In small or separated datasets it keeps estimates finite and sensible; when the data are strong, it barely matters.",
+  "practice_context": "A pilot study with 20 patients and a binary outcome, where one predictor perfectly separates responders from non-responders and the software reports a coefficient of 18 with a standard error of 900.",
+  "objectives": [
+    "Predict when a weakly informative prior changes a logistic-regression slope estimate and when the data overwhelm it.",
+    "Diagnose a prior whose scale is wrong from its consequences: shrinkage toward zero when it is too tight, separation blow-ups when it is too wide."
+  ],
+  "prediction": {
+    "prompt": "Keep the prior sd at 2.5 and the true slope at 1.5. Going from 20 observations per study (Baseline) to 200 (Contrast), what happens to the difference in error between the flat-prior fit and the weakly informative fit?",
+    "choices": [
+      "It almost disappears: with plenty of data the prior hardly matters",
+      "It grows: the prior matters more as data accumulate",
+      "It stays about the same: the prior always adds the same amount"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "With 200 observations separation essentially never happens, the likelihood is sharply curved, and the penalty from an N(0, 2.5) prior moves the estimate very little. The two fits nearly coincide.",
+      "The prior's penalty, β²/2s², stays the same while the log-likelihood grows with the sample size, so the prior's relative influence falls as data accumulate.",
+      "The penalty is fixed but the information in the data grows with n, so the prior's effect on the estimate shrinks. At n = 20 it is what keeps separated datasets from blowing up; at n = 200 there is little left for it to do."
+    ],
+    "try": "Run Baseline, then Contrast. Then try Stress (a prior that is too tight) and Too wide."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Small study, sensible prior",
+      "values": {
+        "n": 20,
+        "trueBeta": 1.5,
+        "priorSd": 2.5,
+        "seed": 13
+      },
+      "note": "The page's defaults: 20 observations per study, a true slope of 1.5 and an N(0, 2.5) prior on the slope. A few datasets are separated, and their flat-prior estimates blow up."
+    },
+    {
+      "id": "contrast",
+      "label": "Large study",
+      "values": {
+        "n": 200,
+        "trueBeta": 1.5,
+        "priorSd": 2.5,
+        "seed": 13
+      },
+      "note": "The same prior with 200 observations per study: the data dominate and both fits agree."
+    },
+    {
+      "id": "stress",
+      "label": "Prior too tight",
+      "values": {
+        "n": 100,
+        "trueBeta": 3,
+        "priorSd": 0.5,
+        "seed": 13
+      },
+      "note": "A true slope of 3 but an N(0, 0.5) prior, which treats slopes beyond about ±1 as unlikely: the prior is wrong about the scale and drags every estimate toward zero."
+    },
+    {
+      "id": "wide",
+      "label": "Prior too wide",
+      "values": {
+        "n": 20,
+        "trueBeta": 1.5,
+        "priorSd": 10,
+        "seed": 13
+      },
+      "note": "An N(0, 10) prior on the slope is much closer to a flat one: it restrains the separated datasets far less, and its error roughly doubles."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "sep_share",
+      "label": "Flat-prior fits that blew up",
+      "unit": "percent",
+      "origin": "Monte Carlo",
+      "definition": "Share of the 200 simulated studies whose flat-prior (maximum likelihood) slope ran past ±20, the sign of separation."
+    },
+    {
+      "id": "rmse_flat",
+      "label": "Error, flat prior",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Root-mean-square error of the flat-prior slope estimates (capped at ±50) around the true slope, in log-odds per standard deviation of x."
+    },
+    {
+      "id": "rmse_wip",
+      "label": "Error, weakly informative",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Root-mean-square error of the N(0, s) posterior-mode estimates around the true slope, in the same units."
+    },
+    {
+      "id": "prior_big",
+      "label": "Prior belief in |slope| > 5",
+      "unit": "percent",
+      "digits": 1,
+      "origin": "Analytical",
+      "definition": "Prior probability that the slope is beyond ±5, from the N(0, s) prior. A slope of 5 per standard deviation of x would move a probability from 8% to 92%, implausibly large for most predictors."
+    }
+  ],
+  "explanation": "With few observations, logistic regression sometimes meets separation: some value of the predictor sorts the 0s from the 1s perfectly, the likelihood keeps rising as the slope grows, and the flat-prior estimate runs off toward infinity. Even a handful of such datasets dominates the flat prior's error. The N(0, s) prior adds a penalty β²/2s² that grows with the slope, so the posterior mode stays finite. When the data are informative, the likelihood is sharply curved and the penalty barely moves the estimate.",
+  "assumptions": [
+    "The predictor is standardized, so the prior sd s is in log-odds per standard deviation of x.",
+    "The slope's prior is normal and centered at zero; the intercept gets a very weak N(0, 10) prior.",
+    "Estimates are posterior modes found by Newton–Raphson and capped at ±50; no full posterior is computed.",
+    "The data come from exactly the logistic model being fit."
+  ],
+  "boundary": "A prior can be wrong about the scale. When the true slope is 3 and the prior sd is 0.5 (Stress), the prior pulls every estimate toward zero, and with 100 observations the weakly informative fit has about twice the flat fit's error. A very wide prior (sd 10) restrains separated datasets much less, so its error roughly doubles compared with sd 2.5. 'Weakly informative' is relative to the units: measure x in years instead of standard deviations and the same s means something else.",
+  "takeaway": "A weakly informative prior encodes the scale of plausible effects: it stabilizes estimates when data are weak, fades when data are strong, and misleads if its scale is wrong.",
+  "question": {
+    "prompt": "Can a prior be weakly informative without being vague about which scales are plausible?",
+    "choices": [
+      "Yes: it can rule out absurd slopes, say beyond ±10, yet stay wide over plausible ones.",
+      "No: to count as weakly informative, a prior must be as flat as it can be.",
+      "Yes, but only if its scale is estimated from the same data, so it cannot be wrong."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The prior's job is to encode the scale of the problem: it is informative about what is absurd and deliberately vague within the plausible range. The scale comes from what the units mean, which is why standardizing predictors helps.",
+      "A flat prior is not weakly informative; it is uninformative about scale, and that is what lets separated datasets produce infinite slopes. Weakly informative priors deliberately say something about scale.",
+      "Choosing the prior's scale from the same data uses the data twice and can hide exactly the problems a prior should guard against. And any prior can be wrong; the Stress scenario shows a prior whose scale is too small."
+    ]
+  },
+  "apply": {
+    "scenario": "You are fitting a logistic regression with a handful of predictors to 40 cases, and one coefficient comes out at 18 with a standard error of 900.",
+    "action": "Standardize the predictors and refit with a weakly informative prior, such as N(0, 2.5), on the coefficients. Report how the estimates change when you halve and double the prior scale; if they move a lot, say so, because the data alone cannot pin that coefficient down."
+  },
+  "advanced": {
+    "question": "In small logistic regressions, how often does maximum likelihood give absurd coefficients, and what does a weakly informative prior change?",
+    "design": "1,000 simulated datasets of 30 observations with a binary and a continuous predictor, true coefficients 1.5 and 0.5.",
+    "estimand": "The coefficient of the binary predictor (true value 1.5).",
+    "assumptions": "Predictors scaled as in Gelman et al. (2008); Cauchy(0, 2.5) priors on coefficients and Cauchy(0, 10) on the intercept, used through the posterior mode.",
+    "evaluation": "Maximum likelihood gives |estimate| > 10 (separation) in about 7% of datasets, the prior in none; the median absolute error falls from 0.70 to 0.61. With 30 observations the prior also pulls estimates toward zero.",
+    "interpretation": "A weakly informative prior keeps estimates finite and sensible in sparse data at the cost of some shrinkage, which fades as data accumulate. Check what a prior implies with a prior predictive simulation.",
+    "script": "learning/applications/weakly-informative-priors.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "reference-tested",
+  "validation_note": "The prior tail probability is checked against R, in the unit tests and on the page; the browser test runs every scenario. The Newton–Raphson fits have not been compared with an independent implementation such as bayesglm.",
+  "data": {
+    "description": "One row per simulated study (200 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (7).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "study": "Study number, 1 to 200.",
+      "n": "Observations per study.",
+      "true_slope": "The true slope, beta.",
+      "prior_sd": "The prior sd s for the weakly informative fit.",
+      "flat_estimate": "Flat-prior slope estimate, capped at ±50.",
+      "wip_estimate": "Posterior-mode slope estimate under the N(0, s) prior."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const flat = studies.filter(d => d.method.startsWith(\"Flat\")).map(d => d.est);",
+    "  const wip = studies.filter(d => !d.method.startsWith(\"Flat\")).map(d => d.est);",
+    "  return {",
+    "    metrics: {",
+    "      sep_share: lx.share(flat, e => Math.abs(e) > 20),",
+    "      rmse_flat: lx.rmse(flat.map(e => e - trueBeta)),",
+    "      rmse_wip: lx.rmse(wip.map(e => e - trueBeta)),",
+    "      prior_big: 2 * (1 - lx.pnorm(5 / priorSd))",
+    "    },",
+    "    rows: flat.map((e, k) => ({study: k + 1, n, true_slope: trueBeta, prior_sd: priorSd, flat_estimate: lx.round(e, 4), wip_estimate: lx.round(wip[k], 4)}))",
+    "  };",
+    "}"
+  ]
+}

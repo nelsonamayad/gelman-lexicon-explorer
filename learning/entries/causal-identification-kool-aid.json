@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "causal-identification-kool-aid",
+  "entry_order": 83,
+  "mode": "STAT",
+  "limitation": "Regression discontinuity with a smooth truth, six standard specifications and the first significant one reported. Randomized experiments and instrumental variables face the same issue with different forks; the simulation shows the RDD case only.",
+  "minutes": 4,
+  "at_a_glance": "The Kool-Aid is believing that any significant estimate from a randomized experiment, instrumental variable or regression discontinuity must be real. Identification handles bias from confounding; it does nothing about noise or analytic flexibility.",
+  "practice_context": "A regression-discontinuity paper reports a significant effect of a policy threshold using a global fourth-degree polynomial, after trying several specifications.",
+  "objectives": [
+    "Predict how analytic flexibility inflates false positives in an identified design, and what more data do and don't fix.",
+    "Diagnose a significant estimate from an identified design as possibly noise plus forking paths."
+  ],
+  "prediction": {
+    "prompt": "Quintuple the sample (Contrast: 1,000 observations), still with no true jump. What happens to the forking-paths false-positive rate?",
+    "choices": [
+      "It stays about the same",
+      "It falls to 5%",
+      "It rises"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Each test stays calibrated at 5% whatever the sample size, so the chance that at least one of six specifications crosses the bar is unchanged; the jumps it finds are just smaller.",
+      "Five percent is each single specification's rate. Choosing among six keeps the combined rate well above that at any sample size.",
+      "More data don't make tests more likely to reject under the null; the combined rate is roughly constant."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a precise outcome)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "200 observations, noisy outcome", "values": {"n": 200, "noiseSd": 1, "seed": 83},
+     "note": "The page's defaults: no true discontinuity, 200 observations, outcome noise sd 1, six specifications to choose from."},
+    {"id": "contrast", "label": "1,000 observations", "values": {"n": 1000, "noiseSd": 1, "seed": 83},
+     "note": "Five times the data: the reported spurious jumps get smaller, but they are reported about as often."},
+    {"id": "stress", "label": "A precise outcome", "values": {"n": 200, "noiseSd": 0.2, "seed": 83},
+     "note": "Much less noise: the spurious jumps become tiny, but forking still produces significant ones at the same rate."}
+  ],
+  "metrics": [
+    {"id": "fpr_single", "label": "False positives, one specification", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Average over the six specifications of the share of 300 null datasets in which that specification is significant."},
+    {"id": "fpr_any", "label": "False positives, any of six", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of datasets in which at least one specification is significant: what an analyst free to choose would find."},
+    {"id": "sig_size", "label": "Average reported jump", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average absolute size of the reported significant jumps; the true jump is 0.",
+     "na": "Undefined when no specification was ever significant."}
+  ],
+  "explanation": "Each specification, on its own, is a calibrated test with about a 5% false-positive rate. But the specifications give different estimates on the same data, and an analyst who reports whichever one works gets several chances. Identification removes confounding bias; it can't stop noise and choice from producing significant estimates of a jump that isn't there.",
+  "assumptions": [
+    "The outcome is a smooth curve in the running variable plus noise; the true jump at the cutoff is zero.",
+    "Six specifications: local linear fits with two bandwidths and global polynomials of order 1 to 4.",
+    "The analyst reports the first specification that is significant.",
+    "300 simulated datasets per setting."
+  ],
+  "boundary": "More data (Contrast) or less noise (Stress) shrink the spurious jumps toward zero but not how often one is found. A single prespecified specification brings the rate back to about 5%; identification is necessary for causal claims, just not sufficient for believing a particular significant estimate.",
+  "takeaway": "An identified design removes confounding, not noise or forking paths; judge its significant estimates like any others.",
+  "question": {
+    "prompt": "A regression-discontinuity paper reports a significant jump using a global quartic polynomial, after trying several specifications. What does the Kool-Aid warning suggest?",
+    "choices": [
+      "The design is identified, so the estimate can be trusted.",
+      "Ask for the prespecified analysis and every specification's result.",
+      "Replace the discontinuity design with an ordinary regression."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Identification addresses confounding; it doesn't protect against reporting the specification that happened to cross the threshold.",
+      "Right. Seeing all the specifications, and which was planned, shows whether the jump is robust or one lucky fork; global high-order polynomials are known to be especially noisy.",
+      "The design is still the right tool for the question; the problem is analytic flexibility, not the design."
+    ]
+  },
+  "apply": {
+    "scenario": "You're analyzing a policy threshold with a regression discontinuity design.",
+    "action": "Prespecify a local linear fit with a data-driven bandwidth, report it alongside a plot of the binned data and the estimates from other reasonable bandwidths, and avoid global high-order polynomials."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "Each single specification's false-positive rate should be near 5%, a built-in check; the regressions use the shared ols helper, unit-tested against R.",
+  "data": {
+    "description": "False-positive rate of each specification and of choosing among them (7 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (83).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "specification": "RDD specification, or any of the six.",
+      "false_positive_rate": "Share of null datasets with a significant jump."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {fpr_single: lx.mean(rdd.rows.slice(0, 6).map(d => d.fpr)), fpr_any: rdd.rows.at(-1).fpr, sig_size: rdd.sigSize},",
+    "  rows: rdd.rows.map(d => ({specification: d.spec, false_positive_rate: d.fpr}))",
+    "})"
+  ]
+}

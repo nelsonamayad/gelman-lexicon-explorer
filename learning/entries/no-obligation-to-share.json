@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "no-obligation-to-share",
+  "entry_order": 150,
+  "mode": "TOY",
+  "toy_scope": "any real author, study or how often real analyses contain errors",
+  "limitation": "A toy model, our own: a base rate of serious errors, sharing rates that may depend on whether an analysis is flawed, and checks that find 70% of errors in shared work. It shows why unshared claims deserve less belief, not how much less in any field.",
+  "minutes": 3,
+  "at_a_glance": "You have no obligation to share your data and code, and I have no obligation to believe anything you write. Sharing lets errors be found, so a checked result earns credibility; and if flawed analyses are shared less often, not sharing is itself evidence.",
+  "practice_context": "A high-profile paper's authors decline to share their data or code, citing proprietary concerns, while its claims are being used to set policy.",
+  "objectives": [
+    "Predict, in the toy model, how a reader's credence in a result depends on whether its data and code were shared and checked.",
+    "Apply the evidential cost of not sharing when deciding how much to trust a claim."
+  ],
+  "prediction": {
+    "prompt": "Suppose flawed and sound analyses are shared equally often (Contrast: both 70%). How credible is an unshared result?",
+    "choices": [
+      "Less than the base rate, as in Baseline",
+      "About the base rate",
+      "More credible than a shared result"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Baseline's penalty comes from flawed analyses being shared less; if sharing doesn't depend on correctness, not sharing carries no signal.",
+      "Right. When sharing is unrelated to quality, an unshared result keeps the base rate of correctness: no worse, but unchecked, so still below a result that survived checking.",
+      "Shared results that survive checking are the most credible; unshared ones never got that chance."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (flawed analyses almost never shared)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Flawed work shared half as often", "values": {"e": 0.25, "sRight": 0.7, "sWrong": 0.35, "seed": 150},
+     "note": "The page's defaults: a quarter of results have serious errors, and their authors share half as often."},
+    {"id": "contrast", "label": "Sharing unrelated to quality", "values": {"e": 0.25, "sRight": 0.7, "sWrong": 0.7, "seed": 150},
+     "note": "Everyone shares at the same rate: not sharing isn't evidence of a flaw, only of not having been checked."},
+    {"id": "stress", "label": "Flawed work almost never shared", "values": {"e": 0.25, "sRight": 0.7, "sWrong": 0.05, "seed": 150},
+     "note": "Authors of flawed analyses nearly always decline: an unshared result is much less likely to be right."}
+  ],
+  "metrics": [
+    {"id": "checked", "label": "Correct, shared and checked", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of results that are correct among those shared with no error found."},
+    {"id": "unshared", "label": "Correct, not shared", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share correct among results whose data and code weren't shared."},
+    {"id": "base", "label": "Correct, base rate", "unit": "percent", "origin": "User choice",
+     "definition": "1 − the base rate of serious errors."},
+    {"id": "n_unshared", "label": "Results not shared", "unit": "count", "suffix": "of 5,000", "origin": "Toy-model output",
+     "definition": "How many results were published without data and code."}
+  ],
+  "explanation": "Two effects make unshared results less credible. Shared results can be checked, and those that survive have had many of their errors removed. And if authors of flawed analyses share less often, then the unshared pile is enriched in flawed work, so its credibility falls below the base rate. A reader who trusts all published results equally ignores both.",
+  "assumptions": [
+    "5,000 results, each with a serious error at the chosen base rate.",
+    "Sound and flawed analyses are shared at the chosen rates.",
+    "Checks find 70% of errors in shared work.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "If sharing doesn't depend on quality (Contrast), not sharing is no evidence of a flaw, though the result is still unchecked. There can be legitimate reasons not to share, such as privacy; the point is about what readers should infer, not a demand on authors.",
+  "takeaway": "Give unshared claims less credence than checked ones: sharing is how results earn belief.",
+  "question": {
+    "prompt": "Two papers make similar claims; one shares data and code that independent analysts have checked, the other shares nothing. How should you weigh them?",
+    "choices": [
+      "Equally, since both passed peer review.",
+      "Trust the unshared one more, since its authors are protective of their work.",
+      "Trust the checked one more, and discount the unshared one, especially if there's no good reason for withholding."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Peer review rarely re-runs analyses; only the shared paper has been checked in that way.",
+      "Protectiveness isn't evidence of correctness; if anything, flawed work tends to be shared less.",
+      "Right. Surviving checks raises credibility, and declining to share forgoes it, and may signal a problem."
+    ]
+  },
+  "apply": {
+    "scenario": "You're about to publish an analysis.",
+    "action": "Post the data (or a synthetic version if privacy requires) and the code that reproduces every number, so readers can check it; when relying on others' work, give extra weight to results that have been independently reproduced."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "({metrics: {checked: share[0].correct, unshared: share[1].correct, base: 1 - e, n_unshared: share[1].n}})"
+  ]
+}

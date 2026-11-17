@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "one-sided-bet",
+  "entry_order": 13,
+  "mode": "DECISION",
+  "limitation": "A stylized lottery with invented prizes. It shows the arithmetic of ignoring one side of a bet, not the psychology of why people play, and dollars are a crude stand-in for what an outcome is worth to someone.",
+  "minutes": 3,
+  "at_a_glance": "The one-sided bet looks only at the attractive side of a decision, like the jackpot, and ignores the costs and risks on the other side. Every action has a downside, and a decision needs the full range of outcomes.",
+  "practice_context": "A hospital considers a screening program because it might catch a rare cancer, without counting the false positives, biopsies and costs it would generate.",
+  "objectives": [
+    "Predict what happens to the typical player when only the jackpot side of a lottery counts.",
+    "Weigh both sides of a decision: compute the expected value from all outcomes, and see why it isn't the whole story for risky bets."
+  ],
+  "prediction": {
+    "prompt": "Make the jackpot much more likely (Stress: 1 in 10,000), so a ticket's expected value is positive. After 20 years of weekly play, will the median player be ahead?",
+    "choices": [
+      "No: most players still lose, while a few big winners carry the average",
+      "Yes: a positive expected value means most players come out ahead",
+      "Yes: everyone ends up ahead"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Over 1,040 tickets a player has only about a 10% chance of any jackpot. The rest pay 2 dollars a week and win small prizes, so the median player is behind even though the average player is far ahead.",
+      "Expected value is an average across players, and here it is driven by a minority of jackpot winners. The typical player, the median, never hits the jackpot.",
+      "Most players never win the jackpot; they lose their ticket money minus small prizes. A positive average hides a skewed distribution."
+    ],
+    "try": "Run Baseline, then Contrast (one year), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "20 years of weekly tickets", "values": {"years": 20, "jackpotOdds": 6, "seed": 30},
+     "note": "The page's defaults: 1,000 people buy a 2-dollar ticket every week for 20 years; the jackpot odds are 1 in a million."},
+    {"id": "contrast", "label": "One year of play", "values": {"years": 1, "jackpotOdds": 6, "seed": 30},
+     "note": "Only 52 tickets each: short-run luck from small prizes leaves more players ahead, but the expected value per ticket is unchanged."},
+    {"id": "stress", "label": "A favorable bet", "values": {"years": 20, "jackpotOdds": 4, "seed": 30},
+     "note": "A jackpot chance of 1 in 10,000 makes the expected value positive, yet the typical player still loses."}
+  ],
+  "metrics": [
+    {"id": "ev", "label": "Expected value per ticket", "unit": "number", "digits": 2, "suffix": "dollars", "origin": "Analytical",
+     "definition": "Every prize times its probability, minus the 2-dollar ticket price."},
+    {"id": "share_ahead", "label": "Players ahead", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of the 1,000 simulated players whose winnings exceed what they spent."},
+    {"id": "median_net", "label": "Median player's net", "unit": "number", "digits": 0, "suffix": "dollars", "origin": "Monte Carlo",
+     "definition": "Net winnings of the middle player after all the years of play."},
+    {"id": "best_net", "label": "Luckiest player's net", "unit": "number", "digits": 0, "suffix": "dollars", "origin": "Monte Carlo",
+     "definition": "Net winnings of the best-off player: the story the one-sided bettor tells."}
+  ],
+  "explanation": "A lottery has a large payoff with a tiny probability and a certain cost every week. The one-sided view counts the jackpot and drops the cost; the full calculation weights every outcome by its probability. Over many weeks the certain costs add up while the jackpot almost never comes, so the typical player loses roughly the expected loss per ticket times the number of tickets.",
+  "assumptions": [
+    "Each ticket costs 2 dollars; prizes are 4 dollars (9%), 50 dollars (0.9%) and a 1-million-dollar jackpot.",
+    "Draws are independent from week to week.",
+    "Players buy one ticket a week and never change behavior.",
+    "Dollars stand in for utility; real choices also involve risk preferences."
+  ],
+  "boundary": "Even when a ticket's expected value is positive (Stress), the median player ends up behind, because the gains are concentrated in a few jackpots. Whether to take such a bet depends on risk preferences, not only the expected value; the fallacy is ignoring one side of the ledger, not taking risks.",
+  "takeaway": "List both sides of every bet: a large possible gain doesn't justify an action without its costs and their probabilities.",
+  "question": {
+    "prompt": "An advocate argues: even if a new screening test probably does nothing, it might save a life, so why not use it? What is the one-sided-bet problem with this argument?",
+    "choices": [
+      "It overstates how often the test saves lives.",
+      "It ignores the costs and harms on the other side, such as false positives.",
+      "It assumes the test works, which only a randomized trial can show."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The advocate may well overstate the benefit, but the fallacy is structural: even a correctly estimated benefit says nothing about the decision until it is set against the costs.",
+      "Right. False positives, unnecessary biopsies, anxiety and money spent are the other side of the bet. Without them, any action with a possible benefit looks good.",
+      "Evidence that the test works matters, but the argument fails even if it does work: it never weighs the benefit against the costs and harms."
+    ]
+  },
+  "apply": {
+    "scenario": "A proposal argues for a new policy because it could prevent a rare but severe harm.",
+    "action": "List the outcomes on both sides, including costs, side effects and what else the money could do, attach rough probabilities and values to each, and compare the full expected value, and the worst plausible case, with the alternatives."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The expected value is a closed-form sum over the stated prizes; the browser test runs every scenario.",
+  "data": {
+    "description": "One row per simulated player (1,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (13).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "player": "Player number.",
+      "net_dollars": "Winnings minus ticket spending after all the years."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {",
+    "    ev: -2 + 1e6 * 10 ** -jackpotOdds + 50 * (0.01 - 10 ** -jackpotOdds) + 4 * 0.09,",
+    "    share_ahead: lx.share(players, d => d.net > 0),",
+    "    median_net: lx.median(players.map(d => d.net)),",
+    "    best_net: lx.max(players.map(d => d.net))",
+    "  },",
+    "  rows: players.map(d => ({player: d.i + 1, net_dollars: d.net}))",
+    "})"
+  ]
+}

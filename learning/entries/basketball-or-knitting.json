@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "basketball-or-knitting",
+  "entry_order": 98,
+  "mode": "TOY",
+  "toy_scope": "how real people learn statistics or how fast they improve",
+  "limitation": "A toy model, our own: a learner adjusts a single decision threshold on scatterplot correlations. It shows why feedback builds judgment and rules alone don't, not how real students learn.",
+  "minutes": 3,
+  "at_a_glance": "Like basketball or knitting, statistics is hard: a skill learned by doing, badly at first, with feedback, not by reading the rules. Knowing the definition of a p-value is not the same as being able to judge whether a pattern is real.",
+  "practice_context": "A team plans a one-day workshop on statistical methods and expects it to make staff able to judge which analyses to trust.",
+  "objectives": [
+    "Predict, in the toy model, how practice with feedback and rules alone compare in judging real patterns from noise.",
+    "Recognize when even practice can't beat the noise in the problem itself."
+  ],
+  "prediction": {
+    "prompt": "Make real patterns very weak (Stress: correlation 0.1). How accurate does the learner with feedback get after 300 judgments?",
+    "choices": [
+      "Close to 100%, given enough practice",
+      "About as accurate as in Baseline",
+      "Little better than chance"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Practice tunes judgment, but it can't create a signal that isn't in the data: a correlation of 0.1 on 20 points looks like noise.",
+      "Baseline's gains came from a signal the learner could learn to read; with a correlation of 0.1, both learners end up near chance.",
+      "Right. Skill is about using the signal well; when there's almost none, nobody can tell real from noise, however much they've practiced."
+    ],
+    "try": "Run Baseline, then Contrast (very slow feedback), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Real patterns of 0.4, steady feedback", "values": {"trueR": 0.4, "lr": 0.01, "seed": 98},
+     "note": "The page's defaults: half the scatterplots have a correlation of 0.4, and each mistake nudges the learner's threshold."},
+    {"id": "contrast", "label": "Feedback that barely registers", "values": {"trueR": 0.4, "lr": 0.001, "seed": 98},
+     "note": "Each mistake moves the threshold only a tenth as much: 300 judgments aren't enough practice to improve much."},
+    {"id": "stress", "label": "Very weak patterns", "values": {"trueR": 0.1, "lr": 0.01, "seed": 98},
+     "note": "Real correlations of only 0.1: practice can't overcome a signal that's barely there."}
+  ],
+  "metrics": [
+    {"id": "fb_late", "label": "With feedback, last 100 judgments", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Accuracy of the learner who practices with feedback, over judgments 201 to 300. Chance is 50%."},
+    {"id": "rules_late", "label": "Rules only, last 100 judgments", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Accuracy of the learner who only read the rules, over the same judgments."},
+    {"id": "fb_early", "label": "With feedback, first 100 judgments", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Accuracy of the learner with feedback over the first 100 judgments, before much practice."}
+  ],
+  "explanation": "Both learners start with the same textbook threshold, which sees patterns almost everywhere. The learner with feedback is told after each judgment whether the pattern was real, and moves the threshold to make fewer of the mistakes they just made, so accuracy climbs block by block. The learner with only the rules never finds out when they're wrong, so they never improve.",
+  "assumptions": [
+    "300 scatterplots of 20 points; half have the chosen correlation, half none.",
+    "The learner calls a pattern real when the absolute sample correlation exceeds a threshold, starting at 0.05.",
+    "With feedback, each mistake moves the threshold by the chosen step; without feedback it never moves.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Feedback has to be frequent enough and strong enough to move judgment (Contrast), and no amount of practice can extract a signal that the data barely contain (Stress). The analogy is about how statistical skill is acquired, not a claim about any particular course.",
+  "takeaway": "Statistical judgment comes from many repetitions with feedback, not from learning the rules; and practice can't create signal that isn't there.",
+  "question": {
+    "prompt": "A colleague can define a p-value perfectly but has rarely analyzed data. What does the basketball-or-knitting analogy suggest?",
+    "choices": [
+      "They need practice with feedback on real analyses before their judgment can be trusted.",
+      "They are ready to judge which studies to trust.",
+      "They should memorize more definitions first."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Knowing the rules is the start; judging whether a pattern is real is a skill that develops through practice with feedback.",
+      "Knowing the definition is like knowing basketball's rules: necessary, but far from being able to play.",
+      "More rules won't build the skill; practice with feedback will."
+    ]
+  },
+  "apply": {
+    "scenario": "You're designing training in data analysis for your team.",
+    "action": "Replace some lecture time with repeated exercises where people make a judgment (is this effect real? is this model adequate?) on simulated data with known answers, and see the answer straight away, many times over."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; cor is unit-tested in tests/stats.test.mjs.",
+  "data": {
+    "description": "Accuracy in each block of 20 judgments for both learners (30 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (98).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "block": "Block of 20 judgments.",
+      "learner": "Practice with feedback, or read the rules only.",
+      "accuracy": "Share of correct judgments in the block."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const acc = (h, lo, hi) => lx.mean(practice.filter(d => d.how === h && d.block >= lo && d.block <= hi).map(d => d.acc));",
+    "  return {",
+    "    metrics: {fb_late: acc(\"Practice with feedback\", 11, 15), rules_late: acc(\"Read the rules only\", 11, 15), fb_early: acc(\"Practice with feedback\", 1, 5)},",
+    "    rows: practice.map(d => ({block: d.block, learner: d.how, accuracy: lx.round(d.acc, 4)}))",
+    "  };",
+    "}"
+  ]
+}

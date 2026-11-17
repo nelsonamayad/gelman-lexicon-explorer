@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "cantors-corner",
+  "entry_order": 69,
+  "mode": "STAT",
+  "limitation": "Gelman's post is about researchers' defensiveness toward criticism; the model-checking simulation is the page's illustration of the habit he recommends, looking for the anomaly. One model, one dataset and four statistics; real model checks are open-ended.",
+  "minutes": 4,
+  "at_a_glance": "Research is about finding the unexpected, and the sweet spot is Cantor's corner: the case your list, or your model, doesn't cover. Researchers who treat criticism as hoops to jump through never get there.",
+  "practice_context": "Your count model reproduces the average number of hospital visits per patient perfectly, and you're tempted to stop checking.",
+  "objectives": [
+    "Predict which features of the data a simple model reproduces and which it misses.",
+    "Choose checks designed to find what a model was not built to capture."
+  ],
+  "prediction": {
+    "prompt": "In Baseline, which of these checks will the fitted Poisson model pass?",
+    "choices": [
+      "The mean",
+      "The share of zeros",
+      "The variance"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The Poisson model is fitted by matching the mean, so it reproduces the mean by construction; that check can't fail and teaches nothing.",
+      "The data have many structural zeros that a single Poisson rate can't produce, so the share of zeros is badly underpredicted.",
+      "A Poisson model forces the variance to equal the mean; these data vary far more, so the variance check fails."
+    ],
+    "try": "Run Baseline, then Contrast (no structural zeros) and Stress (half structural zeros)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "A quarter structural zeros", "values": {"zeroInfl": 0.25, "seed": 69},
+     "note": "The page's defaults: overdispersed counts with 25% structural zeros, fitted with a Poisson model."},
+    {"id": "contrast", "label": "No structural zeros", "values": {"zeroInfl": 0, "seed": 69},
+     "note": "No extra zeros, but the counts are still overdispersed: the variance check still flags the model, while the zeros check becomes milder."},
+    {"id": "stress", "label": "Half structural zeros", "values": {"zeroInfl": 0.5, "seed": 69},
+     "note": "Half the data are structural zeros: several checks fail at once, but the mean check still passes."}
+  ],
+  "metrics": [
+    {"id": "p_mean", "label": "Check p-value: mean", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Share of 400 datasets simulated from the fitted model whose mean is at least the observed mean."},
+    {"id": "p_var", "label": "Check p-value: variance", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same for the variance; values near 0 or 1 flag a misfit."},
+    {"id": "p_zeros", "label": "Check p-value: share of zeros", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same for the share of zeros."},
+    {"id": "p_max", "label": "Check p-value: maximum", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same for the largest count."}
+  ],
+  "explanation": "A Poisson model has one parameter, fitted to match the mean, so the mean check passes by construction. Its variance equals its mean and its share of zeros is fixed by the mean, so data with extra variation or structural zeros fail those checks. The informative checks are the ones aimed at what the model wasn't built to capture.",
+  "assumptions": [
+    "300 counts: structural zeros with the chosen share, otherwise Poisson with gamma-distributed rates.",
+    "The model is a single Poisson rate, fitted by the sample mean.",
+    "Each check compares the observed statistic with 400 datasets simulated from the fitted model (the parameter is not redrawn).",
+    "Values near 0 or 1 indicate the observed statistic is extreme under the model."
+  ],
+  "boundary": "Without structural zeros (Contrast), the zeros check is milder, but the variance still exposes the overdispersion: different checks catch different failures. And a check the model is fitted to, like the mean, can never fail; passing it says nothing about the model.",
+  "takeaway": "Aim your checks at what the model wasn't built to do: that's where you learn something.",
+  "question": {
+    "prompt": "Your model fits the average outcome well. What does the Cantor's-corner habit suggest next?",
+    "choices": [
+      "Report the fit, since the main check passed.",
+      "Check features the model wasn't built to match, such as zeros or extremes.",
+      "Add parameters until every check passes."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "If the model was fitted to the average, matching it was guaranteed; it tells you nothing about the model's limits.",
+      "Right. Look for the anomaly on purpose: the feature the model misses is the most informative thing about it.",
+      "Fitting every statistic by adding parameters hides the anomaly instead of learning from it; first understand what the misfit says."
+    ]
+  },
+  "apply": {
+    "scenario": "You have fitted a model to count data for a report.",
+    "action": "Before reporting, list features the model wasn't fitted to (the share of zeros, the spread, the extremes, patterns over time or groups), compare each with simulations from the fitted model, and describe any misfit and what it suggests about the process."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The mean check passing is a built-in sanity check of the implementation; the browser test runs every scenario.",
+  "editorial_note": "The post's subject is how researchers respond to criticism; applying Cantor's corner to model checking is the page's illustration.",
+  "data": {
+    "description": "Each check's observed statistic and p-value (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (69).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "statistic": "The test statistic.",
+      "observed": "Its value in the data.",
+      "p_value": "Share of model replications at least as large."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const p = name => corner.find(d => d.name === name).p;",
+    "  return {",
+    "    metrics: {p_mean: p(\"Mean\"), p_var: p(\"Variance\"), p_zeros: p(\"Share of zeros\"), p_max: p(\"Maximum\")},",
+    "    rows: corner.map(d => ({statistic: d.name, observed: lx.round(d.obs, 4), p_value: d.p}))",
+    "  };",
+    "}"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "wedding-not-marriage",
+  "entry_order": 60,
+  "mode": "TOY",
+  "toy_scope": "real journals, retractions or how far real corrections spread",
+  "limitation": "A toy model, our own, of attention: identical exponential decay for a paper and its correction, with invented loudness and delay. It shows why late, quiet corrections reach few readers, not how many readers real corrections reach.",
+  "minutes": 3,
+  "at_a_glance": "Scientific journals treat publication like a wedding: one big celebration, then little interest in how things go. Whether a finding holds up, gets corrected or falls apart, the marriage, gets almost no attention.",
+  "practice_context": "A high-profile paper is quietly corrected two years after publication, and news articles keep citing the original result.",
+  "objectives": [
+    "Predict, in the toy model, how the delay and loudness of a correction decide how much of a paper's audience it reaches.",
+    "Identify which changes to correction practice would matter most."
+  ],
+  "prediction": {
+    "prompt": "Make the correction as loud as the original and find the error within 3 months (Stress). How much of the paper's attention has been spent before the correction appears?",
+    "choices": [
+      "Almost all of it, as in Baseline",
+      "Still most of it",
+      "About a third: a fast, loud correction catches most of the audience"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "In Baseline the error surfaced after four half-lives of attention, so 94% was already spent. Three months is half a half-life.",
+      "With a 6-month half-life, only 1 − 2^(−0.5) ≈ 29% of the attention has passed after 3 months.",
+      "Right. After half a half-life, about 29% of the attention is spent; a correction that loud and that early reaches most of the readers the paper will ever have."
+    ],
+    "try": "Run Baseline, then Contrast (a loud but late correction), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Late, quiet correction", "values": {"delay": 24, "loudness": 0.08, "decay": 6},
+     "note": "The page's defaults: the error is found after two years, and the correction gets 8% of the original's fanfare."},
+    {"id": "contrast", "label": "Loud, but late", "values": {"delay": 24, "loudness": 1, "decay": 6},
+     "note": "The correction is as loud as the original but still two years late: by then almost all the attention has passed."},
+    {"id": "stress", "label": "Fast and loud", "values": {"delay": 3, "loudness": 1, "decay": 6},
+     "note": "A journal that treats the marriage like the wedding: the error is found in three months and the correction gets equal billing."}
+  ],
+  "metrics": [
+    {"id": "ratio", "label": "Correction attention ÷ original", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "Total attention to the correction as a share of the attention to the original publication, over ten years."},
+    {"id": "spent_before", "label": "Attention spent before the correction", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of all the attention the paper will get that has passed when the error is found."},
+    {"id": "half_lives", "label": "Delay in attention half-lives", "unit": "number", "digits": 1, "origin": "Toy-model output",
+     "definition": "Months until the error is found divided by the attention half-life."}
+  ],
+  "explanation": "Attention to a paper falls by half every few months. A correction that arrives after several half-lives meets a mostly departed audience, and if it is also quieter than the original, its total reach is a small fraction of the original's. Only speed and prominence together change that.",
+  "assumptions": [
+    "Attention to the paper decays exponentially with the chosen half-life.",
+    "The correction gets its own burst of attention, scaled by its loudness, decaying at the same rate.",
+    "Attention is tracked for ten years (120 months).",
+    "There is no randomness; every number is hypothetical."
+  ],
+  "boundary": "A correction that is loud but late (Contrast) still arrives after most of the attention is gone; one that is fast and loud (Stress) reaches most readers. Journals that actively promote corrections and follow-up work are the counterexample the aphorism implies is rare.",
+  "takeaway": "In the toy model, corrections reach the original audience only if they come fast and loud; the usual late, quiet notice reaches almost nobody.",
+  "question": {
+    "prompt": "A journal wants its corrections to reach the people who read the original papers. Which change does the toy model say matters most?",
+    "choices": [
+      "Adding more peer reviewers before publication.",
+      "Publishing corrections faster and promoting them as loudly as the original.",
+      "Making correction notices longer and more detailed."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Better review might prevent some errors, but the model is about what happens once an error is found; reviewers don't change a correction's reach.",
+      "Right. Reach depends on how much attention is left when the correction appears and how loud it is; both are under the journal's control.",
+      "A more detailed notice that nobody sees reaches no more readers; reach depends on timing and prominence."
+    ]
+  },
+  "apply": {
+    "scenario": "You discover an error in your own published paper.",
+    "action": "Correct it quickly and visibly: post a notice wherever the original was promoted (the press release, social media, talks), contact authors who cited it, and update any datasets or code linked to the paper."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "A deterministic calculator; the share spent before the correction has the closed form 1 − 2^(−delay/half-life). The browser test runs every scenario.",
+  "data": {
+    "description": "Attention to the original and to the correction in each month (242 rows, no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (60).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic'.",
+      "month": "Months since publication.",
+      "kind": "Original publication or Correction.",
+      "attention": "Attention in arbitrary units."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const tot = k => lx.sum(attention.filter(d => d.kind === k).map(d => d.a));",
+    "  return {",
+    "    metrics: {ratio: tot(\"Correction\") / tot(\"Original publication\"), spent_before: 1 - Math.exp(-Math.log(2) / decay * delay), half_lives: delay / decay},",
+    "    rows: attention.map(d => ({month: d.t, kind: d.kind, attention: lx.round(d.a, 4)}))",
+    "  };",
+    "}"
+  ]
+}

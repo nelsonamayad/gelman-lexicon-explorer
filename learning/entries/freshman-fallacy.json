@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "slug": "freshman-fallacy",
+  "entry_order": 43,
+  "mode": "STAT",
+  "limitation": "One randomized experiment with a linear age interaction and a known population age range. Real treatment effects vary with many characteristics at once, and which ones matter is usually unknown, which is exactly why the beginner's question deserves an answer.",
+  "minutes": 3,
+  "at_a_glance": "Just because a beginner might raise a question doesn't make it unimportant. Asking whether a study of college students generalizes is naive-sounding, but whether it matters depends on whether the effect varies with the ways students differ from everyone else.",
+  "practice_context": "A first-year student asks whether a famous psychology experiment, run on 200 undergraduates, tells us anything about older adults.",
+  "objectives": [
+    "Predict how far a student-sample estimate is from the population effect when the effect changes with age.",
+    "Judge when the convenience-sample objection matters and when randomization alone answers it."
+  ],
+  "prediction": {
+    "prompt": "Set the age interaction γ to 0 (Contrast). How will the student-sample estimate compare with the population-average effect?",
+    "choices": [
+      "Much lower than the population effect",
+      "Much higher than the population effect",
+      "About the same, up to noise"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "With γ = 0 everyone has the same effect, so a sample of 18-to-22-year-olds estimates the same thing as a sample of all ages.",
+      "Nothing pushes the estimate up when the effect is the same at every age; only noise separates the two numbers.",
+      "Right. The bias is γ times the difference in average age between sample and population. With γ = 0 it vanishes, and the freshman's worry is answered."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a weak interaction)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Effect fades with age",
+      "values": {
+        "gamma": -0.015,
+        "seed": 43
+      },
+      "note": "The page's defaults: the effect is 0.5 at age 20 and falls by 0.015 a year, so it is much smaller in the average adult."
+    },
+    {
+      "id": "contrast",
+      "label": "No interaction",
+      "values": {
+        "gamma": 0,
+        "seed": 43
+      },
+      "note": "The effect is the same at every age: a student sample is fine for the population average."
+    },
+    {
+      "id": "stress",
+      "label": "Weak interaction",
+      "values": {
+        "gamma": 0.003,
+        "seed": 43
+      },
+      "note": "The effect changes only slightly with age: the bias is real but about the size of the experiment's own standard error, so it would be hard to detect."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "est",
+      "label": "Experiment's estimate",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Difference in mean outcomes between treated and control students aged 18 to 22 (300 per arm, roughly)."
+    },
+    {
+      "id": "pop_effect",
+      "label": "Population-average effect",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Average true effect over 5,000 adults aged 18 to 80."
+    },
+    {
+      "id": "gap",
+      "label": "Estimate minus population effect",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "How far the student experiment is from the quantity a policy for all adults needs."
+    },
+    {
+      "id": "bias_theory",
+      "label": "Expected bias, γ × (20 − 49)",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Analytical",
+      "definition": "The interaction times the difference between the sample's and the population's average ages."
+    }
+  ],
+  "explanation": "Randomization makes the treated and control students comparable, so the experiment estimates the average effect among students without bias. But if the effect changes with age, that average is the effect at age 20, and the population average is the effect at about age 49. The gap is γ times the age difference, and no amount of randomization within the sample removes it.",
+  "assumptions": [
+    "The effect is 0.5 + γ × (age − 20), linear in age.",
+    "The experiment randomizes 600 students aged 18 to 22.",
+    "The population's ages are uniform from 18 to 80.",
+    "Outcomes have noise sd 1."
+  ],
+  "boundary": "With no interaction (Contrast), the student sample is fine for the population average. With a weak interaction (Stress), the bias is real but about the size of the experiment's own standard error (about 0.08), so it would be hard to detect. The question is worth asking, and then answering with evidence about how the effect varies.",
+  "takeaway": "A beginner's question can be the right one: generalizing from a convenience sample depends on whether the effect varies with how the sample differs.",
+  "question": {
+    "prompt": "A reviewer dismisses the question 'but it was only college students' because the study was randomized. When is the reviewer right?",
+    "choices": [
+      "When the effect doesn't vary with the ways students differ from the target population.",
+      "Always: randomization guarantees that results generalize.",
+      "Only when the sample has more than 1,000 participants."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Randomization gives internal validity; generalization also needs the effect not to depend on the characteristics that differ, or a model of how it does.",
+      "Randomization makes groups within the sample comparable; it says nothing about people outside it.",
+      "A bigger student sample estimates the student effect more precisely, but it is still the student effect."
+    ]
+  },
+  "apply": {
+    "scenario": "You're asked whether a trial run on young, healthy volunteers supports a recommendation for all adults.",
+    "action": "List the ways the volunteers differ from the target population, look for evidence (in the trial's subgroups or other studies) that the effect varies with those characteristics, and if it might, model the effect as a function of them and average over the target population."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The expected bias has a closed form, shown next to the simulated gap; the browser test runs every scenario.",
+  "data": {
+    "description": "The true effect at each age from 18 to 80 (63 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (43).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "age": "Age in years.",
+      "true_effect": "The treatment effect at that age."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {est: fresh.est, pop_effect: fresh.popEffect, gap: fresh.est - fresh.popEffect, bias_theory: gamma * (20 - 49)},",
+    "  rows: fresh.curve.map(d => ({age: d.age, true_effect: lx.round(d.tau, 4)}))",
+    "})"
+  ]
+}

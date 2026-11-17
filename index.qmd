@@ -38,7 +38,7 @@ listing:
 [Understand the lexicon and explore it using simulations in your browser.]{.home-lead}
 
 ::: {.home-actions}
-[Start exploring](start-here.qmd){.btn .btn-primary .btn-lg} [Browse all 155](#all-entries){.btn .btn-outline-light .btn-lg} [Surprise me](random.qmd){.home-random}
+[Start exploring](start-here.qmd){.btn .btn-primary .btn-lg} [I want to understand…](problems.qmd){.btn .btn-outline-light .btn-lg} [Browse all 155](#all-entries){.home-random} [Surprise me](random.qmd){.home-random}
 :::
 
 ```{=html}
@@ -47,11 +47,12 @@ listing:
   <span role="listitem"><strong>155</strong> simulations</span>
   <span role="listitem"><strong>3</strong> code languages</span>
 </div>
+<p class="lx-home-progress" hidden></p>
 ```
 
 [An independent homage to the original lexicon · About the project](about.qmd){.home-about}
 
-[Version 0.11, 13 November 2026.]{.site-version}
+[Version 2.0, 26 November 2026.]{.site-version}
 ::::
 
 :::: {.home-feature}

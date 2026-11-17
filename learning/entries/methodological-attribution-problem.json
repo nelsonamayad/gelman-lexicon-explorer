@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "methodological-attribution-problem",
+  "entry_order": 40,
+  "mode": "TOY",
+  "toy_scope": "real statisticians or the merits of particular methods",
+  "limitation": "A toy model of confounding, our own: invented skill and method effects. It shows why credit for good analyses can be misattributed to methods, not how much any real method or statistician contributes.",
+  "minutes": 3,
+  "at_a_glance": "When a skilled statistician produces a good analysis, observers credit the method. Gelman's second meta-principle: much of the value came from the statistician's judgment, and because skilled people favor particular methods, method and skill are confounded.",
+  "practice_context": "A department adopts a fashionable method after seeing excellent analyses by the experts who use it, and the novices' results are disappointing.",
+  "objectives": [
+    "Predict how much credit a naive comparison gives a method when skilled analysts prefer it.",
+    "Identify the comparison that would show whether the method itself deserves the credit."
+  ],
+  "prediction": {
+    "prompt": "Make the choice of method unrelated to skill (Contrast). How will the naive credit compare with the method's true effect of 0.1?",
+    "choices": [
+      "Still far above it",
+      "Close to it",
+      "Below it"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The inflation came from skilled analysts preferring the method. When the method is picked at random, both groups have the same average skill.",
+      "Right. With no link between skill and method, the difference in average quality estimates the method's effect, up to noise.",
+      "Nothing in the model pulls the naive comparison below the truth once skill and method are unrelated."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress, where the method really helps."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Skilled analysts prefer it", "values": {"methodEffect": 0.1, "selection": 2, "seed": 40},
+     "note": "The page's defaults: the method helps a little (0.1), and skilled analysts strongly prefer it."},
+    {"id": "contrast", "label": "Method chosen at random", "values": {"methodEffect": 0.1, "selection": 0, "seed": 40},
+     "note": "Skill has nothing to do with which method an analyst uses: the naive comparison is fair."},
+    {"id": "stress", "label": "The method really helps", "values": {"methodEffect": 1, "selection": 2, "seed": 40},
+     "note": "The method has a large real effect, and skilled analysts still prefer it: the naive credit overstates it, but the method deserves much of it."}
+  ],
+  "metrics": [
+    {"id": "naive", "label": "Naive credit to the method", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average quality of analyses using the method minus that of analyses not using it."},
+    {"id": "adjusted", "label": "Credit after adjusting for skill", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Coefficient on the method in a regression of quality on method and skill."},
+    {"id": "overstatement", "label": "Credit that belongs to skill", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Naive credit minus the method's true effect."}
+  ],
+  "explanation": "Quality depends on skill and, a little, on the method. Because skilled analysts are more likely to use the method, the group using it is more skilled on average, and the naive comparison credits the method with the skill gap. Comparing analysts of similar skill, or randomizing the method, separates the two.",
+  "assumptions": [
+    "Analyst skill is standard normal; quality = method effect × uses method + skill + noise.",
+    "The chance of using the method rises with skill by the chosen strength.",
+    "Adjustment is a regression on method and skill, which assumes skill is measured.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When the method is picked at random (Contrast), the naive comparison is fair. And sometimes the method genuinely drives much of the gain (Stress): the confounding inflates its credit, but the adjusted estimate shows a large real effect. The problem is attributing everything to the method, not crediting methods at all.",
+  "takeaway": "Before crediting a method, ask how much of the success came from the people using it.",
+  "question": {
+    "prompt": "Experts who use method X produce better analyses than people who don't. What would show that X itself deserves the credit?",
+    "choices": [
+      "Comparing analysts of similar skill with and without X, or randomizing X.",
+      "Surveying the experts about which method they prefer.",
+      "Counting how many top journals publish work using X."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Holding skill fixed, or assigning the method at random, breaks the link between who uses X and how good they are.",
+      "Experts' preferences show what skilled people like, which is exactly the confounder; they don't separate the method from the person.",
+      "Publication in top journals tracks who uses X, including their skill; it doesn't isolate the method's contribution."
+    ]
+  },
+  "apply": {
+    "scenario": "Your team is deciding whether to adopt a new modeling approach because the best analysts in the field use it.",
+    "action": "Run a small comparison in which the same analysts, or analysts of similar experience, analyze the same problems with and without the method, and judge it by that rather than by the track record of its champions."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the adjustment uses the shared ols helper, unit-tested against R.",
+  "data": {
+    "description": "One row per simulated analyst (1,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (40).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "analyst": "Analyst number.",
+      "skill": "Standardized skill.",
+      "uses_method": "1 if the analyst uses the fancy method.",
+      "quality": "Quality of the analysis."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {naive: attr.naive, adjusted: attr.adj, overstatement: attr.naive - methodEffect},",
+    "  rows: analysts.map((d, i) => ({analyst: i + 1, skill: lx.round(d.skill, 4), uses_method: d.m, quality: lx.round(d.q, 4)}))",
+    "})"
+  ]
+}

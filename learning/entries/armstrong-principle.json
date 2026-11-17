@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "armstrong-principle",
+  "entry_order": 64,
+  "mode": "TOY",
+  "toy_scope": "real researchers, funders or athletes",
+  "limitation": "A toy model, our own: honest results are normal, and the chance of cheating rises with the shortfall from the promise. Gelman's post is the one-sentence definition; the model, like the examples, illustrates the incentive, not how often anyone cheats.",
+  "minutes": 3,
+  "at_a_glance": "If you push people to promise more than they can deliver, they're motivated to cheat. Institutions that demand overpromising get exaggeration, selective reporting and sometimes misconduct as predictable side effects.",
+  "practice_context": "A grant program funds only proposals that promise transformative effects, in a field where realistic effects are small.",
+  "objectives": [
+    "Predict, in the toy model, how the gap between the promise and the honest effect drives cheating and distorts the reported literature.",
+    "Identify which institutional changes reduce the pressure: realistic targets or less pressure to hit them."
+  ],
+  "prediction": {
+    "prompt": "Lower the promise to the honest average of 0.2 (Contrast), with the same pressure. What happens to cheating?",
+    "choices": [
+      "It falls a lot, though some researchers below the promise still cheat",
+      "It disappears completely",
+      "It rises, since the promise is easier to reach"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Half the honest results still fall below a promise of 0.2, but by less, so fewer cheat; the share drops by more than half.",
+      "With the promise at the average, half the researchers still fall short and some of them cheat; only removing the pressure removes the cheating.",
+      "An easier promise means smaller shortfalls, and in the model the chance of cheating rises with the shortfall."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (no pressure)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Overpromising under pressure", "values": {"promise": 0.5, "kappa": 3, "seed": 64},
+     "note": "The page's defaults: researchers must promise 0.5 when honest effects average 0.2, under moderate pressure."},
+    {"id": "contrast", "label": "Realistic promise", "values": {"promise": 0.2, "kappa": 3, "seed": 64},
+     "note": "The promise matches the honest average: cheating falls, though shortfalls still occur."},
+    {"id": "stress", "label": "No pressure to deliver", "values": {"promise": 0.5, "kappa": 0, "seed": 64},
+     "note": "The same inflated promise, but nothing rides on meeting it, as with independent auditing or funding that doesn't depend on results: nobody cheats."}
+  ],
+  "metrics": [
+    {"id": "cheat_share", "label": "Researchers who cheat", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of 2,000 researchers whose report was faked up to the promise."},
+    {"id": "reported_mean", "label": "Average reported effect", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Mean of the published effects, including faked ones."},
+    {"id": "inflation", "label": "Reported minus honest average", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "How far the reported literature overstates the honest average of 0.2."}
+  ],
+  "explanation": "Each researcher's honest result falls short of the promise by some amount; the bigger the shortfall and the pressure, the more likely they report the promise instead. As the promise rises above what is honestly achievable, cheating spreads, and the reported literature piles up just above the promise, far from the honest results.",
+  "assumptions": [
+    "Honest results are normal with mean 0.2 and sd 0.25.",
+    "A researcher below the promise cheats with probability 1 − exp(−κ × shortfall).",
+    "Cheaters report the promise or slightly above.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Remove the pressure (Stress) and an inflated promise produces no cheating in the model: what matters is that rewards depend on hitting a target people can't honestly reach. Realistic targets (Contrast) or results-independent rewards weaken the mechanism; neither requires assuming that individual researchers are dishonest.",
+  "takeaway": "Demand realistic promises, or decouple rewards from hitting them: overpromising under pressure breeds cheating.",
+  "question": {
+    "prompt": "A funder requires every proposal to promise a 30% improvement when realistic effects are about 5%. What does the Armstrong principle predict?",
+    "choices": [
+      "More ambitious and creative research.",
+      "Better-powered studies.",
+      "Pressure to exaggerate or cut corners to appear to deliver."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Ambition is fine; requiring promises six times larger than realistic effects mostly rewards whoever is willing to report them.",
+      "Studies powered for a 30% effect are badly underpowered for the real 5%, so honest researchers mostly fail.",
+      "Right. When delivery is impossible honestly and rewards depend on it, the institution selects for exaggeration and cheating."
+    ]
+  },
+  "apply": {
+    "scenario": "You're designing evaluation criteria for a research program.",
+    "action": "Base targets on realistic effect sizes from prior work, reward well-designed studies and transparent reporting whatever their results, and have outcomes checked independently of the teams that benefit from them."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "editorial_note": "The source post is the one-sentence definition; the examples and the model are ours.",
+  "data": {
+    "description": "One row per researcher (2,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (64).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "researcher": "Researcher number.",
+      "honest_effect": "The researcher's honest result.",
+      "reported_effect": "What they reported.",
+      "cheated": "true if the report was faked."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const rep = lx.mean(reports.map(d => d.reported));",
+    "  return {",
+    "    metrics: {cheat_share: lx.share(reports, d => d.cheat), reported_mean: rep, inflation: rep - lx.mean(reports.map(d => d.honest))},",
+    "    rows: reports.map((d, i) => ({researcher: i + 1, honest_effect: lx.round(d.honest, 4), reported_effect: lx.round(d.reported, 4), cheated: d.cheat}))",
+    "  };",
+    "}"
+  ]
+}

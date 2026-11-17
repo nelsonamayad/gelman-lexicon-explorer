@@ -23,8 +23,20 @@ then move the sliders and watch it happen.
 ## What you'll find
 
 - **155 entries**, one page each, in the order of Gelman's list. Every page has
-  the same shape: Gelman's definition, *What it is*, *Why it matters*, *How it
-  works*, a simulated example, key takeaways, related entries, and the source.
+  the same shape: Gelman's definition, *At a glance*, the simulation with its
+  guided experiment, *Check your learning*, then *What it is*, *Why it
+  matters*, *How it works*, *Try it in research*, key takeaways, related
+  entries, and the source.
+- **A guided experiment on every page.** Predict what will happen, run three
+  scenarios (Baseline, Contrast, Stress), compare two runs side by side, read
+  why the result comes out as it does and where it stops holding, and answer
+  one question with feedback on every option. Results are labelled with their
+  units and origin (formula, Monte Carlo, toy model or your own choice), and
+  toy models of aphorisms say plainly that they aren't evidence about real
+  institutions. A link copied from the address bar reopens the same
+  experiment, and the settings, results, simulated data and the R and Python
+  code with your settings can be downloaded. Twelve entries add a
+  reproducible base-R mini-study.
 - **An interactive simulation on every page**, written in
   [Observable JS](https://quarto.org/docs/interactive/ojs/) with seeded random
   numbers, so a given seed always reproduces the same picture. Each one is
@@ -39,12 +51,16 @@ then move the sliders and watch it happen.
 - **[Try it in R](https://gelman-lexicon-explorer.netlify.app/r/)**: a few
   simulations rewritten in R that you can edit and run in the browser with
   [webR](https://docs.r-wasm.org/webr/latest/), nothing to install.
-- **Ways in.** A twelve-stop [Start here](https://gelman-lexicon-explorer.netlify.app/start-here.html)
+- **Ways in.** An [I want to understand…](https://gelman-lexicon-explorer.netlify.app/problems.html)
+  page that starts from ten common research problems; a twelve-stop
+  [Start here](https://gelman-lexicon-explorer.netlify.app/start-here.html)
   tour and three shorter tours (for reviewers, survey researchers and Bayesian
   beginners); a level tag on every entry, from introductory to advanced; six
   themes (from *Noise and evidence* to *How science behaves*) and
   five kinds (methods, principles, fallacies, laws and aphorisms, advice); a
-  searchable table of everything; and a random-entry button.
+  searchable table of everything; and a random-entry button. Completed entries
+  are ticked on the tours and listed on a progress page, kept only in your
+  browser.
 - **Source checks.** Each page says whether its explanation was checked
   against the post or paper the entry links to, and where the page goes
   beyond the source it says so.
@@ -89,20 +105,33 @@ project-wide build. GitHub Actions caches the last successful `_site`, runs
 the same incremental selector, and still opens every resulting page in Chrome;
 a cache miss or site-wide change automatically produces a full build.
 
-Before opening a pull request, run the same checks as the workflow:
+Before opening a pull request, run the same checks as the workflow (the
+lesson check needs `pip install jsonschema`; the accessibility check needs
+`npm install` once, for axe-core):
 
 ```bash
 python scripts/check_entries.py          # front matter, sections, chart labels, seeds, links, annotations
-python scripts/check_code.py             # runs every R and Python script
-node --test tests/stats.test.mjs         # unit tests for js/stats.js, against values from R
+python scripts/check_learning.py         # every entry's lesson: schema, uniqueness, generated blocks, version
+python scripts/check_code.py             # runs every R and Python script, webR lab and mini-study
+node --test tests/stats.test.mjs tests/learning.test.mjs tests/learning-reference.test.mjs
 python scripts/render_changed.py --full  # clean release/CI-equivalent build
 python scripts/check_pages.py            # loads every page in headless Chrome
+node tests/browser/lessons.mjs           # every guided lesson, end to end
+node tests/browser/reference.mjs         # page results against reference values from R
+node tests/browser/responsive.mjs        # no sideways scrolling at 360, 390, 768 and 1280 px
+node tests/browser/a11y.mjs              # axe-core, keyboard, reduced motion, failure handling, privacy
+node tests/browser/perf.mjs              # LCP and CLS baselines (recorded, not yet a gate)
 ```
 
+`python scripts/learning_report.py` writes `reviews/learning-coverage.md` from
+the lessons and the saved test outputs (see its docstring).
+
 After adding an entry or changing an entry's theme, kind, related entries,
-simulation cells or scripts, run `python scripts/build_groups.py`: it
-regenerates the theme and kind pages, the home-page cards, the sidebar and
-each entry's code tabs, and makes related-entry links reciprocal.
+simulation cells, scripts or lesson, run `python scripts/build_groups.py`: it
+regenerates the theme and kind pages, the home-page cards, the sidebar, each
+entry's code tabs and its guided-lesson blocks, and makes related-entry links
+reciprocal. A new entry also needs a lesson in `learning/entries/<slug>.json`;
+`_template.qmd` explains what goes in it.
 
 ## How it's built
 
@@ -127,15 +156,27 @@ each entry's code tabs, and makes related-entry links reciprocal.
 | `sims/r/*.R`, `sims/python/*.py` | R and Python versions of each simulation, shown in the code tabs |
 | `js/stats.js`, `tests/` | Shared simulation helpers imported by every entry, and their unit tests |
 | `_sim-tools.html` | Reset, CSV download and run-in-browser buttons under each simulation |
+| `learning/entries/*.json`, `learning/schema.json` | One guided lesson per entry, and the schema it must follow |
+| `js/learning.js`, `_learning.html` | The lesson controller (prediction, scenarios, comparison, quiz, sharing, progress) and its loader |
+| `learning/applications/*.R` | Reproducible base-R mini-studies for twelve entries |
+| `problems.qmd`, `progress.qmd` | The *I want to understand…* page and the reader's progress page |
+| `VERSION`, `CHANGELOG.md` | The site version and what changed in each version |
 | `start-here.qmd`, `tours/*.qmd` | The guided tours |
 | `r/*.qmd` | The *Try it in R* pages (webR) |
 | `themes/*.qmd`, `kinds/*.qmd`, `_sidebar.yml`, `_group-cards.md`, `_kind-cards.md` | Generated by `scripts/build_groups.py`; don't edit by hand |
-| `scripts/` | The incremental renderer, `build_groups.py`, the three checks, and `make_cards.py` (preview cards in `assets/cards/`) |
+| `scripts/` | The incremental renderer, `build_groups.py`, the checks, the coverage report, the release-date script and `make_cards.py` (preview cards in `assets/cards/`) |
 | `_quarto.yml`, `_brand.yml`, `styles.css` | Site structure, brand and styling |
 | `.github/workflows/` | Check-and-publish workflow (Netlify) and a manual alternative (Posit Connect Cloud) |
 | `reviews/` | Full reviews of the site and what was fixed after each |
 
-## For maintainers: publishing
+## For maintainers: releases and publishing
+
+Version numbers count features (see `CHANGELOG.md`). To release, set the
+date with `python scripts/set_release_date.py "1 December 2026"`, which fills
+it into the home page and the changelog, then commit, tag `vX.Y` (annotated)
+and push `main` and the tag. The publish step refuses to deploy while the
+home page still says `RELEASE-DATE`.
+
 
 The workflow in `.github/workflows/publish.yml` restores the last successful
 rendered-site cache, rebuilds only stale pages, checks every resulting page,
@@ -153,8 +194,8 @@ Posit Connect Cloud; its header explains the one-time setup.
 ## Credits and license
 
 Built by [Nelson Amaya D](https://github.com/nelsonamayad) with Claude Fable
-5.1 (Claude Code), Codex (OpenAI Codex) and Gemini (Google Antigravity). The
-About page on the site describes how.
+5.1 (Claude Code), GPT Sol 6.1 (OpenAI Codex) and Argon 4 (Google
+Antigravity). The About page on the site describes how.
 
 - Code (the simulations, `js/stats.js`, the scripts and workflows): [MIT](LICENSE).
 - Explanations written for this site: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

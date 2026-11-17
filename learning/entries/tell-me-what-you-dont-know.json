@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "tell-me-what-you-dont-know",
+  "entry_order": 49,
+  "mode": "DECISION",
+  "limitation": "A toy model of elicitation, our own: overconfidence is a single factor, and asking the question raises it by a fixed share. It illustrates why asking about unknowns can improve calibration, not how much it does for real experts.",
+  "minutes": 3,
+  "at_a_glance": "Instead of asking an expert what they know, ask what they don't know. The answer shows the edges of their knowledge, the shaky assumptions and missing data, and tends to widen overconfident intervals toward honest ones.",
+  "practice_context": "A consultant gives you a revenue forecast with a narrow 90% interval and no list of what could go wrong.",
+  "objectives": [
+    "Predict how asking about unknowns changes the coverage of an overconfident expert's intervals in the toy model.",
+    "Choose questions that bring out the assumptions behind a confident estimate."
+  ],
+  "prediction": {
+    "prompt": "Make the expert calibrated to begin with (Contrast: k = 1). What does asking what they don't know do to their intervals' coverage?",
+    "choices": [
+      "Pushes it far above 90%",
+      "Lowers it below 90%",
+      "Little: a calibrated expert's intervals already cover about 90%"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "In the model, the question moves k toward 1; an expert already at 1 doesn't move, so the intervals don't widen further.",
+      "The question never narrows intervals in the model; it can only make an overconfident expert less so.",
+      "Right. The question helps by correcting overconfidence; with nothing to correct, coverage stays near the nominal 90%."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (the question doesn't help)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Overconfident expert, helpful question", "values": {"k": 0.5, "prompt": 0.6, "seed": 49},
+     "note": "The page's defaults: the expert's intervals are half as wide as they should be, and the question closes 60% of that gap."},
+    {"id": "contrast", "label": "Calibrated expert", "values": {"k": 1, "prompt": 0.6, "seed": 49},
+     "note": "The expert's intervals are already the right width: there's no overconfidence for the question to fix."},
+    {"id": "stress", "label": "The question doesn't help", "values": {"k": 0.5, "prompt": 0, "seed": 49},
+     "note": "The expert answers the question without changing any interval: asking alone isn't enough if the answers aren't used."}
+  ],
+  "metrics": [
+    {"id": "cov_before", "label": "Coverage, initial intervals", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of 200 questions where the truth falls in the expert's stated 90% interval."},
+    {"id": "cov_after", "label": "Coverage after asking", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same share after the expert is asked what they don't know."},
+    {"id": "cov_theory", "label": "Expected initial coverage", "unit": "percent", "origin": "Toy-model output",
+     "definition": "2Φ(1.645k) − 1: the coverage an overconfidence factor k implies in the model."}
+  ],
+  "explanation": "An overconfident expert states intervals k times as wide as their real uncertainty, so they miss the truth far more than 10% of the time. Asking about unknowns makes them list sources of error they left out, which widens the intervals toward the honest width and raises coverage toward 90%.",
+  "assumptions": [
+    "Each question's true uncertainty varies; the expert's stated half-width is 1.645 × k × that uncertainty.",
+    "Asking what they don't know raises k by the chosen share of the gap to 1.",
+    "The expert's point estimates are unbiased; only the widths are wrong.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "A calibrated expert (Contrast) gains nothing from the question, and an expert who lists unknowns without widening any interval (Stress) gains nothing either. The question helps only when it changes what is reported, not when it is a ritual.",
+  "takeaway": "Ask experts what they don't know: the answer marks the edges of their knowledge and widens overconfident intervals.",
+  "question": {
+    "prompt": "You're about to rely on a consultant's forecast with a tight interval. Which question is most likely to improve its calibration?",
+    "choices": [
+      "What would have to be true for this forecast to be badly wrong?",
+      "How confident are you, on a scale of 1 to 10?",
+      "Can you give me a more precise estimate?"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. It asks about the unknowns directly: the assumptions that could fail and the scenarios the interval ignores.",
+      "A self-rating of confidence usually just restates the overconfidence; it doesn't bring out the sources of error.",
+      "Asking for more precision pushes the interval the wrong way, rewarding overconfidence."
+    ]
+  },
+  "apply": {
+    "scenario": "Your team is presenting a model's forecast to decision-makers.",
+    "action": "Add a section listing what the model doesn't know (untested assumptions, unmodeled sources of variation, questions the data can't answer), and widen or qualify the intervals for each one that could plausibly matter."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The expected coverage has a closed form shown next to the simulated one; the browser test runs every scenario.",
+  "data": {
+    "description": "One row per forecasting question (200 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (49).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "question": "Question number.",
+      "error": "Truth minus the expert's estimate.",
+      "halfwidth_before": "Half-width of the initial 90% interval.",
+      "halfwidth_after": "Half-width after asking what they don't know."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {cov_before: lx.share(elicit, d => d.coverBefore), cov_after: lx.share(elicit, d => d.coverAfter), cov_theory: 2 * lx.pnorm(1.645 * k) - 1},",
+    "  rows: elicit.map(d => ({question: d.q + 1, error: lx.round(d.truth, 4), halfwidth_before: lx.round(d.before, 4), halfwidth_after: lx.round(d.after, 4)}))",
+    "})"
+  ]
+}

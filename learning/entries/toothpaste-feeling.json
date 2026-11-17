@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "slug": "toothpaste-feeling",
+  "entry_order": 92,
+  "mode": "TOY",
+  "toy_scope": "real readers, real writers or the persuasiveness of any particular term",
+  "limitation": "A toy model, our own: jargon adds a fixed boost to ratings, larger for weak explanations and smaller for expert readers. It echoes research on the seductive allure of scientific explanations without reproducing any study.",
+  "minutes": 3,
+  "at_a_glance": "A spoonful of jargon works like the tingle in toothpaste: it does nothing, but it feels like something is happening. Technical vocabulary added to a claim can make it seem rigorous without adding information.",
+  "practice_context": "A press release describes a finding as based on a robust Bayesian machine-learning pipeline, without saying what the model was or how it was checked.",
+  "objectives": [
+    "Predict, in the toy model, how jargon shifts ratings of weak and strong explanations, and for whom.",
+    "Judge whether technical vocabulary in a claim adds information or only the feeling of rigor."
+  ],
+  "prediction": {
+    "prompt": "With readers who can judge the content themselves (Stress: expertise 1), what does jargon do to their ratings of bad explanations?",
+    "choices": [
+      "Raises them as much as before",
+      "Nothing: readers who can evaluate the content aren't swayed",
+      "Lowers them sharply"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "In the model, expertise cancels the tingle: readers who can judge the content rate the explanation on its quality.",
+      "Right. The jargon boost works on readers who can't evaluate the claim; for experts it adds nothing, good or bad.",
+      "The model has no penalty for jargon; expert readers simply ignore it."
+    ],
+    "try": "Run Baseline, then Contrast (heavy jargon), then Stress (expert readers)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Some jargon, lay readers", "values": {"tingle": 1, "expertise": 0, "seed": 92},
+     "note": "The page's defaults: a moderate jargon boost, read by people who can't evaluate the content."},
+    {"id": "contrast", "label": "Heavy jargon", "values": {"tingle": 2, "expertise": 0, "seed": 92},
+     "note": "Twice the boost: bad explanations dressed in jargon outscore good plain ones."},
+    {"id": "stress", "label": "Expert readers", "values": {"tingle": 1, "expertise": 1, "seed": 92},
+     "note": "Readers who can judge the content: the jargon does nothing to their ratings."}
+  ],
+  "metrics": [
+    {"id": "bad_plain", "label": "Bad explanations, plain", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average rating of bad explanations without jargon."},
+    {"id": "bad_jargon", "label": "Bad explanations, with jargon", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average rating of bad explanations with jargon."},
+    {"id": "good_plain", "label": "Good explanations, plain", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average rating of good explanations without jargon."},
+    {"id": "bad_accuracy", "label": "Accuracy of bad explanations", "unit": "percent", "origin": "Toy-model output",
+     "definition": "How often the bad explanations with jargon are actually right; jargon doesn't change it."}
+  ],
+  "explanation": "In the model, an explanation's rating is its quality plus a jargon boost; its accuracy depends only on quality. So jargon can only move ratings, never accuracy, and it moves them most for weak explanations read by people who can't evaluate them, which are exactly the cases that most need scrutiny.",
+  "assumptions": [
+    "2,000 explanations, half with jargon; quality is standard normal and 'good' means above 0.",
+    "Jargon raises ratings by the boost for bad explanations, 40% of it for good ones, scaled down by expertise.",
+    "Good explanations are right 85% of the time, bad ones 30%, with or without jargon.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Expert readers (Stress) aren't swayed, and some technical terms add real precision (a defined estimand, a named model); the problem is vocabulary that signals rigor without carrying information. Readers can't always tell which is which, which is why writers should define their terms.",
+  "takeaway": "Jargon can make a claim feel rigorous without making it right; judge the content, and define your own terms.",
+  "question": {
+    "prompt": "A methods section says the authors used a robust Bayesian machine-learning pipeline, without describing the model. How should that phrase affect your trust?",
+    "choices": [
+      "It shouldn't: the words add no information about whether the analysis is sound.",
+      "More trust, since the methods sound advanced.",
+      "Less trust, since technical words always signal a weak paper."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Without the model, the checks and the data, the phrase is the tingle: it says something is happening without saying what.",
+      "That's the toothpaste feeling: advanced-sounding words raise trust without any evidence that the analysis is good.",
+      "Jargon isn't evidence of a weak paper either; it is no evidence at all. Ask for the details."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing the abstract of a paper that used a hierarchical Bayesian model.",
+    "action": "Replace each technical label with what it does (partially pooled estimates across 50 states, for example), and keep a term only where it adds precision readers need, defining it at first use."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Average rating and accuracy by explanation quality and jargon (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (92).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "quality": "Good or bad explanation.",
+      "jargon": "Plain or with jargon.",
+      "rating": "Average reader rating.",
+      "accuracy": "Share that are actually right."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const g = (q, j, k) => summary.find(d => d.good === q && d.jargon === j)[k];",
+    "  return {",
+    "    metrics: {bad_plain: g(\"Bad explanation\", \"Plain\", \"rating\"), bad_jargon: g(\"Bad explanation\", \"With jargon\", \"rating\"), good_plain: g(\"Good explanation\", \"Plain\", \"rating\"), bad_accuracy: g(\"Bad explanation\", \"With jargon\", \"accuracy\")},",
+    "    rows: summary.map(d => ({quality: d.good, jargon: d.jargon, rating: lx.round(d.rating, 4), accuracy: lx.round(d.accuracy, 4)}))",
+    "  };",
+    "}"
+  ]
+}

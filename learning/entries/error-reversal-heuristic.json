@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "error-reversal-heuristic",
+  "entry_order": 144,
+  "mode": "TOY",
+  "toy_scope": "the black-utensils study or how often real errors are caught",
+  "limitation": "A toy model, our own: errors of random sign in 30% of studies, caught with different probabilities depending on whether they help the story. It shows how asymmetric checking biases a literature, not how biased any real one is.",
+  "minutes": 3,
+  "at_a_glance": "The error-reversal heuristic: when an error is found and someone says it doesn't change the conclusion, ask how you would have reacted if the mistake had gone the other way. Errors that help the story get less scrutiny, so they survive.",
+  "practice_context": "A widely reported study turns out to be off by a factor of 10 in a key comparison, and its authors say the error doesn't affect their recommendations.",
+  "objectives": [
+    "Predict, in the toy model, how unequal checking of convenient and inconvenient errors biases a literature even when errors are unbiased.",
+    "Apply the heuristic: ask whether your reaction to an error depends on its direction."
+  ],
+  "prediction": {
+    "prompt": "Suppose convenient and inconvenient errors are caught equally often (Contrast: both 50%). Is the published literature biased?",
+    "choices": [
+      "No, the errors cancel on average",
+      "Yes, as much as in Baseline",
+      "Yes, in the opposite direction"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The bias comes from the asymmetry in checking; with equal catch rates, the surviving errors are as likely to go one way as the other.",
+      "Baseline's bias comes from catching inconvenient errors four times as often; remove the asymmetry and the bias goes with it.",
+      "Equal checking doesn't favor either direction."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (convenient errors never caught)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Inconvenient errors checked harder", "values": {"pConv": 0.2, "pInconv": 0.8, "seed": 144},
+     "note": "The page's defaults: errors that help the story are caught 20% of the time, those that hurt it 80%."},
+    {"id": "contrast", "label": "Equal scrutiny", "values": {"pConv": 0.5, "pInconv": 0.5, "seed": 144},
+     "note": "Errors are checked the same way whatever their direction: no bias."},
+    {"id": "stress", "label": "Convenient errors never caught", "values": {"pConv": 0, "pInconv": 1, "seed": 144},
+     "note": "Every inconvenient error is fixed and every convenient one survives: the maximum bias."}
+  ],
+  "metrics": [
+    {"id": "pub_mean", "label": "Average published estimate", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Average of 3,000 published estimates of an effect that is truly zero."},
+    {"id": "conv_share", "label": "Surviving errors that help the story", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of uncaught errors that push toward the desired conclusion.",
+     "na": "Undefined if no error survives."},
+    {"id": "predicted", "label": "Bias predicted by the formula", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "0.3 × E|error| × (p_inconvenient − p_convenient)/2, with E|error| = 0.6 × √(2/π)."}
+  ],
+  "explanation": "Errors are equally likely to push either way, so before checking they average zero. But inconvenient errors are hunted down and fixed while convenient ones slip through, so the errors that remain mostly push in the desired direction. Each surviving error may be an honest mistake; the bias comes from where people look.",
+  "assumptions": [
+    "3,000 studies of an effect that is truly zero, each estimated with noise of sd 0.2.",
+    "30% of studies contain an error, normal with sd 0.6.",
+    "Positive errors help the story and are caught with the first probability; negative ones with the second.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "With equal scrutiny (Contrast), errors don't bias the literature on average. The heuristic is a personal check, not a statistical correction: imagining the error reversed reveals whether your judgment of its importance depends on its direction.",
+  "takeaway": "Before saying an error doesn't matter, ask whether you'd say the same if it had gone the other way.",
+  "question": {
+    "prompt": "You find an error that, once fixed, makes your main estimate slightly weaker but still significant. What does the heuristic suggest?",
+    "choices": [
+      "Report the correction prominently, as you would if it had strengthened the result.",
+      "Fix it quietly; it doesn't change the conclusion.",
+      "Leave it, since the conclusion holds either way."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Treating errors the same whichever way they go is what keeps a literature from drifting toward convenient results.",
+      "If an error that strengthened the result would have been announced, a weakening one deserves the same visibility.",
+      "Leaving known errors in place is exactly how convenient errors accumulate."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing your own analysis before submission.",
+    "action": "Check results that confirm your hypothesis as hard as you'd check ones that contradict it, for example by having a colleague re-run the analysis blind to the expected direction."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "{",
+    "  const errs = reversal.map(d => d.published - d.honest).filter(e => e !== 0);",
+    "  return {metrics: {pub_mean: lx.mean(reversal.map(d => d.published)), conv_share: lx.share(errs, e => e > 0), predicted: 0.3 * 0.6 * Math.sqrt(2 / Math.PI) * (pInconv - pConv) / 2}};",
+    "}"
+  ]
+}

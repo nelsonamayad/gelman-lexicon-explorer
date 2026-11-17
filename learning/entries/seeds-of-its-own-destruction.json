@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "seeds-of-its-own-destruction",
+  "entry_order": 112,
+  "mode": "DECISION",
+  "limitation": "Normal data and a crude rule (bars with over 400 points hide their noise, under 8 drown the shape). The thresholds are our own; the right choice depends on the data and on what the graph is for.",
+  "minutes": 3,
+  "at_a_glance": "Any graph should contain the seeds of its own destruction: enough visible noise to show how far it can be trusted. Gelman prefers a histogram with bins narrow enough that bar-to-bar jitter shows the uncertainty, without confidence bands.",
+  "practice_context": "A dashboard shows a smooth histogram of 10,000 response times with 20 bins, and readers interpret every small bump as a real feature.",
+  "objectives": [
+    "Predict how bin width and sample size determine whether a histogram's noise is visible.",
+    "Choose a bin width that shows both the shape and its own uncertainty."
+  ],
+  "prediction": {
+    "prompt": "Keep 40 bins but increase the sample to 10,000 (Contrast). What happens to the visible bar-to-bar noise?",
+    "choices": [
+      "It stays the same",
+      "It grows, because there's more data",
+      "It shrinks until the graph looks more certain than it is"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Relative noise in a bar falls like one over the square root of its count; ten times the data makes it about three times smaller.",
+      "More data mean more points per bar, and relative noise shrinks as counts grow.",
+      "Right. With about 800 points per central bar the jitter is about 3.5%, too small to see; narrower bins would let the graph show its own noise again."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (200 bins, 100 points)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "40 bins, 1,000 points", "values": {"bins": 40, "n": 1000, "seed": 112},
+     "note": "The page's defaults: about 80 points per central bar, so the shape is clear and the jitter visible."},
+    {"id": "contrast", "label": "40 bins, 10,000 points", "values": {"bins": 40, "n": 10000, "seed": 112},
+     "note": "Ten times the data with the same bins: the noise disappears and the graph looks more certain than it is."},
+    {"id": "stress", "label": "200 bins, 100 points", "values": {"bins": 200, "n": 100, "seed": 112},
+     "note": "Too many bins for too little data: the noise swamps the shape."}
+  ],
+  "metrics": [
+    {"id": "per_bin", "label": "Points per central bar", "unit": "number", "digits": 0, "origin": "Analytical",
+     "definition": "Expected count in a central bin: sample size × bin width × the normal density at 0."},
+    {"id": "wobble", "label": "Relative noise in a central bar", "unit": "percent", "origin": "Analytical",
+     "definition": "1/√count, the typical relative size of a bar's sampling noise."},
+    {"id": "central_obs", "label": "Count in the central bar (this sample)", "unit": "count", "origin": "Monte Carlo",
+     "definition": "Observed count in the bin at or just right of 0."},
+    {"id": "verdict", "label": "Verdict", "unit": "text", "origin": "Analytical",
+     "definition": "Our rule: over 400 points per bar hides the noise, under 8 drowns the shape, anything between shows both."}
+  ],
+  "explanation": "Each bar's count has sampling noise of about √count, so its relative noise is about 1/√count. Wide bins or large samples put hundreds of points in each bar and the noise becomes invisible, so readers take every bump as real. Very narrow bins leave a handful of points per bar and the noise hides the shape. In between, the jitter between neighboring bars is a built-in display of uncertainty.",
+  "assumptions": [
+    "The data are standard normal draws.",
+    "Bins are equal-width between −4 and 4.",
+    "The thresholds of 400 and 8 points per bar are our own."
+  ],
+  "boundary": "A histogram used only to show a well-established shape to a lay audience may not need visible noise; one used to judge features of new data does. The same idea extends to other graphs: show raw points behind a fitted curve, or replicated data beside the observed.",
+  "takeaway": "Let a graph show its own noise: choose bins (or show raw data) so readers can see how much to trust the details.",
+  "question": {
+    "prompt": "You have 50,000 observations and a 20-bin histogram that looks perfectly smooth. What does the principle suggest?",
+    "choices": [
+      "Use many more bins, so the jitter shows how much detail is noise.",
+      "Keep it: a smooth histogram means an accurate one.",
+      "Use fewer bins to make it even smoother."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With so much data per bar, the noise is invisible; narrower bins reveal real features and show how big the noise is.",
+      "Smoothness here comes from averaging, which also hides any real detail and gives no cue about uncertainty.",
+      "Fewer bins hide even more detail and make the graph look even more certain than it is."
+    ]
+  },
+  "apply": {
+    "scenario": "You're making a histogram for an exploratory analysis.",
+    "action": "Try several bin widths and choose the narrowest one at which the overall shape is still clear, so the jitter shows the noise; for large samples, that means many more bins than the software default."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the expected count is a simple closed form.",
+  "outcome": [
+    "{",
+    "  const perBin = n * (8 / bins) * 0.3989;",
+    "  const i = Math.floor(bins / 2), lo = -4 + 8 * i / bins, hi = -4 + 8 * (i + 1) / bins;",
+    "  return {metrics: {per_bin: perBin, wobble: 1 / Math.sqrt(perBin), central_obs: lx.count(Array.from(sample), v => v >= lo && v < hi), verdict: perBin > 400 ? \"Noise invisible: the graph looks more certain than it is\" : perBin < 8 ? \"Noise swamps the shape\" : \"Shape clear and noise visible\"}};",
+    "}"
+  ]
+}

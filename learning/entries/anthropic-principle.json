@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "anthropic-principle",
+  "entry_order": 119,
+  "mode": "TOY",
+  "toy_scope": "the actual distribution of effect sizes in any field",
+  "limitation": "A toy model, our own: effects spread evenly on the log scale over five orders of magnitude, a detection threshold from an approximate power rule, and a fixed naked-eye threshold. It shows why studied effects fall in a window, not where any field's window lies.",
+  "minutes": 3,
+  "at_a_glance": "The phenomena we can successfully study in statistics are neither too small nor too large. Effects too small can't be detected with feasible data; effects too large are obvious without statistics. Statistical work happens in between.",
+  "practice_context": "A study uses an elaborate statistical method to find that a subtle intervention has a huge effect, one that should have been obvious to anyone watching.",
+  "objectives": [
+    "Predict, in the toy model, how sample size and the naked-eye threshold set the window where statistics is needed.",
+    "Recognize when a claimed effect lies outside the window and deserves suspicion."
+  ],
+  "prediction": {
+    "prompt": "Suppose samples can be at most 10 and effects of 0.5 sd are already visible by eye (Stress). How much statistics territory is left?",
+    "choices": [
+      "About the same as Baseline",
+      "None: anything large enough to detect is already obvious",
+      "More than Baseline"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With 10 observations you can only detect effects of about 0.9 sd, which are above the naked-eye threshold of 0.5.",
+      "Right. The detection threshold rises above the naked-eye threshold, so the window closes: there is nothing left that statistics is both able and needed to find.",
+      "Smaller samples and a lower naked-eye threshold both shrink the window, from opposite ends."
+    ],
+    "try": "Run Baseline, then Contrast (samples up to a million), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Samples up to 1,000", "values": {"nMax": 3, "obvious": 2, "seed": 119},
+     "note": "The page's defaults: samples up to 1,000, and effects above 2 sd obvious without statistics."},
+    {"id": "contrast", "label": "Samples up to a million", "values": {"nMax": 6, "obvious": 2, "seed": 119},
+     "note": "Huge samples push the detection limit down, widening the window to much smaller effects."},
+    {"id": "stress", "label": "Tiny samples, obvious effects", "values": {"nMax": 1, "obvious": 0.5, "seed": 119},
+     "note": "Samples of at most 10, and effects of 0.5 sd visible by eye: the window closes."}
+  ],
+  "metrics": [
+    {"id": "stat", "label": "Statistics territory", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of phenomena large enough to detect and too small to see without statistics."},
+    {"id": "small", "label": "Too small to detect", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share below the detection threshold at the largest feasible sample size."},
+    {"id": "obvious_share", "label": "Obvious without statistics", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share above the naked-eye threshold."},
+    {"id": "detect", "label": "Smallest detectable effect", "unit": "number", "digits": 3, "suffix": "sd", "origin": "Toy-model output",
+     "definition": "2.8/√n at the largest sample size: the effect detectable with about 80% power."}
+  ],
+  "explanation": "Detection needs the effect to be a few standard errors from zero, and the smallest standard error you can afford is set by the largest feasible sample. Above some size, effects are visible without any analysis. Phenomena in between are the ones statistics is both able and needed to study, so they are the ones that fill statistical journals.",
+  "assumptions": [
+    "4,000 phenomena with effects spread evenly on the log scale from 0.0001 to 10 sd.",
+    "An effect is detectable if it exceeds 2.8/√n at the largest feasible n.",
+    "Effects above the naked-eye threshold need no inference.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Bigger samples (Contrast) widen the window downward; noisy settings with small samples (Stress) can close it. The suspicion the principle supports is about claims outside the window, especially huge effects that only an elaborate analysis could find; it doesn't say small effects are unimportant.",
+  "takeaway": "Be suspicious of huge effects that only fancy statistics could find: a truly huge effect would have been noticed without them.",
+  "question": {
+    "prompt": "A paper reports that a brief online exercise doubled students' grades, an effect found only after a complex adjustment. What does the anthropic principle suggest?",
+    "choices": [
+      "The complex method must have been needed to reveal it.",
+      "Accept it, since it's statistically significant.",
+      "Be suspicious: an effect that large should have been obvious without the adjustment."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "A doubling of grades would show up in simple comparisons; needing a complex method to find it is the warning sign.",
+      "Significance doesn't address the mismatch: the claimed size puts it outside the window where statistics is needed.",
+      "Right. A huge effect that only appears after an elaborate analysis is outside the anthropic window, which suggests something went wrong."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing a study that claims a large effect found with an elaborate method.",
+    "action": "Ask whether an effect that size would be visible in raw data or simple comparisons; if so, look at those comparisons, and if they don't show it, treat the elaborate result as suspect until it is explained."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "{",
+    "  const share = z => lx.share(universe, d => d.zone === z);",
+    "  return {metrics: {stat: share(\"Statistics territory\"), small: share(\"Too small to detect\"), obvious_share: share(\"Obvious without statistics\"), detect: 2.8 / Math.sqrt(10 ** nMax)}};",
+    "}"
+  ]
+}

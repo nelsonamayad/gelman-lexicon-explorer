@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "counterintuitive-not-true",
+  "entry_order": 76,
+  "mode": "STAT",
+  "limitation": "The linked post consists of its title alone, so the reasoning is ours. Hypotheses here are exactly true or exactly null, a simplification Gelman doesn't favor; in his preferred terms, a surprising finding from a noisy study is likely to be wrong in sign or hugely exaggerated.",
+  "minutes": 3,
+  "at_a_glance": "Just because something is counterintuitive doesn't mean it's true. A surprising claim contradicts what we had reason to believe, so it starts out less likely and needs stronger evidence, not weaker.",
+  "practice_context": "A popular book's central claim, that everything you thought you knew about willpower is wrong, rests on one study with p = 0.03.",
+  "objectives": [
+    "Predict how often a significant finding is true, as a function of how plausible it was beforehand and the study's power.",
+    "Judge how much evidence a surprising claim needs before it is believed."
+  ],
+  "prediction": {
+    "prompt": "Raise power to 95% (Contrast). Will a significant counterintuitive finding (π = 0.02) now usually be true?",
+    "choices": [
+      "No, it is still usually false",
+      "Yes, almost always",
+      "Exactly half the time"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With π = 0.02, about 0.02 × 0.95 of studies are true discoveries and 0.98 × 0.05 are false ones, so only about 28% of significant findings are true.",
+      "Power helps, but with only 2% of such hypotheses true, the false positives from the other 98% still outnumber the true discoveries.",
+      "The share depends on π, power and α; at π = 0.02 and 95% power it is about 28%, not 50%."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (10% power)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "50% power", "values": {"power": 0.5, "seed": 76},
+     "note": "The page's defaults: studies with 50% power, hypotheses ranging from very counterintuitive (π = 0.02) to obvious (π = 0.9)."},
+    {"id": "contrast", "label": "95% power", "values": {"power": 0.95, "seed": 76},
+     "note": "Well-powered studies: significant findings are more trustworthy, but surprising ones still need more evidence."},
+    {"id": "stress", "label": "10% power", "values": {"power": 0.1, "seed": 76},
+     "note": "Weak studies: even fairly plausible significant findings are often false, and surprising ones almost always are."}
+  ],
+  "metrics": [
+    {"id": "ppv_surprising", "label": "True among significant, π = 0.02", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of significant results that are real, for very counterintuitive hypotheses."},
+    {"id": "ppv_coinflip", "label": "True among significant, π = 0.5", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "The same for hypotheses that are as likely as not."},
+    {"id": "ppv_obvious", "label": "True among significant, π = 0.9", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "The same for obvious hypotheses."},
+    {"id": "theory_surprising", "label": "Theory, π = 0.02", "unit": "percent", "origin": "Analytical",
+     "definition": "π × power / (π × power + (1 − π) × 0.05)."}
+  ],
+  "explanation": "By Bayes' rule, the share of significant findings that are true is π × power divided by (π × power + (1 − π) × α). A counterintuitive hypothesis has a small π, so even a well-powered study's significant results are dominated by false positives from the many hypotheses that were never true. The more surprising the claim, the more evidence it needs.",
+  "assumptions": [
+    "Each hypothesis is true with prior probability π, otherwise exactly null.",
+    "Every study has the same power against true effects.",
+    "Significance is a two-sided test at 5%.",
+    "20,000 simulated studies at each plausibility level."
+  ],
+  "boundary": "Surprising claims can be true, and strong evidence, such as several well-powered replications, can overcome a low prior. Power helps (Contrast) but can't substitute for plausibility; with weak studies (Stress), even plausible significant findings become unreliable.",
+  "takeaway": "Surprise is a reason to demand more evidence, not a reason to believe.",
+  "question": {
+    "prompt": "A talk presents a counterintuitive finding from one study with p = 0.03. How should its surprisingness affect your belief?",
+    "choices": [
+      "Raise it: surprising findings are the most important.",
+      "Lower your starting belief, so you need more than one p = 0.03.",
+      "Not at all: only the p-value matters."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Importance and truth are different things; surprising findings matter only if they hold up, and they're the least likely to.",
+      "Right. The surprise reflects a low prior; one significant result from one study is weak evidence against it.",
+      "The p-value can't be interpreted without the prior: the same p = 0.03 means very different things for plausible and implausible claims."
+    ]
+  },
+  "apply": {
+    "scenario": "You're about to cite a striking, counterintuitive finding in your own paper.",
+    "action": "Check whether it has been replicated with a well-powered, preregistered study, state how plausible it was before the evidence, and cite it as provisional if the evidence is one study."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The simulated shares can be compared on the page with the Bayes'-rule formula; the browser test runs every scenario.",
+  "editorial_note": "The linked post consists of its title alone; the reasoning and the simulation are ours, as the page says.",
+  "data": {
+    "description": "Share of significant findings that are true at each plausibility level (8 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (76).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "prior_plausibility": "π, the prior probability the hypothesis is true.",
+      "share_true_simulated": "Share of significant results that are true, simulated.",
+      "share_true_theory": "The same from Bayes' rule."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const at = pi => surprise.find(d => d.pi === pi);",
+    "  return {",
+    "    metrics: {ppv_surprising: at(0.02).ppv, ppv_coinflip: at(0.5).ppv, ppv_obvious: at(0.9).ppv, theory_surprising: at(0.02).theory},",
+    "    rows: surprise.map(d => ({prior_plausibility: d.pi, share_true_simulated: lx.round(d.ppv, 4), share_true_theory: lx.round(d.theory, 4)}))",
+    "  };",
+    "}"
+  ]
+}

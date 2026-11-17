@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "problem-with-peer-review",
+  "entry_order": 61,
+  "mode": "TOY",
+  "toy_scope": "how often real reviewers miss errors or how many misconceptions a real field holds",
+  "limitation": "A toy model, our own: reviewers independently catch an error with a fixed probability unless they share the misconception. It shows why more reviewers from the same field don't fix a shared blind spot, not how common such blind spots are.",
+  "minutes": 3,
+  "at_a_glance": "The problem with peer review is the peers: reviewers share the authors' training, methods and blind spots. They catch idiosyncratic errors, but if a whole field holds a misconception, review simply perpetuates it.",
+  "practice_context": "A field's journals have published many small-sample studies treating p < 0.05 as proof, each approved by three expert reviewers.",
+  "objectives": [
+    "Predict, in the toy model, how adding reviewers changes the detection of idiosyncratic and shared errors.",
+    "Choose a reform that addresses a blind spot shared by a whole field."
+  ],
+  "prediction": {
+    "prompt": "Bring in reviewers from outside the field, so only 30% share the misconception (Contrast). What happens to detection of the shared error with 3 reviewers?",
+    "choices": [
+      "It rises sharply, toward the rate for idiosyncratic errors",
+      "It barely changes, since there are still 3 reviewers",
+      "It falls, because outsiders know less about the topic"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A reviewer can only catch an error they don't share; with 70% of reviewers free of the misconception, detection climbs most of the way to the idiosyncratic rate.",
+      "The number of reviewers is the same, but each is now far more likely to see the error, which is what matters.",
+      "In the model, reviewers catch errors they understand with the same skill; outsiders have the advantage of not sharing the field's blind spot."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a blind spot everyone shares)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Most peers share it", "values": {"pCatch": 0.5, "m": 0.85, "seed": 61},
+     "note": "The page's defaults: 85% of the field holds the misconception, and a reviewer who doesn't catches the error half the time."},
+    {"id": "contrast", "label": "Reviewers from outside", "values": {"pCatch": 0.5, "m": 0.3, "seed": 61},
+     "note": "Reviewers come from other fields, and only 30% share the misconception: detection of the shared error climbs."},
+    {"id": "stress", "label": "Everyone shares it", "values": {"pCatch": 0.5, "m": 1, "seed": 61},
+     "note": "A universal blind spot: no number of reviewers ever catches it."}
+  ],
+  "metrics": [
+    {"id": "idio_3", "label": "Idiosyncratic errors caught, 3 reviewers", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of 2,000 papers with an idiosyncratic error in which at least one of 3 reviewers catches it."},
+    {"id": "shared_3", "label": "Shared errors caught, 3 reviewers", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same for a misconception held by the chosen share of the field."},
+    {"id": "shared_10", "label": "Shared errors caught, 10 reviewers", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same with 10 reviewers."}
+  ],
+  "explanation": "With independent reviewers, the chance that someone catches an idiosyncratic error climbs fast with each reviewer. A shared misconception is different: a reviewer can catch it only if they don't hold it, so each reviewer's chance is multiplied by the share who don't, and when that share is small, adding reviewers from the same pool barely helps.",
+  "assumptions": [
+    "Each reviewer who understands an error catches it with the chosen probability, independently.",
+    "Reviewers who share the misconception never catch it.",
+    "Reviewers are drawn from a pool in which the chosen share holds the misconception.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When reviewers come from outside the field (Contrast), a shared blind spot becomes visible; when everyone shares it (Stress), no amount of review helps. The model is about who reviews, not how many: post-publication review by outsiders, statisticians or skeptical readers is the counterexample to the aphorism's gloomy reading.",
+  "takeaway": "In the toy model, more peers can't fix a blind spot the peers all share; reviewers who don't share it can.",
+  "question": {
+    "prompt": "A field's papers routinely treat p < 0.05 in tiny samples as proof. Which reform does the toy model suggest helps most?",
+    "choices": [
+      "Adding a fourth peer reviewer from the same field.",
+      "Asking reviewers to be more careful.",
+      "Bringing in reviewers who don't share the field's assumptions, such as statisticians."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Another reviewer from the same pool most likely shares the misconception too; in the model it barely moves detection.",
+      "Care helps with errors reviewers understand; it doesn't help with an error they don't recognize as one.",
+      "Right. The constraint is how many reviewers don't share the misconception; outsiders change that, more insiders don't."
+    ]
+  },
+  "apply": {
+    "scenario": "You're an editor at a journal where most submissions use the same statistical approach.",
+    "action": "Add a methods reviewer from outside the subfield for papers whose conclusions rest on the analysis, and publish post-publication critiques, so errors the field shares have a route to be caught."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The detection rates have closed forms, 1 − (1 − p)^k and 1 − (1 − p(1 − m))^k; the browser test runs every scenario.",
+  "data": {
+    "description": "Detection rate by number of reviewers and type of error (16 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (61).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "reviewers": "Number of reviewers.",
+      "error_type": "Idiosyncratic error or shared misconception.",
+      "share_caught": "Share of papers in which the error was caught."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const at = (k, t) => review.find(d => d.k === k && d.type === t).rate;",
+    "  return {",
+    "    metrics: {idio_3: at(3, \"Idiosyncratic error\"), shared_3: at(3, \"Shared misconception\"), shared_10: at(10, \"Shared misconception\")},",
+    "    rows: review.map(d => ({reviewers: d.k, error_type: d.type, share_caught: d.rate}))",
+    "  };",
+    "}"
+  ]
+}

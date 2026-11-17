@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "what-to-include",
+  "entry_order": 108,
+  "mode": "DECISION",
+  "limitation": "One estimate replicated 15 times with normal error. The digit rule (one significant digit of the standard error) is a rule of thumb; some readers need more digits, for example to reproduce a calculation.",
+  "minutes": 3,
+  "at_a_glance": "Just as we shouldn't publish sentences we don't want read, we shouldn't publish numbers no reader can use. Digits below the level of uncertainty change from one replication to the next: they are noise presented as precision.",
+  "practice_context": "A regression table reports every coefficient to six decimal places, with standard errors around 0.3.",
+  "objectives": [
+    "Predict how many decimal places of an estimate are stable across replications for a given standard error.",
+    "Decide how many digits to report, and which numbers to report at all."
+  ],
+  "prediction": {
+    "prompt": "Shrink the standard error to 0.001 (Contrast). How many decimal places are worth reporting?",
+    "choices": [
+      "About three",
+      "All six",
+      "None"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With se = 0.001, the third decimal is at the level of the noise; the fourth onward change from replication to replication.",
+      "Even a very precise estimate has digits below its uncertainty; with se = 0.001, the last three of six decimals are noise.",
+      "A small standard error makes more digits meaningful, not fewer."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (se = 2)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "se = 0.3", "values": {"se": 0.3, "seed": 108},
+     "note": "The page's defaults: digits after the first decimal are noise."},
+    {"id": "contrast", "label": "A precise estimate, se = 0.001", "values": {"se": 0.001, "seed": 108},
+     "note": "The third decimal is at the level of the noise and the rest are pure noise. Here even the second decimal differs across replications, because the estimates straddle 3.140."},
+    {"id": "stress", "label": "A noisy estimate, se = 2", "values": {"se": 2, "seed": 108},
+     "note": "Even the integer part varies from replication to replication: report the estimate as a whole number, if at all."}
+  ],
+  "metrics": [
+    {"id": "worth", "label": "Decimals worth reporting", "unit": "count", "origin": "Analytical",
+     "definition": "Decimal places down to the standard error's first significant digit."},
+    {"id": "stable", "label": "Decimals identical in all 15 replications", "unit": "count", "origin": "Monte Carlo",
+     "definition": "How many of the six printed decimals are the same in every replication."},
+    {"id": "report", "label": "A sensible report", "unit": "text", "origin": "Monte Carlo",
+     "definition": "The first replication's estimate and its standard error, rounded to the digits worth reporting."},
+    {"id": "spread", "label": "Spread across replications", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Standard deviation of the 15 replicated estimates; it should be close to the standard error."}
+  ],
+  "explanation": "An estimate with standard error se would typically move by about se if the study were repeated. Any digit much smaller than that is determined by the particular sample's noise, so it changes from one replication to the next and tells the reader nothing about the quantity being estimated. Reporting it takes attention and suggests a precision that isn't there.",
+  "assumptions": [
+    "The true value is 3.141593; each replication adds normal error with the chosen standard error.",
+    "15 replications, printed to six decimals.",
+    "The reporting rule keeps one significant digit of the standard error."
+  ],
+  "boundary": "Sometimes extra digits are needed: to let readers reproduce a calculation, for intermediate results, or for estimates that will be combined later. Put those in a supplement or data file. The principle also applies beyond digits: whole tables of nuisance coefficients often belong in an appendix or a graph.",
+  "takeaway": "Report numbers to the precision the data support, and drop numbers no reader will use.",
+  "question": {
+    "prompt": "A coefficient is estimated as 1.374829 with standard error 0.312. How should it be reported in the main text?",
+    "choices": [
+      "1.374829 (0.312)",
+      "1 (0)",
+      "1.4 (0.3)"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "With an se of 0.3, the digits after the first decimal would change if the study were repeated; printing them is publishing noise.",
+      "Rounding the standard error to 0 hides the uncertainty entirely and throws away a meaningful decimal of the estimate.",
+      "Right. One significant digit of the standard error, and the estimate to the same decimal place."
+    ]
+  },
+  "apply": {
+    "scenario": "You're preparing the main results table of a paper.",
+    "action": "Round each estimate and standard error to the standard error's first significant digit, move nuisance coefficients to an appendix (or replace the table with a coefficient plot), and keep only numbers that a reader would use or cite."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario.",
+  "data": {
+    "description": "The 15 replicated estimates (15 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (108).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "replication": "Replication number.",
+      "estimate": "The estimate, to six decimals."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const dec = Math.max(0, -Math.floor(Math.log10(se)));",
+    "  const dot = stableDigits.strs[0].indexOf(\".\");",
+    "  return {",
+    "    metrics: {worth: dec, stable: Math.min(6, Math.max(0, stableDigits.k - dot - 1)), report: `${reps[0].est.toFixed(dec)} (${se.toFixed(dec)})`, spread: lx.sd(reps.map(d => d.est))},",
+    "    rows: reps.map(d => ({replication: d.i, estimate: lx.round(d.est, 6)}))",
+    "  };",
+    "}"
+  ]
+}

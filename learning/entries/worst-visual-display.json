@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "worst-visual-display",
+  "entry_order": 109,
+  "mode": "TOY",
+  "toy_scope": "real Stroop experiments, real reaction times or how many readers have color-vision deficiencies",
+  "limitation": "A toy model, our own: made-up but plausible reaction-time distributions and a fixed interference cost. It shows what happens when a display's key channel doesn't reach the reader, not the results of any Stroop study.",
+  "minutes": 3,
+  "at_a_glance": "The worst visual display of all time is the black-and-white Stroop test: the test works only because word and ink color conflict, and grayscale removes the conflict. Any display whose key information rides on a channel that doesn't survive printing or the reader's eyes fails the same way.",
+  "practice_context": "A report's key figure distinguishes four treatment arms only by line color, and the journal prints in grayscale.",
+  "objectives": [
+    "Predict, in the toy model, how the measured interference changes when the color channel is lost for some or all readers.",
+    "Diagnose which visual channel carries a display's message, and whether it survives."
+  ],
+  "prediction": {
+    "prompt": "Suppose half the readers can't tell the ink colors apart (Stress). What happens to the measured interference effect?",
+    "choices": [
+      "It's unchanged",
+      "It vanishes completely",
+      "It shrinks by about half"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Readers who can't see the colors feel no conflict, so their trials show no interference, pulling the average down.",
+      "Only in black and white does everyone lose the channel; here half the readers still see it.",
+      "Right. The display does its job only for readers who receive the color channel, so the average effect shrinks (here from 117 to 48 ms)."
+    ],
+    "try": "Run Baseline, then Contrast (black and white), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "In color, everyone sees it", "values": {"bw": false, "noColor": 0, "seed": 109},
+     "note": "The page's defaults: the test works as designed."},
+    {"id": "contrast", "label": "Printed in black and white", "values": {"bw": true, "noColor": 0, "seed": 109},
+     "note": "No conflict between word and ink, so no interference: the display can't do its one job."},
+    {"id": "stress", "label": "Half the readers can't tell the inks apart", "values": {"bw": false, "noColor": 0.5, "seed": 109},
+     "note": "The display is in color, but the channel reaches only half the readers."}
+  ],
+  "metrics": [
+    {"id": "effect", "label": "Interference effect", "unit": "number", "digits": 0, "suffix": "ms", "origin": "Toy-model output",
+     "definition": "Average reaction time on incongruent trials minus congruent ones."},
+    {"id": "congruent", "label": "Congruent trials", "unit": "number", "digits": 0, "suffix": "ms", "origin": "Toy-model output",
+     "definition": "Average reaction time when word and ink match."},
+    {"id": "incongruent", "label": "Incongruent trials", "unit": "number", "digits": 0, "suffix": "ms", "origin": "Toy-model output",
+     "definition": "Average reaction time when word and ink differ."}
+  ],
+  "explanation": "The Stroop effect exists only when the reader perceives a conflict between the word and its ink. Take away the ink color, by printing in black and white or because the reader can't distinguish the inks, and incongruent words are read like congruent ones. The display's whole message was carried by one channel, so losing that channel loses the message.",
+  "assumptions": [
+    "400 trials per condition; base reaction times are log-normal around 600 ms.",
+    "Incongruent trials add an interference cost of about 120 ms, only for readers who perceive the ink colors.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Displays that encode the same information redundantly, for example in color and line style, or with direct labels, survive the loss of one channel. The joke is about a test whose only channel is color; most graphs can be designed not to depend on one.",
+  "takeaway": "Find the channel that carries your display's message and make sure it survives printing and every reader's eyes; encode it twice if needed.",
+  "question": {
+    "prompt": "Your figure distinguishes treatment arms only by red and green lines. Which change best protects its message?",
+    "choices": [
+      "Make the colors brighter.",
+      "Add line styles or direct labels so the arms can be told apart without color.",
+      "Add a note asking readers to view it in color."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Brighter red and green are still indistinguishable to many color-blind readers, and identical in grayscale.",
+      "Right. A second channel, such as dashes or labels at the line ends, carries the message when color doesn't.",
+      "Many readers can't follow that advice: grayscale printouts and color-vision deficiencies aren't choices."
+    ]
+  },
+  "apply": {
+    "scenario": "You're finalizing figures for a paper or report.",
+    "action": "Check each figure in grayscale and with a color-blindness simulator; wherever color is the only thing distinguishing categories, add direct labels, line styles or marker shapes."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "{",
+    "  const m = c => lx.mean(stroop.filter(d => d.cond === c).map(d => d.rt));",
+    "  return {metrics: {effect: m(\"Incongruent\") - m(\"Congruent\"), congruent: m(\"Congruent\"), incongruent: m(\"Incongruent\")}};",
+    "}"
+  ]
+}

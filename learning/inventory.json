@@ -1,0 +1,6856 @@
+{
+ "schema_version": 1,
+ "generated_by": "scripts/build_groups.py (scripts/learning_lib.py)",
+ "count": 155,
+ "entries": [
+  {
+   "order": 1,
+   "slug": "mister-p",
+   "title": "Mister P",
+   "theme": "Causes, samples and populations",
+   "kind": "Method or technique",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2009/05/the_next_suprem/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "nTotal",
+     "debounced": false,
+     "type": "range",
+     "min": 300,
+     "max": 5000,
+     "step": 100,
+     "value": 1200,
+     "label": "Total sample size"
+    },
+    {
+     "name": "oldShare",
+     "debounced": false,
+     "type": "range",
+     "min": 0.3,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.75,
+     "label": "Share of sample that is old"
+    },
+    {
+     "name": "gapSd",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.2,
+     "step": 0.01,
+     "value": 0,
+     "label": "State-to-state spread in the age gap"
+    },
+    {
+     "name": "respBoost",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 3,
+     "step": 0.1,
+     "value": 1,
+     "label": "Supporters' response rate ÷ others' (same state and age)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 7,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/mister-p.R",
+   "python_script": "sims/python/mister-p.py",
+   "r_lab": null
+  },
+  {
+   "order": 2,
+   "slug": "secret-weapon",
+   "title": "The Secret Weapon",
+   "theme": "Building and checking models",
+   "kind": "Method or technique",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2005/03/the_secret_weap/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "nPerYear",
+     "debounced": false,
+     "type": "range",
+     "min": 20,
+     "max": 2000,
+     "step": 10,
+     "value": 300,
+     "label": "Respondents per survey"
+    },
+    {
+     "name": "trend",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "Rising",
+      "Flat",
+      "Rise and fall"
+     ],
+     "value": "Rising",
+     "label": "True pattern"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 11,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/secret-weapon.R",
+   "python_script": "sims/python/secret-weapon.py",
+   "r_lab": null
+  },
+  {
+   "order": 3,
+   "slug": "superplot",
+   "title": "The Superplot",
+   "theme": "Showing and telling",
+   "kind": "Method or technique",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2005/11/income_matters/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "stateShift",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1.5,
+     "step": 0.05,
+     "value": 0.9,
+     "label": "State-wealth effect (toward Dem)"
+    },
+    {
+     "name": "within",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.05,
+     "value": 0.35,
+     "label": "Within-state income slope"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 3,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/superplot.R",
+   "python_script": "sims/python/superplot.py",
+   "r_lab": null
+  },
+  {
+   "order": 4,
+   "slug": "institutional-decision-making",
+   "title": "Institutional decision making",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2004/11/16/institutional_d/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "testCost",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 300,
+     "step": 10,
+     "value": 50,
+     "label": "Cost of a test ($)"
+    },
+    {
+     "name": "fixCost",
+     "debounced": false,
+     "type": "range",
+     "min": 500,
+     "max": 3000,
+     "step": 100,
+     "value": 1500,
+     "label": "Cost of remediation ($)"
+    },
+    {
+     "name": "benefitPerUnit",
+     "debounced": false,
+     "type": "range",
+     "min": 100,
+     "max": 2000,
+     "step": 50,
+     "value": 700,
+     "label": "Health value per unit of radon removed ($)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 5,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/institutional-decision-making.R",
+   "python_script": "sims/python/institutional-decision-making.py",
+   "r_lab": null
+  },
+  {
+   "order": 5,
+   "slug": "folk-theorem",
+   "title": "The Folk Theorem of Statistical Computing",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2008/05/the_folk_theore/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "logTau",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 4,
+     "step": 0.25,
+     "value": 3.5,
+     "label": "log10 prior sd τ"
+    },
+    {
+     "name": "iters",
+     "debounced": false,
+     "type": "range",
+     "min": 500,
+     "max": 5000,
+     "step": 250,
+     "value": 3000,
+     "label": "Iterations per chain"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 21,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/folk-theorem.R",
+   "python_script": "sims/python/folk-theorem.py",
+   "r_lab": null
+  },
+  {
+   "order": 6,
+   "slug": "pinch-hitter-syndrome",
+   "title": "The Pinch-Hitter Syndrome",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2005/01/the_pinchhitter/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "starterShare",
+     "debounced": false,
+     "type": "range",
+     "min": 0.3,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.6,
+     "label": "Share of players who start"
+    },
+    {
+     "name": "coldPenalty",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.04,
+     "step": 0.005,
+     "value": 0.015,
+     "label": "Cold-start penalty"
+    },
+    {
+     "name": "randomRoles",
+     "debounced": false,
+     "type": "toggle",
+     "value": false,
+     "label": "Assign roles at random (no selection)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 8,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/pinch-hitter-syndrome.R",
+   "python_script": "sims/python/pinch-hitter-syndrome.py",
+   "r_lab": null
+  },
+  {
+   "order": 7,
+   "slug": "weakly-informative-priors",
+   "title": "Weakly Informative Priors",
+   "theme": "Building and checking models",
+   "kind": "Method or technique",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2008/07/how_to_set_tuni/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 10,
+     "max": 200,
+     "step": 5,
+     "value": 20,
+     "label": "Observations per study"
+    },
+    {
+     "name": "trueBeta",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 1.5,
+     "label": "True slope β"
+    },
+    {
+     "name": "priorSd",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 10,
+     "step": 0.5,
+     "value": 2.5,
+     "label": "Prior sd s"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 13,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/weakly-informative-priors.R",
+   "python_script": "sims/python/weakly-informative-priors.py",
+   "r_lab": null
+  },
+  {
+   "order": 8,
+   "slug": "p-values-and-u-values",
+   "title": "P-values and U-values",
+   "theme": "Noise and evidence",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2009/05/i_hate_the_so-c/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "stat",
+     "debounced": true,
+     "type": "radio",
+     "options": [
+      "Sample mean",
+      "Sample maximum",
+      "Sample variance"
+     ],
+     "value": "Sample maximum",
+     "label": "Test statistic T(y)"
+    },
+    {
+     "name": "n",
+     "debounced": true,
+     "type": "range",
+     "min": 5,
+     "max": 100,
+     "step": 5,
+     "value": 20,
+     "label": "Observations per dataset"
+    },
+    {
+     "name": "seed",
+     "debounced": true,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 12,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/p-values-and-u-values.R",
+   "python_script": "sims/python/p-values-and-u-values.py",
+   "r_lab": null
+  },
+  {
+   "order": 9,
+   "slug": "conservatism",
+   "title": "Conservatism",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2007/06/bayes_radical_l/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1.5,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "True between-group sd"
+    },
+    {
+     "name": "avgN",
+     "debounced": false,
+     "type": "range",
+     "min": 3,
+     "max": 100,
+     "step": 1,
+     "value": 10,
+     "label": "Average group size"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 19,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/conservatism.R",
+   "python_script": "sims/python/conservatism.py",
+   "r_lab": null
+  },
+  {
+   "order": 10,
+   "slug": "backseat-driver-principle",
+   "title": "The Backseat Driver Principle",
+   "theme": "How science behaves",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2007/06/22/the_backseat_dr/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "precision",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.8,
+     "step": 0.05,
+     "value": 0.25,
+     "label": "Share of critiques that are correct"
+    },
+    {
+     "name": "rudeCorrect",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.6,
+     "label": "Pr(correct critique is rude)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 10,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/backseat-driver-principle.R",
+   "python_script": "sims/python/backseat-driver-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 11,
+   "slug": "wwjd",
+   "title": "WWJD",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2007/06/can_our_book_be/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "separation",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 2,
+     "label": "Covariate gap between groups"
+    },
+    {
+     "name": "curvature",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Nonlinearity in outcome"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 6,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/wwjd.R",
+   "python_script": "sims/python/wwjd.py",
+   "r_lab": null
+  },
+  {
+   "order": 12,
+   "slug": "theoretical-vs-applied-statisticians",
+   "title": "Theoretical and Applied Statisticians, how to tell them apart",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2007/11/how_to_tell_the/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "skew",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.1,
+     "value": 1,
+     "label": "How over-sampled high-x units are"
+    },
+    {
+     "name": "slope",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.1,
+     "value": 1,
+     "label": "Slope of y on x"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 12,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/theoretical-vs-applied-statisticians.R",
+   "python_script": "sims/python/theoretical-vs-applied-statisticians.py",
+   "r_lab": null
+  },
+  {
+   "order": 13,
+   "slug": "one-sided-bet",
+   "title": "The Fallacy of the One-Sided Bet",
+   "theme": "Thinking about statistics",
+   "kind": "Fallacy",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2007/02/the_fallacy_of/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "years",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 40,
+     "step": 1,
+     "value": 20,
+     "label": "Years of weekly play"
+    },
+    {
+     "name": "jackpotOdds",
+     "debounced": false,
+     "type": "range",
+     "min": 4,
+     "max": 8,
+     "step": 0.5,
+     "value": 6,
+     "label": "Jackpot odds: 1 in 10^"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 30,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/one-sided-bet.R",
+   "python_script": "sims/python/one-sided-bet.py",
+   "r_lab": null
+  },
+  {
+   "order": 14,
+   "slug": "alabama-first",
+   "title": "Alabama First",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2008/05/unalphabetize/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "order",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "Alphabetical",
+      "By value",
+      "By region, then value"
+     ],
+     "value": "Alphabetical",
+     "label": "Sort order"
+    },
+    {
+     "name": "regionGap",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "value": 6,
+     "label": "Size of regional differences"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 14,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/alabama-first.R",
+   "python_script": "sims/python/alabama-first.py",
+   "r_lab": null
+  },
+  {
+   "order": 15,
+   "slug": "usa-today-fallacy",
+   "title": "The USA Today Fallacy",
+   "theme": "Causes, samples and populations",
+   "kind": "Fallacy",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2004/10/overrepresentat/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "sizeCorr",
+     "debounced": false,
+     "type": "range",
+     "min": -10,
+     "max": 10,
+     "step": 0.5,
+     "value": 6,
+     "label": "How much the outcome rises with log population"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 15,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/usa-today-fallacy.R",
+   "python_script": "sims/python/usa-today-fallacy.py",
+   "r_lab": null
+  },
+  {
+   "order": 16,
+   "slug": "second-order-availability-bias",
+   "title": "Second-Order Availability Bias",
+   "theme": "Causes, samples and populations",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2005/10/red_and_blue_vo/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "myState",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 40,
+     "step": 1,
+     "value": 38,
+     "label": "Your state (1 = poorest, 40 = richest)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 16,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/second-order-availability-bias.R",
+   "python_script": "sims/python/second-order-availability-bias.py",
+   "r_lab": null
+  },
+  {
+   "order": 17,
+   "slug": "all-else-equal-fallacy",
+   "title": "The \"All Else Equal\" Fallacy",
+   "theme": "Causes, samples and populations",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2008/03/the_all_else_eq_1/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "beta",
+     "debounced": false,
+     "type": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Direct effect of X on Y (β)"
+    },
+    {
+     "name": "delta",
+     "debounced": false,
+     "type": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "value": -1,
+     "label": "How Z responds to X (δ)"
+    },
+    {
+     "name": "gamma",
+     "debounced": false,
+     "type": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.8,
+     "label": "Effect of Z on Y (γ)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 17,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/all-else-equal-fallacy.R",
+   "python_script": "sims/python/all-else-equal-fallacy.py",
+   "r_lab": null
+  },
+  {
+   "order": 18,
+   "slug": "self-cleaning-oven",
+   "title": "The Self-Cleaning Oven",
+   "theme": "Building and checking models",
+   "kind": "Method or technique",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2007/09/style_guide_for/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "buggy",
+     "debounced": false,
+     "type": "toggle",
+     "value": true,
+     "label": "Introduce the standard-error bug"
+    },
+    {
+     "name": "nFake",
+     "debounced": false,
+     "type": "range",
+     "min": 50,
+     "max": 1000,
+     "step": 50,
+     "value": 300,
+     "label": "Fake datasets"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 18,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/self-cleaning-oven.R",
+   "python_script": "sims/python/self-cleaning-oven.py",
+   "r_lab": null
+  },
+  {
+   "order": 19,
+   "slug": "taxonomy-of-confusion",
+   "title": "The Taxonomy of Confusion",
+   "theme": "Building and checking models",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2008/09/taxonomy_of_con/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "helpScale",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1.5,
+     "step": 0.05,
+     "value": 1,
+     "label": "How well the self-help steps work (1 = our baseline)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 19,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/taxonomy-of-confusion.R",
+   "python_script": "sims/python/taxonomy-of-confusion.py",
+   "r_lab": null
+  },
+  {
+   "order": 20,
+   "slug": "blessing-of-dimensionality",
+   "title": "The Blessing of Dimensionality",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2004/10/the_blessing_of/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "signal",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.4,
+     "step": 0.01,
+     "value": 0.15,
+     "label": "Size of each True coefficient"
+    },
+    {
+     "name": "lambda",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 200,
+     "step": 1,
+     "value": 40,
+     "label": "Ridge penalty λ"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 20,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/blessing-of-dimensionality.R",
+   "python_script": "sims/python/blessing-of-dimensionality.py",
+   "r_lab": null
+  },
+  {
+   "order": 21,
+   "slug": "scaffolding",
+   "title": "Scaffolding",
+   "theme": "Building and checking models",
+   "kind": "Method or technique",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2009/10/statistical_sca/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "True between-group sd"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 21,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/scaffolding.R",
+   "python_script": "sims/python/scaffolding.py",
+   "r_lab": null
+  },
+  {
+   "order": 22,
+   "slug": "ockhamite-tendencies",
+   "title": "Ockhamite Tendencies",
+   "theme": "Building and checking models",
+   "kind": "Fallacy",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2009/05/bayes_jeffreys/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1.5,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Spread of True effects τ"
+    },
+    {
+     "name": "se",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Standard error of each estimate"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 22,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/ockhamite-tendencies.R",
+   "python_script": "sims/python/ockhamite-tendencies.py",
+   "r_lab": null
+  },
+  {
+   "order": 23,
+   "slug": "bayesian",
+   "title": "Bayesian",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2008/10/bayes_bayesians/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "priorOff",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 1.5,
+     "label": "Prior center minus truth"
+    },
+    {
+     "name": "priorSd",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 3,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Prior sd (confidence)"
+    },
+    {
+     "name": "se",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 2,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Data standard error"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 23,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/bayesian.R",
+   "python_script": "sims/python/bayesian.py",
+   "r_lab": null
+  },
+  {
+   "order": 24,
+   "slug": "bayesians-are-frequentists",
+   "title": "Bayesians",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2018/06/17/bayesians-are-frequentists/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "se",
+     "debounced": false,
+     "type": "range",
+     "min": 0.2,
+     "max": 2,
+     "step": 0.1,
+     "value": 1,
+     "label": "Data standard error"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 24,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/bayesians-are-frequentists.R",
+   "python_script": "sims/python/bayesians-are-frequentists.py",
+   "r_lab": null
+  },
+  {
+   "order": 25,
+   "slug": "multiple-comparisons",
+   "title": "Multiple Comparisons",
+   "theme": "Noise and evidence",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2009/10/multiple_compar_1/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.1,
+     "label": "Spread of True effects τ"
+    },
+    {
+     "name": "sigma",
+     "debounced": false,
+     "type": "range",
+     "min": 0.2,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Standard error of each estimate"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 25,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/multiple-comparisons.R",
+   "python_script": "sims/python/multiple-comparisons.py",
+   "r_lab": "r/multiple-comparisons.qmd"
+  },
+  {
+   "order": 26,
+   "slug": "taking-a-model-too-seriously",
+   "title": "Taking a Model Too Seriously",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2009/11/just_one_of_the/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "curve",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.3,
+     "step": 0.01,
+     "value": 0.12,
+     "label": "Curvature in the truth"
+    },
+    {
+     "name": "xFar",
+     "debounced": false,
+     "type": "range",
+     "min": 5,
+     "max": 20,
+     "step": 1,
+     "value": 15,
+     "label": "Extrapolate to x ="
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 26,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/taking-a-model-too-seriously.R",
+   "python_script": "sims/python/taking-a-model-too-seriously.py",
+   "r_lab": null
+  },
+  {
+   "order": 27,
+   "slug": "god-is-in-every-leaf",
+   "title": "God is in Every Leaf of Every Tree",
+   "theme": "Building and checking models",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2005/10/god_is_in_every/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "missRate",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.15,
+     "step": 0.005,
+     "value": 0.04,
+     "label": "Share of responses missing"
+    },
+    {
+     "name": "missingRelated",
+     "debounced": false,
+     "type": "toggle",
+     "value": true,
+     "label": "Missingness more common among older respondents"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 27,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/god-is-in-every-leaf.R",
+   "python_script": "sims/python/god-is-in-every-leaf.py",
+   "r_lab": null
+  },
+  {
+   "order": 28,
+   "slug": "stagecoach-business",
+   "title": "As They Say in the Stagecoach Business",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2010/04/rhythm_vs_meani/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "padding",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 61,
+     "step": 2,
+     "value": 1,
+     "label": "Padding (smoothing window)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 28,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/stagecoach-business.R",
+   "python_script": "sims/python/stagecoach-business.py",
+   "r_lab": null
+  },
+  {
+   "order": 29,
+   "slug": "story-time",
+   "title": "Story Time",
+   "theme": "Showing and telling",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2010/10/story_time/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "nPer",
+     "debounced": false,
+     "type": "range",
+     "min": 20,
+     "max": 400,
+     "step": 10,
+     "value": 60,
+     "label": "People per arm per subgroup"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 29,
+     "label": "Random seed (new study)"
+    }
+   ],
+   "r_script": "sims/r/story-time.R",
+   "python_script": "sims/python/story-time.py",
+   "r_lab": null
+  },
+  {
+   "order": 30,
+   "slug": "foxhole-fallacy",
+   "title": "The Foxhole Fallacy",
+   "theme": "Thinking about statistics",
+   "kind": "Fallacy",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2006/12/no_bayesians_in/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "toMine",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.2,
+     "step": 0.01,
+     "value": 0.05,
+     "label": "True rate of switching TO my method"
+    },
+    {
+     "name": "fromMine",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.2,
+     "step": 0.01,
+     "value": 0.05,
+     "label": "True rate of switching AWAY"
+    },
+    {
+     "name": "memoryBias",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.8,
+     "label": "Memory selectivity"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 30,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/foxhole-fallacy.R",
+   "python_script": "sims/python/foxhole-fallacy.py",
+   "r_lab": null
+  },
+  {
+   "order": 31,
+   "slug": "pinocchio-principle",
+   "title": "The Pinocchio Principle",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://sites.stat.columbia.edu/gelman/research/published/parameterization.pdf",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "A",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 10,
+     "step": 0.5,
+     "value": 2.5,
+     "label": "Scale of α (A)"
+    },
+    {
+     "name": "nu",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 30,
+     "step": 1,
+     "value": 1,
+     "label": "Degrees of freedom ν"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 31,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/pinocchio-principle.R",
+   "python_script": "sims/python/pinocchio-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 32,
+   "slug": "statistical-significance-filter",
+   "title": "The Statistical Significance Filter",
+   "theme": "Noise and evidence",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2011/09/the-statistical-significance-filter/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "theta",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.2,
+     "label": "True effect θ"
+    },
+    {
+     "name": "se",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.25,
+     "label": "Standard error"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 42,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/statistical-significance-filter.R",
+   "python_script": "sims/python/statistical-significance-filter.py",
+   "r_lab": "r/statistical-significance-filter.qmd"
+  },
+  {
+   "order": 33,
+   "slug": "arrows-other-theorem-weak",
+   "title": "Arrow's Other Theorem (weak form)",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2011/04/arrows_other_th/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "p",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Pr(repackage once more)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 33,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/arrows-other-theorem-weak.R",
+   "python_script": "sims/python/arrows-other-theorem-weak.py",
+   "r_lab": null
+  },
+  {
+   "order": 34,
+   "slug": "arrows-other-theorem-strong",
+   "title": "Arrow's Other Theorem (strong form)",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2011/04/arrows_other_th/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "m",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 5,
+     "step": 1,
+     "value": 5,
+     "label": "Times each result is published (m)"
+    },
+    {
+     "name": "K",
+     "debounced": false,
+     "type": "range",
+     "min": 2,
+     "max": 20,
+     "step": 1,
+     "value": 6,
+     "label": "Independent studies (K)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 34,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/arrows-other-theorem-strong.R",
+   "python_script": "sims/python/arrows-other-theorem-strong.py",
+   "r_lab": null
+  },
+  {
+   "order": 35,
+   "slug": "ramanujan-principle",
+   "title": "The Ramanujan Principle",
+   "theme": "Showing and telling",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2011/12/tables-as-graphs-the-ramanujan-principle/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "nMax",
+     "debounced": false,
+     "type": "range",
+     "min": 20,
+     "max": 200,
+     "step": 10,
+     "value": 100,
+     "label": "Largest n"
+    },
+    {
+     "name": "showFormula",
+     "debounced": false,
+     "type": "toggle",
+     "value": true,
+     "label": "Show the Hardy–Ramanujan formula"
+    }
+   ],
+   "r_script": "sims/r/ramanujan-principle.R",
+   "python_script": "sims/python/ramanujan-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 36,
+   "slug": "paradox-of-philosophizing",
+   "title": "The Paradox of Philosophizing",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2010/06/hey_dude_ya_don/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "pi",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 0.9,
+     "step": 0.01,
+     "value": 0.1,
+     "label": "Share of tested hypotheses that are True (π)"
+    },
+    {
+     "name": "power",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.95,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Power of each study"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 36,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/paradox-of-philosophizing.R",
+   "python_script": "sims/python/paradox-of-philosophizing.py",
+   "r_lab": null
+  },
+  {
+   "order": 37,
+   "slug": "defaults",
+   "title": "Defaults",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2012/11/statistics-is-the-science-of-defaults/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "spread",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "value": 1,
+     "label": "Typical effect size across users"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 37,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/defaults.R",
+   "python_script": "sims/python/defaults.py",
+   "r_lab": null
+  },
+  {
+   "order": 38,
+   "slug": "default-greatest-trick",
+   "title": "Default, the greatest trick it ever pulled",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2018/08/13/feminism-made-better-scientist/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "missStrength",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 1.5,
+     "label": "How strongly low income predicts skipping"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 38,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/default-greatest-trick.R",
+   "python_script": "sims/python/default-greatest-trick.py",
+   "r_lab": null
+  },
+  {
+   "order": 39,
+   "slug": "defaults-once-set",
+   "title": "Defaults, once set",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2015/03/05/defaults-set-hard-change/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "gap",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Quality advantage of the new method"
+    },
+    {
+     "name": "cost",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "value": 1.1,
+     "label": "Individual switching cost"
+    },
+    {
+     "name": "coord",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "value": 1,
+     "label": "Coordination benefit (others switched)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 39,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/defaults-once-set.R",
+   "python_script": "sims/python/defaults-once-set.py",
+   "r_lab": null
+  },
+  {
+   "order": 40,
+   "slug": "methodological-attribution-problem",
+   "title": "The Methodological Attribution Problem",
+   "theme": "How science behaves",
+   "kind": "Fallacy",
+   "difficulty": "Introductory",
+   "source": "https://sites.stat.columbia.edu/gelman/research/published/gelman_discussion_of_efron.pdf",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "methodEffect",
+     "debounced": false,
+     "type": "range",
+     "min": -0.5,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.1,
+     "label": "True effect of the method"
+    },
+    {
+     "name": "selection",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 2,
+     "label": "How strongly skill predicts using it"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 40,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/methodological-attribution-problem.R",
+   "python_script": "sims/python/methodological-attribution-problem.py",
+   "r_lab": null
+  },
+  {
+   "order": 41,
+   "slug": "john-yoo-line",
+   "title": "The John Yoo Line",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2012/09/12/niall-ferguson-the-john-yoo-line-and-the-paradox-of-influence/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "lapseStart",
+     "debounced": false,
+     "type": "range",
+     "min": 5,
+     "max": 40,
+     "step": 1,
+     "value": 15,
+     "label": "When the author gets careless (piece #)"
+    },
+    {
+     "name": "lapseLength",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 30,
+     "step": 1,
+     "value": 12,
+     "label": "How long the lapse lasts"
+    },
+    {
+     "name": "line",
+     "debounced": false,
+     "type": "range",
+     "min": 0.2,
+     "max": 0.8,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Trust threshold (the line)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 41,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/john-yoo-line.R",
+   "python_script": "sims/python/john-yoo-line.py",
+   "r_lab": null
+  },
+  {
+   "order": 42,
+   "slug": "chris-rock-effect",
+   "title": "The Chris Rock Effect",
+   "theme": "Showing and telling",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2011/07/05/different_goals/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "view",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "Raw daily series",
+      "Day of year, averaged over weekdays"
+     ],
+     "value": "Raw daily series",
+     "label": "Display"
+    },
+    {
+     "name": "noise",
+     "debounced": false,
+     "type": "range",
+     "min": 0.025,
+     "max": 0.3,
+     "step": 0.025,
+     "value": 0.025,
+     "label": "Day-to-day noise (sd of log births)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 42,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/chris-rock-effect.R",
+   "python_script": "sims/python/chris-rock-effect.py",
+   "r_lab": null
+  },
+  {
+   "order": 43,
+   "slug": "freshman-fallacy",
+   "title": "The Freshman Fallacy",
+   "theme": "Causes, samples and populations",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2013/09/04/does-it-matter-that-a-sample-is-unrepresentative-it-depends-on-the-size-of-the-treatment-interactions/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "gamma",
+     "debounced": false,
+     "type": "range",
+     "min": -0.03,
+     "max": 0.03,
+     "step": 0.001,
+     "value": -0.015,
+     "label": "Change in effect per year of age (γ)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 43,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/freshman-fallacy.R",
+   "python_script": "sims/python/freshman-fallacy.py",
+   "r_lab": null
+  },
+  {
+   "order": 44,
+   "slug": "garden-of-forking-paths",
+   "title": "The Garden of Forking Paths",
+   "theme": "Noise and evidence",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://sites.stat.columbia.edu/gelman/research/unpublished/p_hacking.pdf",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "forks",
+     "debounced": true,
+     "type": "checkbox",
+     "options": [
+      "Two outcome measures",
+      "Optional outlier exclusion",
+      "Subgroup by sex"
+     ],
+     "value": [
+      "Two outcome measures",
+      "Optional outlier exclusion",
+      "Subgroup by sex"
+     ],
+     "label": "Forks in the garden"
+    },
+    {
+     "name": "n",
+     "debounced": true,
+     "type": "range",
+     "min": 20,
+     "max": 400,
+     "step": 10,
+     "value": 100,
+     "label": "Participants per arm"
+    },
+    {
+     "name": "seed",
+     "debounced": true,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 44,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/garden-of-forking-paths.R",
+   "python_script": "sims/python/garden-of-forking-paths.py",
+   "r_lab": null
+  },
+  {
+   "order": 45,
+   "slug": "one-way-street-fallacy",
+   "title": "The One-Way Street Fallacy",
+   "theme": "Causes, samples and populations",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2013/12/20/discovered-new-fallacy-now-need-name/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "mu",
+     "debounced": false,
+     "type": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.05,
+     "value": -0.2,
+     "label": "Average effect μ"
+    },
+    {
+     "name": "sigma",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 2,
+     "step": 0.05,
+     "value": 1,
+     "label": "Spread of individual effects σ"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 45,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/one-way-street-fallacy.R",
+   "python_script": "sims/python/one-way-street-fallacy.py",
+   "r_lab": null
+  },
+  {
+   "order": 46,
+   "slug": "pluralists-dilemma",
+   "title": "The Pluralist's Dilemma",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://sites.stat.columbia.edu/gelman/research/published/copss.pdf",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "myRatio",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 5,
+     "step": 0.1,
+     "value": 0.7,
+     "label": "Typical signal/noise in MY problems"
+    },
+    {
+     "name": "J",
+     "debounced": false,
+     "type": "range",
+     "min": 3,
+     "max": 50,
+     "step": 1,
+     "value": 8,
+     "label": "Groups per problem"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 46,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/pluralists-dilemma.R",
+   "python_script": "sims/python/pluralists-dilemma.py",
+   "r_lab": null
+  },
+  {
+   "order": 47,
+   "slug": "more-vampirical-than-empirical",
+   "title": "More Vampirical Than Empirical",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2014/06/18/jeremy-freese-adds-new-item-lexicon/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "m",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.85,
+     "label": "Pr(a failure is explained away)"
+    },
+    {
+     "name": "lr",
+     "debounced": false,
+     "type": "range",
+     "min": 0.2,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Likelihood ratio of each failure"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 47,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/more-vampirical-than-empirical.R",
+   "python_script": "sims/python/more-vampirical-than-empirical.py",
+   "r_lab": null
+  },
+  {
+   "order": 48,
+   "slug": "statistical-chemotherapy",
+   "title": "Statistical Chemotherapy",
+   "theme": "Noise and evidence",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2014/06/18/jeremy-freese-adds-new-item-lexicon/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "zKey",
+     "debounced": false,
+     "type": "range",
+     "min": 1.5,
+     "max": 5,
+     "step": 0.1,
+     "value": 3,
+     "label": "z of key result (before chemo)"
+    },
+    {
+     "name": "zPlacebo",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 4,
+     "step": 0.1,
+     "value": 2.3,
+     "label": "z of placebo test (before chemo)"
+    },
+    {
+     "name": "dose",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 2.5,
+     "step": 0.01,
+     "value": 1.3,
+     "label": "Chemo dose: SE multiplier c"
+    }
+   ],
+   "r_script": "sims/r/statistical-chemotherapy.R",
+   "python_script": "sims/python/statistical-chemotherapy.py",
+   "r_lab": null
+  },
+  {
+   "order": 49,
+   "slug": "tell-me-what-you-dont-know",
+   "title": "Tell Me What You Don't Know",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2015/01/25/tell-dont-know/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "k",
+     "debounced": false,
+     "type": "range",
+     "min": 0.2,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Overconfidence factor k (1 = calibrated)"
+    },
+    {
+     "name": "prompt",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.6,
+     "label": "How much the question helps"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 49,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/tell-me-what-you-dont-know.R",
+   "python_script": "sims/python/tell-me-what-you-dont-know.py",
+   "r_lab": null
+  },
+  {
+   "order": 50,
+   "slug": "salad-tongs",
+   "title": "Salad Tongs",
+   "theme": "Noise and evidence",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2015/08/31/uri-simonsohn-warns-us-not-to-be-falsely-reassured/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "power",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.95,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Power of the study"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 50,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/salad-tongs.R",
+   "python_script": "sims/python/salad-tongs.py",
+   "r_lab": null
+  },
+  {
+   "order": 51,
+   "slug": "edlin-factor",
+   "title": "The Edlin Factor",
+   "theme": "Noise and evidence",
+   "kind": "Method or technique",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2014/02/24/edlins-rule-routinely-scaling-published-estimates/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.2,
+     "label": "Spread of True effects τ"
+    },
+    {
+     "name": "se",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.25,
+     "label": "Standard error of each study"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 51,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/edlin-factor.R",
+   "python_script": "sims/python/edlin-factor.py",
+   "r_lab": null
+  },
+  {
+   "order": 52,
+   "slug": "kangaroo",
+   "title": "Kangaroo",
+   "theme": "Noise and evidence",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2015/04/21/feather-bathroom-scale-kangaroo/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "bounce",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 5,
+     "step": 0.01,
+     "value": 3,
+     "label": "Kangaroo bounce (sd of a reading, kg)"
+    },
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 5,
+     "max": 500,
+     "step": 5,
+     "value": 30,
+     "label": "Readings with and without the feather"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 52,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/kangaroo.R",
+   "python_script": "sims/python/kangaroo.py",
+   "r_lab": null
+  },
+  {
+   "order": 53,
+   "slug": "speed-racer-principle",
+   "title": "The Speed Racer Principle",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2013/02/09/thomas-hobbes-would-be-spinning-in-his-grave/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "growth",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.3,
+     "step": 0.01,
+     "value": 0.15,
+     "label": "Common growth rate per period"
+    },
+    {
+     "name": "ratio",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 4,
+     "step": 0.1,
+     "value": 2.5,
+     "label": "Group A starts this many times higher"
+    },
+    {
+     "name": "scale",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "Raw scale",
+      "Log scale"
+     ],
+     "value": "Raw scale",
+     "label": "Analysis scale"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 53,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/speed-racer-principle.R",
+   "python_script": "sims/python/speed-racer-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 54,
+   "slug": "uncertainty-interval",
+   "title": "Uncertainty Interval",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2010/12/21/lets_say_uncert/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "priorSd",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 10,
+     "step": 0.1,
+     "value": 5,
+     "label": "Prior sd (Bayesian interval)"
+    },
+    {
+     "name": "clustered",
+     "debounced": false,
+     "type": "toggle",
+     "value": false,
+     "label": "Data have unmodeled clustering"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 54,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/uncertainty-interval.R",
+   "python_script": "sims/python/uncertainty-interval.py",
+   "r_lab": null
+  },
+  {
+   "order": 55,
+   "slug": "if-you-had-all-the-data",
+   "title": "What would you do if you had all the data?",
+   "theme": "Causes, samples and populations",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2012/02/01/philosophy-of-bayesian-statistics-my-reactions-to-cox-and-mayo/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "heterogeneity",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.1,
+     "value": 1.2,
+     "label": "Variation in individual effects"
+    },
+    {
+     "name": "selfSelect",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.6,
+     "label": "Do people who benefit more choose treatment?"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 55,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/if-you-had-all-the-data.R",
+   "python_script": "sims/python/if-you-had-all-the-data.py",
+   "r_lab": null
+  },
+  {
+   "order": 56,
+   "slug": "before-you-had-any-data",
+   "title": "What were you doing before you had any data?",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2012/02/01/philosophy-of-bayesian-statistics-my-reactions-to-cox-and-mayo/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "s",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 20,
+     "step": 0.1,
+     "value": 10,
+     "label": "Prior sd on each coefficient"
+    },
+    {
+     "name": "K",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 20,
+     "step": 1,
+     "value": 5,
+     "label": "Number of predictors"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 56,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/before-you-had-any-data.R",
+   "python_script": "sims/python/before-you-had-any-data.py",
+   "r_lab": null
+  },
+  {
+   "order": 57,
+   "slug": "time-reversal-heuristic",
+   "title": "The Time-Reversal Heuristic",
+   "theme": "How science behaves",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2016/01/26/more-power-posing/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "nOrig",
+     "debounced": false,
+     "type": "range",
+     "min": 10,
+     "max": 100,
+     "step": 5,
+     "value": 20,
+     "label": "Original study n per group"
+    },
+    {
+     "name": "nRep",
+     "debounced": false,
+     "type": "range",
+     "min": 100,
+     "max": 2000,
+     "step": 50,
+     "value": 800,
+     "label": "Replication n per group"
+    },
+    {
+     "name": "anchor",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 20,
+     "step": 1,
+     "value": 8,
+     "label": "How much the anchored reader over-weights the original"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 57,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/time-reversal-heuristic.R",
+   "python_script": "sims/python/time-reversal-heuristic.py",
+   "r_lab": null
+  },
+  {
+   "order": 58,
+   "slug": "status-reversal-heuristic",
+   "title": "The Status-Reversal Heuristic",
+   "theme": "How science behaves",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2019/10/16/the-status-reversal-heuristic/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "bonus",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 1.2,
+     "label": "Status bonus (log-odds)"
+    },
+    {
+     "name": "premium",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 0,
+     "label": "Real track-record advantage of high-status sources (log-odds)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 58,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/status-reversal-heuristic.R",
+   "python_script": "sims/python/status-reversal-heuristic.py",
+   "r_lab": null
+  },
+  {
+   "order": 59,
+   "slug": "clarkes-law",
+   "title": "Clarke's Law",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2016/06/20/clarkes-law-of-research/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "errorRate",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Sloppiness: Pr(a reported mean has an error)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 59,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/clarkes-law.R",
+   "python_script": "sims/python/clarkes-law.py",
+   "r_lab": null
+  },
+  {
+   "order": 60,
+   "slug": "wedding-not-marriage",
+   "title": "The wedding, never about the marriage",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2016/07/06/29481/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "delay",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 60,
+     "step": 1,
+     "value": 24,
+     "label": "Months until the error is found"
+    },
+    {
+     "name": "loudness",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 1,
+     "step": 0.01,
+     "value": 0.08,
+     "label": "Correction attention relative to the original"
+    },
+    {
+     "name": "decay",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 24,
+     "step": 1,
+     "value": 6,
+     "label": "Attention half-life (months)"
+    }
+   ],
+   "r_script": "sims/r/wedding-not-marriage.R",
+   "python_script": "sims/python/wedding-not-marriage.py",
+   "r_lab": null
+  },
+  {
+   "order": 61,
+   "slug": "problem-with-peer-review",
+   "title": "The problem with peer review",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2016/02/01/peer-review-make-no-damn-sense/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "pCatch",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Reviewer skill: Pr(catch an error they understand)"
+    },
+    {
+     "name": "m",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.85,
+     "label": "Share of the field sharing the misconception"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 61,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/problem-with-peer-review.R",
+   "python_script": "sims/python/problem-with-peer-review.py",
+   "r_lab": null
+  },
+  {
+   "order": 62,
+   "slug": "what-does-not-kill",
+   "title": "The \"What does not kill my statistical significance makes it stronger\" fallacy",
+   "theme": "Noise and evidence",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2017/02/06/not-kill-statistical-significance-makes-stronger-fallacy/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "theta",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.2,
+     "label": "True effect θ"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 62,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/what-does-not-kill.R",
+   "python_script": "sims/python/what-does-not-kill.py",
+   "r_lab": null
+  },
+  {
+   "order": 63,
+   "slug": "reverse-poe",
+   "title": "Reverse Poe",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2016/06/23/it-comes-down-to-reality-and-its-fine-with-me-cause-ive-let-it-slide/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tail",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.4,
+     "step": 0.01,
+     "value": 0.08,
+     "label": "Share of sincere papers with absurd claims"
+    },
+    {
+     "name": "threshold",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 5,
+     "step": 0.1,
+     "value": 3,
+     "label": "Reader's 'must be a joke' threshold"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 63,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/reverse-poe.R",
+   "python_script": "sims/python/reverse-poe.py",
+   "r_lab": null
+  },
+  {
+   "order": 64,
+   "slug": "armstrong-principle",
+   "title": "The (Lance) Armstrong Principle",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2017/06/08/lance-armstrong-principle/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "promise",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Promised effect T"
+    },
+    {
+     "name": "kappa",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "value": 3,
+     "label": "Pressure to deliver κ"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 64,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/armstrong-principle.R",
+   "python_script": "sims/python/armstrong-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 65,
+   "slug": "chestertonian-principle",
+   "title": "The Chestertonian Principle",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2017/05/10/everybody-lies-seth-stevens-davidowitz/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "surveyBias",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.2,
+     "step": 0.01,
+     "value": 0.08,
+     "label": "Survey bias (mostly correctable)"
+    },
+    {
+     "name": "altBias",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.3,
+     "step": 0.01,
+     "value": 0.12,
+     "label": "Spread of the alternative source's unknown bias"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 65,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/chestertonian-principle.R",
+   "python_script": "sims/python/chestertonian-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 66,
+   "slug": "what-data-it-uses",
+   "title": "The most important aspect of a statistical method",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2015/03/29/bayesian-frequentist-regression-methods/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "rho",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.95,
+     "step": 0.05,
+     "value": 0.8,
+     "label": "Pre-test correlation with outcome ρ"
+    },
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 20,
+     "max": 400,
+     "step": 10,
+     "value": 60,
+     "label": "Participants per arm"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 66,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/what-data-it-uses.R",
+   "python_script": "sims/python/what-data-it-uses.py",
+   "r_lab": null
+  },
+  {
+   "order": 67,
+   "slug": "pandora-principle",
+   "title": "The Pandora Principle",
+   "theme": "Causes, samples and populations",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2017/08/15/pandora-principle-statistics-malign-converse-ostrich/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "confound",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1.5,
+     "step": 0.05,
+     "value": 0.6,
+     "label": "Strength of confounding by U"
+    },
+    {
+     "name": "pMatters",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Your belief that U matters"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 67,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/pandora-principle.R",
+   "python_script": "sims/python/pandora-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 68,
+   "slug": "paradox-of-influence",
+   "title": "The Paradox of Influence",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2013/05/04/one-more-thought-on-hoover-historian-niall-fergusons-thing-about-keynes-being-gay-and-marrying-a-ballerina-and-talking-about-poetry/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "myW",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "How much you pander (w)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 68,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/paradox-of-influence.R",
+   "python_script": "sims/python/paradox-of-influence.py",
+   "r_lab": null
+  },
+  {
+   "order": 69,
+   "slug": "cantors-corner",
+   "title": "Cantor's Corner",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2018/01/13/solution-puzzle-scientists-typically-respond-legitimate-scientific-criticism-angry-defensive-closed-non-scientific-way/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "zeroInfl",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.05,
+     "value": 0.25,
+     "label": "Share of structural zeros in the truth"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 69,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/cantors-corner.R",
+   "python_script": "sims/python/cantors-corner.py",
+   "r_lab": null
+  },
+  {
+   "order": 70,
+   "slug": "correlation-does-not-imply-correlation",
+   "title": "Correlation",
+   "theme": "Noise and evidence",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2014/08/04/correlation-even-imply-correlation/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 10,
+     "max": 500,
+     "step": 5,
+     "value": 25,
+     "label": "Sample size"
+    },
+    {
+     "name": "selection",
+     "debounced": false,
+     "type": "toggle",
+     "value": false,
+     "label": "Only observe units with X + Y above a cutoff (Berkson)"
+    },
+    {
+     "name": "k",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 50,
+     "step": 1,
+     "value": 20,
+     "label": "Number of variable pairs examined"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 70,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/correlation-does-not-imply-correlation.R",
+   "python_script": "sims/python/correlation-does-not-imply-correlation.py",
+   "r_lab": null
+  },
+  {
+   "order": 71,
+   "slug": "javert-paradox",
+   "title": "The Javert Paradox",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://slate.com/technology/2018/03/its-hard-to-criticize-science-without-looking-like-an-obsessive.html",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "responsiveness",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.06,
+     "label": "Author responsiveness to each push"
+    },
+    {
+     "name": "tolerance",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 15,
+     "step": 0.5,
+     "value": 4,
+     "label": "Community tolerance before 'obsessive'"
+    }
+   ],
+   "r_script": "sims/r/javert-paradox.R",
+   "python_script": "sims/python/javert-paradox.py",
+   "r_lab": null
+  },
+  {
+   "order": 72,
+   "slug": "eureka-bias",
+   "title": "Eureka bias",
+   "theme": "How science behaves",
+   "kind": "Fallacy",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2018/05/16/eureka-bias-think-made-discovery-dont-want-give-even-turns-interpreted-data-wrong/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "phi",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 1,
+     "step": 0.01,
+     "value": 0.05,
+     "label": "Weight eureka-biased researcher gives new data (φ)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 72,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/eureka-bias.R",
+   "python_script": "sims/python/eureka-bias.py",
+   "r_lab": null
+  },
+  {
+   "order": 73,
+   "slug": "picture-plus-1000-words",
+   "title": "A picture plus 1000 words",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2011/02/14/the_best_data_v/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "words",
+     "debounced": false,
+     "type": "toggle",
+     "value": false,
+     "label": "Add the 1000 words (grouping, annotation, caption)"
+    },
+    {
+     "name": "gap",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 4,
+     "step": 0.5,
+     "value": 3,
+     "label": "How much sicker the high-dose clinics' patients are"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 73,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/picture-plus-1000-words.R",
+   "python_script": "sims/python/picture-plus-1000-words.py",
+   "r_lab": null
+  },
+  {
+   "order": 74,
+   "slug": "piranha-principle",
+   "title": "The Piranha Principle",
+   "theme": "Noise and evidence",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2017/12/15/piranha-problem-social-psychology-behavioral-economics-button-pushing-model-science-eats/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "r",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.6,
+     "step": 0.01,
+     "value": 0.3,
+     "label": "Claimed correlation of each factor"
+    },
+    {
+     "name": "K",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 50,
+     "step": 1,
+     "value": 20,
+     "label": "Number of claimed independent factors"
+    }
+   ],
+   "r_script": "sims/r/piranha-principle.R",
+   "python_script": "sims/python/piranha-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 75,
+   "slug": "australia-principle",
+   "title": "The Australia principle",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2018/05/20/prior-distributions-australia-principle/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 500,
+     "max": 100000,
+     "step": 500,
+     "value": 3000,
+     "label": "Survey sample size"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 75,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/australia-principle.R",
+   "python_script": "sims/python/australia-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 76,
+   "slug": "counterintuitive-not-true",
+   "title": "Just because something is counterintuitive",
+   "theme": "Thinking about statistics",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2007/07/19/just_because_so/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "power",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.95,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Power of each study"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 76,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/counterintuitive-not-true.R",
+   "python_script": "sims/python/counterintuitive-not-true.py",
+   "r_lab": null
+  },
+  {
+   "order": 77,
+   "slug": "honesty-and-transparency",
+   "title": "Honesty and transparency",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://sites.stat.columbia.edu/gelman/research/published/ChanceEthics14.pdf",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "measNoise",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 5,
+     "step": 0.1,
+     "value": 3,
+     "label": "Measurement noise (sd)"
+    },
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 20,
+     "max": 2000,
+     "step": 20,
+     "value": 60,
+     "label": "Participants per arm"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 77,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/honesty-and-transparency.R",
+   "python_script": "sims/python/honesty-and-transparency.py",
+   "r_lab": null
+  },
+  {
+   "order": 78,
+   "slug": "breadcrumbs",
+   "title": "Breadcrumbs",
+   "theme": "Building and checking models",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2019/04/04/the-long-run-effects-of-americas-first-paid-maternity-leave-policy-i-need-that-trail-of-breadcrumbs/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "documented",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 10,
+     "step": 1,
+     "value": 3,
+     "label": "Decision points documented (of 10)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 78,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/breadcrumbs.R",
+   "python_script": "sims/python/breadcrumbs.py",
+   "r_lab": null
+  },
+  {
+   "order": 79,
+   "slug": "random-in-random-out",
+   "title": "Random in",
+   "theme": "Noise and evidence",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2019/06/19/random-patterns-in-data-yield-random-conclusions/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 30,
+     "max": 500,
+     "step": 10,
+     "value": 80,
+     "label": "Observations per dataset"
+    },
+    {
+     "name": "realEffect",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.05,
+     "value": 0,
+     "label": "True effect of predictor #1 (others zero)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 79,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/random-in-random-out.R",
+   "python_script": "sims/python/random-in-random-out.py",
+   "r_lab": null
+  },
+  {
+   "order": 80,
+   "slug": "sixteen",
+   "title": "16",
+   "theme": "Noise and evidence",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2018/03/15/need-16-times-sample-size-estimate-interaction-estimate-main-effect/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "theta",
+     "debounced": true,
+     "type": "range",
+     "min": 0.1,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Main effect θ (in sd units)"
+    },
+    {
+     "name": "intRatio",
+     "debounced": true,
+     "type": "range",
+     "min": 0.25,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Interaction as a fraction of the main effect"
+    },
+    {
+     "name": "seed",
+     "debounced": true,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 80,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/sixteen.R",
+   "python_script": "sims/python/sixteen.py",
+   "r_lab": "r/sixteen.qmd"
+  },
+  {
+   "order": 81,
+   "slug": "the-horse",
+   "title": "The Horse",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2019/05/02/one-should-always-beat-a-dead-horse-because-the-horse-is-never-really-dead/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "qBeat",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Share of new citers who learn of the refutation (critics keep at it)"
+    },
+    {
+     "name": "qStop",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.05,
+     "value": 0.1,
+     "label": "Same share if critics stop"
+    },
+    {
+     "name": "growth",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 1.5,
+     "step": 0.01,
+     "value": 1.15,
+     "label": "Citation growth factor"
+    }
+   ],
+   "r_script": "sims/r/the-horse.R",
+   "python_script": "sims/python/the-horse.py",
+   "r_lab": null
+  },
+  {
+   "order": 82,
+   "slug": "80-percent-power-lie",
+   "title": "The 80% Power Lie",
+   "theme": "Noise and evidence",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2017/12/04/80-power-lie/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "dTrue",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.8,
+     "step": 0.05,
+     "value": 0.2,
+     "label": "True effect size d"
+    },
+    {
+     "name": "nPilot",
+     "debounced": false,
+     "type": "range",
+     "min": 10,
+     "max": 200,
+     "step": 5,
+     "value": 30,
+     "label": "n per group in the published original"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 82,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/80-percent-power-lie.R",
+   "python_script": "sims/python/80-percent-power-lie.py",
+   "r_lab": null
+  },
+  {
+   "order": 83,
+   "slug": "causal-identification-kool-aid",
+   "title": "The Causal Identification Kool-Aid",
+   "theme": "Causes, samples and populations",
+   "kind": "Fallacy",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2021/04/05/the-2019-project-how-false-beliefs-in-statistical-differences-still-live-in-social-science-and-journalism-today/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "n",
+     "debounced": true,
+     "type": "range",
+     "min": 100,
+     "max": 1000,
+     "step": 50,
+     "value": 200,
+     "label": "Observations"
+    },
+    {
+     "name": "noiseSd",
+     "debounced": true,
+     "type": "range",
+     "min": 0.2,
+     "max": 2,
+     "step": 0.1,
+     "value": 1,
+     "label": "Outcome noise (sd)"
+    },
+    {
+     "name": "seed",
+     "debounced": true,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 83,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/causal-identification-kool-aid.R",
+   "python_script": "sims/python/causal-identification-kool-aid.py",
+   "r_lab": null
+  },
+  {
+   "order": 84,
+   "slug": "strongest-link-fallacy",
+   "title": "Strongest-link Fallacy",
+   "theme": "Causes, samples and populations",
+   "kind": "Fallacy",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2018/01/08/benefits-limitations-randomized-controlled-trials-agree-deaton-cartwright/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "pRand",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 1,
+     "step": 0.01,
+     "value": 0.98,
+     "label": "Randomization was done properly"
+    },
+    {
+     "name": "pMeas",
+     "debounced": false,
+     "type": "range",
+     "min": 0.3,
+     "max": 1,
+     "step": 0.01,
+     "value": 0.75,
+     "label": "Outcome measures what we care about"
+    },
+    {
+     "name": "pPower",
+     "debounced": false,
+     "type": "range",
+     "min": 0.3,
+     "max": 1,
+     "step": 0.01,
+     "value": 0.6,
+     "label": "Estimate isn't noise (adequate power)"
+    },
+    {
+     "name": "pTransport",
+     "debounced": false,
+     "type": "range",
+     "min": 0.3,
+     "max": 1,
+     "step": 0.01,
+     "value": 0.65,
+     "label": "Result generalizes to the policy population"
+    }
+   ],
+   "r_script": "sims/r/strongest-link-fallacy.R",
+   "python_script": "sims/python/strongest-link-fallacy.py",
+   "r_lab": null
+  },
+  {
+   "order": 85,
+   "slug": "evidence-and-truth",
+   "title": "Evidence and Truth",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2018/04/06/important-distinction-truth-evidence/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "pi",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Share of claims that are True"
+    },
+    {
+     "name": "signal",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 4,
+     "step": 0.1,
+     "value": 1.5,
+     "label": "Typical evidence strength for True claims"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 85,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/evidence-and-truth.R",
+   "python_script": "sims/python/evidence-and-truth.py",
+   "r_lab": null
+  },
+  {
+   "order": 86,
+   "slug": "assumptions-and-rigor",
+   "title": "Assumptions and Rigor",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2019/12/16/sumps-and-rigor/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "delta",
+     "debounced": false,
+     "type": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Violation of parallel trends δ"
+    },
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 20,
+     "max": 500,
+     "step": 10,
+     "value": 100,
+     "label": "Units per group"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 86,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/assumptions-and-rigor.R",
+   "python_script": "sims/python/assumptions-and-rigor.py",
+   "r_lab": null
+  },
+  {
+   "order": 87,
+   "slug": "deference-trap",
+   "title": "Deference Trap",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2020/05/30/the-turtles-stop-here-why-we-meta-science-a-meta-meta-science-manifesto/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "baseError",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.3,
+     "step": 0.01,
+     "value": 0.1,
+     "label": "Chance a new study is wrong on its own"
+    },
+    {
+     "name": "inherit",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Chance a wrong foundation compromises a study"
+    },
+    {
+     "name": "checkRate",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.05,
+     "value": 0.2,
+     "label": "Share of studies checked by meta-science"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 87,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/deference-trap.R",
+   "python_script": "sims/python/deference-trap.py",
+   "r_lab": null
+  },
+  {
+   "order": 88,
+   "slug": "needle-in-pile-of-needles",
+   "title": "Looking for a needle in a pile of needles",
+   "theme": "Causes, samples and populations",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2020/05/06/theyre-not-looking-for-a-needle-in-a-haystack-theyre-looking-for-a-needle-in-a-pile-of-needles/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "beta",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.05,
+     "label": "True effect of the intervention (β)"
+    },
+    {
+     "name": "confound",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.6,
+     "label": "Correlation of intervention with background growth"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 88,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/needle-in-pile-of-needles.R",
+   "python_script": "sims/python/needle-in-pile-of-needles.py",
+   "r_lab": null
+  },
+  {
+   "order": 89,
+   "slug": "research-incumbency-rule",
+   "title": "Research Incumbency Rule",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2016/09/21/what-has-happened-down-here-is-the-winds-have-changed/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tPre",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.1,
+     "value": 1.5,
+     "label": "Severity that blocks publication (pre)"
+    },
+    {
+     "name": "tPost",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 5,
+     "step": 0.1,
+     "value": 3,
+     "label": "Severity needed to correct after publication (post)"
+    },
+    {
+     "name": "pNotice",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Chance a reviewer notices a flaw"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 89,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/research-incumbency-rule.R",
+   "python_script": "sims/python/research-incumbency-rule.py",
+   "r_lab": null
+  },
+  {
+   "order": 90,
+   "slug": "mathematical-simplicity",
+   "title": "Mathematical Simplicity",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2020/09/10/why-we-kept-the-trig-in-golf-mathematical-simplicity-is-not-always-the-same-as-conceptual-simplicity/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "sigmaDeg",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.1,
+     "value": 1.5,
+     "label": "True angular error σ (degrees)"
+    },
+    {
+     "name": "nPer",
+     "debounced": false,
+     "type": "range",
+     "min": 20,
+     "max": 1000,
+     "step": 20,
+     "value": 200,
+     "label": "Putts per distance"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 90,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/mathematical-simplicity.R",
+   "python_script": "sims/python/mathematical-simplicity.py",
+   "r_lab": "r/mathematical-simplicity.qmd"
+  },
+  {
+   "order": 91,
+   "slug": "cheeseburger-snarfing-diet-gurus",
+   "title": "Cheeseburger-snarfing diet gurus",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://sites.stat.columbia.edu/gelman/research/published/ChanceEthics2.pdf",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "learnEffect",
+     "debounced": false,
+     "type": "range",
+     "min": -0.3,
+     "max": 0.5,
+     "step": 0.05,
+     "value": 0.05,
+     "label": "True effect on learning (sd units)"
+    },
+    {
+     "name": "enthusiasm",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1.5,
+     "step": 0.05,
+     "value": 0.8,
+     "label": "Novelty/enthusiasm boost to ratings"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 91,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/cheeseburger-snarfing-diet-gurus.R",
+   "python_script": "sims/python/cheeseburger-snarfing-diet-gurus.py",
+   "r_lab": null
+  },
+  {
+   "order": 92,
+   "slug": "toothpaste-feeling",
+   "title": "That toothpaste feeling",
+   "theme": "Showing and telling",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2020/03/31/stasis-back-in-town-my-last-post-on-cass-sunstein-and-richard-epstein/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tingle",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "value": 1,
+     "label": "Jargon boost to ratings"
+    },
+    {
+     "name": "expertise",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.1,
+     "value": 0,
+     "label": "Readers' expertise (1 = they can judge the content)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 92,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/toothpaste-feeling.R",
+   "python_script": "sims/python/toothpaste-feeling.py",
+   "r_lab": null
+  },
+  {
+   "order": 93,
+   "slug": "bunch-of-hoops",
+   "title": "A bunch of hoops to jump through",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2021/02/08/my-thoughts-on-whats-wrong-with-social-science-and-how-to-fix-it-reflections-after-reading-2578-papers/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "pi",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Share of findings that are True"
+    },
+    {
+     "name": "gaming",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.85,
+     "label": "How easily False findings pass the hoops"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 93,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/bunch-of-hoops.R",
+   "python_script": "sims/python/bunch-of-hoops.py",
+   "r_lab": null
+  },
+  {
+   "order": 94,
+   "slug": "hullmans-theorem",
+   "title": "Hullman's Theorem",
+   "theme": "Showing and telling",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2021/04/27/hullmans-theorem-of-graphical-perception/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "rho",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Correlation of proxy with intended construct ρ"
+    },
+    {
+     "name": "noise",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Experimental noise"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 94,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/hullmans-theorem.R",
+   "python_script": "sims/python/hullmans-theorem.py",
+   "r_lab": null
+  },
+  {
+   "order": 95,
+   "slug": "mcbrooms-law",
+   "title": "McBroom's Law",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2021/06/24/sources-must-lose-credibility-when-it-is-shown-they-promote-falsehoods-even-more-when-they-never-take-accountability-for-those-falsehoods/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "nErrors",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 10,
+     "step": 1,
+     "value": 4,
+     "label": "Number of falsehoods exposed"
+    },
+    {
+     "name": "pCorrectReliable",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.8,
+     "label": "Pr(reliable source corrects an error)"
+    },
+    {
+     "name": "pCorrectUnreliable",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.5,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Pr(unreliable source corrects an error)"
+    }
+   ],
+   "r_script": "sims/r/mcbrooms-law.R",
+   "python_script": "sims/python/mcbrooms-law.py",
+   "r_lab": null
+  },
+  {
+   "order": 96,
+   "slug": "mistakes",
+   "title": "Mistakes",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2018/05/24/admire-authors-simply-admitting-made-error-stating-clearly-without-equivocation-original-conclusions-not-substantiated/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "baseRate",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.25,
+     "label": "Initial chance a project has an error"
+    },
+    {
+     "name": "learning",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.2,
+     "label": "Error-rate reduction per lesson learned"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 96,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/mistakes.R",
+   "python_script": "sims/python/mistakes.py",
+   "r_lab": null
+  },
+  {
+   "order": 97,
+   "slug": "bayesian-cringe",
+   "title": "The Bayesian cringe",
+   "theme": "Thinking about statistics",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2021/09/15/the-bayesian-cringe/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.15,
+     "label": "Typical effect size in the field τ"
+    },
+    {
+     "name": "se",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Standard error of a typical study"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 97,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/bayesian-cringe.R",
+   "python_script": "sims/python/bayesian-cringe.py",
+   "r_lab": null
+  },
+  {
+   "order": 98,
+   "slug": "basketball-or-knitting",
+   "title": "Basketball, or knitting",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2016/03/11/statistics-is-like-basketball-or-knitting/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "trueR",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.8,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Correlation when the pattern is real"
+    },
+    {
+     "name": "lr",
+     "debounced": false,
+     "type": "range",
+     "min": 0.001,
+     "max": 0.05,
+     "step": 0.001,
+     "value": 0.01,
+     "label": "How quickly feedback adjusts judgment"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 98,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/basketball-or-knitting.R",
+   "python_script": "sims/python/basketball-or-knitting.py",
+   "r_lab": null
+  },
+  {
+   "order": 99,
+   "slug": "camel-likelihood",
+   "title": "Camel that is the likelihood",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2015/01/27/perhaps-merely-accident-history-skeptics-subjectivists-alike-strain-gnat-prior-distribution-swallowing-camel-likelihood/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "nOut",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 8,
+     "step": 1,
+     "value": 3,
+     "label": "Number of outliers"
+    },
+    {
+     "name": "outSize",
+     "debounced": false,
+     "type": "range",
+     "min": 2,
+     "max": 20,
+     "step": 1,
+     "value": 10,
+     "label": "Outlier size"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 99,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/camel-likelihood.R",
+   "python_script": "sims/python/camel-likelihood.py",
+   "r_lab": null
+  },
+  {
+   "order": 100,
+   "slug": "zero-in-the-neighborhood",
+   "title": "If zero is in the neighborhood",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2021/12/17/graphing-advice-if-zero-is-in-the-neighborhood-invite-it-in/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "level",
+     "debounced": false,
+     "type": "range",
+     "min": 2,
+     "max": 200,
+     "step": 1,
+     "value": 5,
+     "label": "Typical level of the series"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 100,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/zero-in-the-neighborhood.R",
+   "python_script": "sims/python/zero-in-the-neighborhood.py",
+   "r_lab": null
+  },
+  {
+   "order": 101,
+   "slug": "sqrt-12-5-13",
+   "title": "sqrt(12^2 + 5^2)",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2008/10/25/the_most_import/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "s1",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 20,
+     "step": 0.5,
+     "value": 12,
+     "label": "Error source 1 (sd)"
+    },
+    {
+     "name": "s2",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 20,
+     "step": 0.5,
+     "value": 5,
+     "label": "Error source 2 (sd)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 101,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/sqrt-12-5-13.R",
+   "python_script": "sims/python/sqrt-12-5-13.py",
+   "r_lab": null
+  },
+  {
+   "order": 102,
+   "slug": "freedom-not-user-friendly",
+   "title": "Freedom",
+   "theme": "Building and checking models",
+   "kind": "Law or aphorism",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2022/01/27/freedom-is-not-user-friendly/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "skill",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Average analyst skill"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 102,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/freedom-not-user-friendly.R",
+   "python_script": "sims/python/freedom-not-user-friendly.py",
+   "r_lab": null
+  },
+  {
+   "order": 103,
+   "slug": "disbelief",
+   "title": "Disbelief",
+   "theme": "How science behaves",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2014/09/03/disagree-alan-turing-daniel-kahneman-regarding-strength-statistical-evidence/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "nPub",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 15,
+     "step": 1,
+     "value": 8,
+     "label": "Published significant studies"
+    },
+    {
+     "name": "prior",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.1,
+     "label": "Prior probability the effect is real"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 103,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/disbelief.R",
+   "python_script": "sims/python/disbelief.py",
+   "r_lab": null
+  },
+  {
+   "order": 104,
+   "slug": "closest-collaborator",
+   "title": "Your closest collaborator",
+   "theme": "Building and checking models",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2014/12/31/closest-collaborator-cant-talk/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "docFrac",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Fraction of decisions documented"
+    },
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 24,
+     "step": 1,
+     "value": 4,
+     "label": "Memory half-life (months)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 104,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/closest-collaborator.R",
+   "python_script": "sims/python/closest-collaborator.py",
+   "r_lab": null
+  },
+  {
+   "order": 105,
+   "slug": "brilliance",
+   "title": "Brilliance",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2022/06/08/how-can-a-top-scientist-be-so-confidently-wrong-r-a-fisher-and-smoking-example/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "compromised",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Share compromised on this question"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 105,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/brilliance.R",
+   "python_script": "sims/python/brilliance.py",
+   "r_lab": null
+  },
+  {
+   "order": 106,
+   "slug": "web-of-trust",
+   "title": "Web of Trust",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2022/09/06/if-you-could-invite-5-authors-dead-or-alive-to-a-dinner-party-who-would-they-be-and-why/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "pCatch",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Power of each check"
+    },
+    {
+     "name": "shared",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0,
+     "label": "Correlation between checks (shared blind spots)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 106,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/web-of-trust.R",
+   "python_script": "sims/python/web-of-trust.py",
+   "r_lab": null
+  },
+  {
+   "order": 107,
+   "slug": "schoolyard-evolutionary-biology",
+   "title": "Schoolyard Evolutionary Biology",
+   "theme": "Causes, samples and populations",
+   "kind": "Fallacy",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2012/01/12/controversy-about-average-personality-differences-between-men-and-women/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "d",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1.5,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Average group difference (Cohen's d)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 107,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/schoolyard-evolutionary-biology.R",
+   "python_script": "sims/python/schoolyard-evolutionary-biology.py",
+   "r_lab": null
+  },
+  {
+   "order": 108,
+   "slug": "what-to-include",
+   "title": "What to include",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2015/04/14/statistical-modeling-of-citation-exchange-among-statistics-journals/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "se",
+     "debounced": false,
+     "type": "range",
+     "min": 0.001,
+     "max": 2,
+     "step": 0.001,
+     "value": 0.3,
+     "label": "Standard error of the estimate"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 108,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/what-to-include.R",
+   "python_script": "sims/python/what-to-include.py",
+   "r_lab": null
+  },
+  {
+   "order": 109,
+   "slug": "worst-visual-display",
+   "title": "The worst visual display of all time",
+   "theme": "Showing and telling",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2014/11/21/50-shades-gray-goes-pie-chart/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "bw",
+     "debounced": false,
+     "type": "toggle",
+     "value": false,
+     "label": "Print in black and white"
+    },
+    {
+     "name": "noColor",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0,
+     "label": "Share of readers who can't tell the inks apart"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 109,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/worst-visual-display.R",
+   "python_script": "sims/python/worst-visual-display.py",
+   "r_lab": null
+  },
+  {
+   "order": 110,
+   "slug": "tall-person-syndrome",
+   "title": "Tall-Person Syndrome",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2013/03/12/how-tall-is-jon-lee-anderson/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "realSlope",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.1,
+     "label": "Real association: outcome per sd of height"
+    },
+    {
+     "name": "perceived",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1.5,
+     "step": 0.05,
+     "value": 0.8,
+     "label": "Perceived importance per sd of height"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 110,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/tall-person-syndrome.R",
+   "python_script": "sims/python/tall-person-syndrome.py",
+   "r_lab": null
+  },
+  {
+   "order": 111,
+   "slug": "context",
+   "title": "Context",
+   "theme": "Showing and telling",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2014/12/12/saying-things-place/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "readers",
+     "debounced": false,
+     "type": "range",
+     "min": 10,
+     "max": 1000,
+     "step": 10,
+     "value": 100,
+     "label": "Readers (thousands)"
+    },
+    {
+     "name": "oneIn",
+     "debounced": false,
+     "type": "range",
+     "min": 100,
+     "max": 10000,
+     "step": 100,
+     "value": 1000,
+     "label": "Chance a dead device revives in a year: 1 in"
+    },
+    {
+     "name": "special",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 20,
+     "step": 1,
+     "value": 3,
+     "label": "Days a year that carry special meaning"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 111,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/context.R",
+   "python_script": "sims/python/context.py",
+   "r_lab": null
+  },
+  {
+   "order": 112,
+   "slug": "seeds-of-its-own-destruction",
+   "title": "Seeds of its own destruction",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2021/05/06/any-graph-should-contain-the-seeds-of-its-own-destruction/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "bins",
+     "debounced": false,
+     "type": "range",
+     "min": 5,
+     "max": 200,
+     "step": 1,
+     "value": 40,
+     "label": "Number of bins between −4 and 4"
+    },
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 100,
+     "max": 10000,
+     "step": 100,
+     "value": 1000,
+     "label": "Sample size"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 112,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/seeds-of-its-own-destruction.R",
+   "python_script": "sims/python/seeds-of-its-own-destruction.py",
+   "r_lab": null
+  },
+  {
+   "order": 113,
+   "slug": "probability",
+   "title": "Probability",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2018/12/26/what-is-probability/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "p",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.95,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "True probability of heads"
+    },
+    {
+     "name": "flips",
+     "debounced": false,
+     "type": "range",
+     "min": 10,
+     "max": 1000,
+     "step": 10,
+     "value": 200,
+     "label": "Number of flips"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 10,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/probability.R",
+   "python_script": "sims/python/probability.py",
+   "r_lab": null
+  },
+  {
+   "order": 114,
+   "slug": "probability-not-just-a-number",
+   "title": "A probability isn't just a number",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2022/12/23/a-probability-isnt-just-a-number-its-part-of-a-network-of-conditional-statements/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "pA",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "P(win state A) = P(win state B)"
+    },
+    {
+     "name": "rho",
+     "debounced": false,
+     "type": "range",
+     "min": -0.9,
+     "max": 0.99,
+     "step": 0.01,
+     "value": 0.7,
+     "label": "Correlation between the states' outcomes"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 114,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/probability-not-just-a-number.R",
+   "python_script": "sims/python/probability-not-just-a-number.py",
+   "r_lab": null
+  },
+  {
+   "order": 115,
+   "slug": "guarantee-is-assumption",
+   "title": "When researchers say \"guarantee\"",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2019/07/22/guarantee-is-another-word-for-assumption/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "skew",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 2,
+     "step": 0.01,
+     "value": 1.2,
+     "label": "Skewness (log-normal sigma)"
+    },
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 5,
+     "max": 200,
+     "step": 5,
+     "value": 15,
+     "label": "Sample size"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 115,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/guarantee-is-assumption.R",
+   "python_script": "sims/python/guarantee-is-assumption.py",
+   "r_lab": null
+  },
+  {
+   "order": 116,
+   "slug": "panglossian-fallacy",
+   "title": "Panglossian Fallacy",
+   "theme": "Thinking about statistics",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2016/06/02/30183/#comment-276178",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "k",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 10,
+     "step": 0.5,
+     "value": 4,
+     "label": "How much long shots are underpriced (k)"
+    },
+    {
+     "name": "nEvents",
+     "debounced": false,
+     "type": "range",
+     "min": 1000,
+     "max": 50000,
+     "step": 1000,
+     "value": 20000,
+     "label": "Priced events in the track record"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 116,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/panglossian-fallacy.R",
+   "python_script": "sims/python/panglossian-fallacy.py",
+   "r_lab": null
+  },
+  {
+   "order": 117,
+   "slug": "canary-variable",
+   "title": "Canary variable",
+   "theme": "Causes, samples and populations",
+   "kind": "Method or technique",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2023/02/07/checking-survey-representativeness-by-looking-at-canary-variables",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "hidden",
+     "debounced": true,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "value": 1,
+     "label": "Strength of hidden selection"
+    },
+    {
+     "name": "canaryLink",
+     "debounced": true,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "Canary's correlation with the hidden trait"
+    },
+    {
+     "name": "seed",
+     "debounced": true,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 117,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/canary-variable.R",
+   "python_script": "sims/python/canary-variable.py",
+   "r_lab": null
+  },
+  {
+   "order": 118,
+   "slug": "a-chicken",
+   "title": "A chicken",
+   "theme": "Building and checking models",
+   "kind": "Method or technique",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2016/05/09/bill-james-does-model-checking/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "model",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "Raw assists",
+      "Adjusted for team ground balls"
+     ],
+     "value": "Raw assists",
+     "label": "Model"
+    },
+    {
+     "name": "gbEffect",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.8,
+     "label": "How much team ground balls drive assists"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 118,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/a-chicken.R",
+   "python_script": "sims/python/a-chicken.py",
+   "r_lab": null
+  },
+  {
+   "order": 119,
+   "slug": "anthropic-principle",
+   "title": "Anthropic principle",
+   "theme": "Noise and evidence",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2018/05/23/anthropic-principle-statistics/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "nMax",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 6,
+     "step": 0.25,
+     "value": 3,
+     "label": "log10 of the largest feasible sample size"
+    },
+    {
+     "name": "obvious",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 5,
+     "step": 0.1,
+     "value": 2,
+     "label": "Naked-eye threshold (effect in sd units)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 119,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/anthropic-principle.R",
+   "python_script": "sims/python/anthropic-principle.py",
+   "r_lab": null
+  },
+  {
+   "order": 120,
+   "slug": "robustness-checks",
+   "title": "Robustness checks",
+   "theme": "Noise and evidence",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2018/11/14/robustness-checks-joke/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "trueEff",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.05,
+     "value": 0,
+     "label": "True effect"
+    },
+    {
+     "name": "corr",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.95,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "Correlation among specifications"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 120,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/robustness-checks.R",
+   "python_script": "sims/python/robustness-checks.py",
+   "r_lab": null
+  },
+  {
+   "order": 121,
+   "slug": "theoretical-statistics",
+   "title": "Theoretical statistics",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2017/05/26/theoretical-statistics-theory-applied-statistics-think/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "beta2",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.6,
+     "step": 0.02,
+     "value": 0.2,
+     "label": "True effect of x₂ (β₂)"
+    },
+    {
+     "name": "rhoX",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.95,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "Correlation between x₁ and x₂"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 121,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/theoretical-statistics.R",
+   "python_script": "sims/python/theoretical-statistics.py",
+   "r_lab": null
+  },
+  {
+   "order": 122,
+   "slug": "regularization-and-discovery",
+   "title": "Between regularization and discovery",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2017/10/18/no-tradeoff-regularization-discovery/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "spreadN",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.1,
+     "value": 1.2,
+     "label": "Variation in sample sizes (log scale)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 122,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/regularization-and-discovery.R",
+   "python_script": "sims/python/regularization-and-discovery.py",
+   "r_lab": null
+  },
+  {
+   "order": 123,
+   "slug": "passive-corruption",
+   "title": "Passive Corruption",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2023/06/23/its-worse-than-it-sounds-passive-corruption-in-the-social-sciences/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "adv",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.3,
+     "step": 0.01,
+     "value": 0.12,
+     "label": "Growth advantage of bad work"
+    },
+    {
+     "name": "speak",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.05,
+     "label": "Pr(someone who knows speaks up) per year"
+    }
+   ],
+   "r_script": "sims/r/passive-corruption.R",
+   "python_script": "sims/python/passive-corruption.py",
+   "r_lab": null
+  },
+  {
+   "order": 124,
+   "slug": "greshams-law-bad-science",
+   "title": "Gresham's Law of bad science",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2020/01/24/the-latest-perry-preschool-analysis-noisy-data-noisy-methods-flexible-summarizing-big-claims/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "badShare",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.05,
+     "value": 0.3,
+     "label": "Share of incoming papers that are bad"
+    },
+    {
+     "name": "badTime",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 10,
+     "step": 0.5,
+     "value": 4,
+     "label": "Hours spent on each bad paper (vs 1 for good)"
+    }
+   ],
+   "r_script": "sims/r/greshams-law-bad-science.R",
+   "python_script": "sims/python/greshams-law-bad-science.py",
+   "r_lab": null
+  },
+  {
+   "order": 125,
+   "slug": "click-through-solution",
+   "title": "The Click-Through Solution",
+   "theme": "Showing and telling",
+   "kind": "Method or technique",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2015/08/26/vizzy-vizzy-vizzy-viz/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "layer",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "1. Grab attention",
+      "2. Compare",
+      "3. Check the numbers"
+     ],
+     "value": "1. Grab attention",
+     "label": "Layer"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 125,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/click-through-solution.R",
+   "python_script": "sims/python/click-through-solution.py",
+   "r_lab": null
+  },
+  {
+   "order": 126,
+   "slug": "marginal",
+   "title": "Marginal",
+   "theme": "Showing and telling",
+   "kind": "Advice",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2006/05/01/marginal_and_ma/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "b",
+     "debounced": false,
+     "type": "range",
+     "min": 0.2,
+     "max": 3,
+     "step": 0.1,
+     "value": 1.2,
+     "label": "Slope b (log-odds per unit x)"
+    },
+    {
+     "name": "x0",
+     "debounced": false,
+     "type": "range",
+     "min": -3,
+     "max": 3,
+     "step": 0.1,
+     "value": 0.5,
+     "label": "Point x₀ for the derivative"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 126,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/marginal.R",
+   "python_script": "sims/python/marginal.py",
+   "r_lab": null
+  },
+  {
+   "order": 127,
+   "slug": "analysts-paradox",
+   "title": "The Analyst's Paradox",
+   "theme": "How science behaves",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2024/01/27/pt/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "choiceImpact",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.3,
+     "step": 0.01,
+     "value": 0.12,
+     "label": "How much each analytic choice moves the estimate"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 127,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/analysts-paradox.R",
+   "python_script": "sims/python/analysts-paradox.py",
+   "r_lab": null
+  },
+  {
+   "order": 128,
+   "slug": "meritocracy",
+   "title": "Meritocracy won't happen",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2005/03/03/meritocracy_the/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "gamma",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 2.5,
+     "label": "Advantage passed on by elite status (γ)"
+    },
+    {
+     "name": "noise",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "Measurement noise in the merit score"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 128,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/meritocracy.R",
+   "python_script": "sims/python/meritocracy.py",
+   "r_lab": null
+  },
+  {
+   "order": 129,
+   "slug": "until-it-runs-twice",
+   "title": "Until it runs twice",
+   "theme": "Building and checking models",
+   "kind": "Law or aphorism",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2022/11/28/who-said-i-dont-trust-anything-until-it-runs-in-fact-i-dont-trust-anything-until-it-runs-twice/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "gap",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 8,
+     "step": 0.25,
+     "value": 5,
+     "label": "Distance between the two modes"
+    },
+    {
+     "name": "step",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 3,
+     "step": 0.1,
+     "value": 0.5,
+     "label": "Proposal step size"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 1,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/until-it-runs-twice.R",
+   "python_script": "sims/python/until-it-runs-twice.py",
+   "r_lab": null
+  },
+  {
+   "order": 130,
+   "slug": "torment-executioner",
+   "title": "Torment executioner",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2024/02/12/torment-executioners-in-reno-nevada/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "p",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.6,
+     "label": "Probability each word is swapped"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 130,
+     "label": "Random seed (spin again)"
+    }
+   ],
+   "r_script": "sims/r/torment-executioner.R",
+   "python_script": "sims/python/torment-executioner.py",
+   "r_lab": null
+  },
+  {
+   "order": 131,
+   "slug": "end-of-novel",
+   "title": "End of novel. Beginning of job.",
+   "theme": "Building and checking models",
+   "kind": "Advice",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2020/12/28/end-of-novel-beginning-of-job-that-point-at-which-you-make-the-decision-to-stop-thinking-and-start-finishing/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 20,
+     "step": 0.5,
+     "value": 6,
+     "label": "Time scale of insight τ (weeks)"
+    },
+    {
+     "name": "cost",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 10,
+     "step": 0.25,
+     "value": 2,
+     "label": "Cost of delay per week"
+    }
+   ],
+   "r_script": "sims/r/end-of-novel.R",
+   "python_script": "sims/python/end-of-novel.py",
+   "r_lab": null
+  },
+  {
+   "order": 132,
+   "slug": "high-dimensional-space",
+   "title": "In high-dimensional space",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2020/08/02/the-typical-set-and-its-relevance-to-bayesian-computation/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "d",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 100,
+     "label": "Dimension d"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 132,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/high-dimensional-space.R",
+   "python_script": "sims/python/high-dimensional-space.py",
+   "r_lab": null
+  },
+  {
+   "order": 133,
+   "slug": "preregistration",
+   "title": "Preregistration",
+   "theme": "Noise and evidence",
+   "kind": "Advice",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2022/09/12/whats-the-difference-between-derek-jeter-and-preregistration/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "rho",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.9,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "Correlation of baseline covariate with outcome"
+    },
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 20,
+     "max": 300,
+     "step": 10,
+     "value": 60,
+     "label": "Participants per arm"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 133,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/preregistration.R",
+   "python_script": "sims/python/preregistration.py",
+   "r_lab": null
+  },
+  {
+   "order": 134,
+   "slug": "uncertainty-greases-commerce",
+   "title": "Uncertainty",
+   "theme": "Building and checking models",
+   "kind": "Method or technique",
+   "difficulty": "Advanced",
+   "source": "https://statmodeling.stat.columbia.edu/2022/02/18/hierarchical-model-golf-putting-struggle/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "tau",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.08,
+     "step": 0.005,
+     "value": 0,
+     "label": "Added error term τ"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 134,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/uncertainty-greases-commerce.R",
+   "python_script": "sims/python/uncertainty-greases-commerce.py",
+   "r_lab": null
+  },
+  {
+   "order": 135,
+   "slug": "narrow-beach",
+   "title": "That narrow beach",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2023/05/30/statistics-in-the-sweet-spot-between-signals-that-are-so-clear-you-dont-need-statistics-and-signals-that-are-so-weak-that-statistical-analysis-cant-help/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "n",
+     "debounced": true,
+     "type": "range",
+     "min": 5,
+     "max": 200,
+     "step": 5,
+     "value": 30,
+     "label": "Observations per decision"
+    },
+    {
+     "name": "seed",
+     "debounced": true,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 135,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/narrow-beach.R",
+   "python_script": "sims/python/narrow-beach.py",
+   "r_lab": null
+  },
+  {
+   "order": 136,
+   "slug": "making-errors-inevitable",
+   "title": "Making errors is inevitable",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://sites.stat.columbia.edu/gelman/research/published/ChanceEthics14.pdf",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "detect",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.5,
+     "label": "Pr(error is detected)"
+    },
+    {
+     "name": "report",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.2,
+     "label": "Pr(detected error is reported openly)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 136,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/making-errors-inevitable.R",
+   "python_script": "sims/python/making-errors-inevitable.py",
+   "r_lab": null
+  },
+  {
+   "order": 137,
+   "slug": "two-sides-no-vig",
+   "title": "Two sides, no vig",
+   "theme": "Thinking about statistics",
+   "kind": "Fallacy",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2021/12/07/two-sides-no-vig-the-problem-with-generative-and-inferential-reasoning-in-social-science/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "trueEffect",
+     "debounced": false,
+     "type": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.05,
+     "value": 0,
+     "label": "True effect"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 137,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/two-sides-no-vig.R",
+   "python_script": "sims/python/two-sides-no-vig.py",
+   "r_lab": null
+  },
+  {
+   "order": 138,
+   "slug": "the-house",
+   "title": "The house",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2017/10/09/house-stronger-foundations/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "errDist",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "Normal (the foundation)",
+      "Skewed (exponential)",
+      "Heavy-tailed (t, 3 df)",
+      "Bimodal"
+     ],
+     "value": "Skewed (exponential)",
+     "label": "Error distribution"
+    },
+    {
+     "name": "n",
+     "debounced": false,
+     "type": "range",
+     "min": 10,
+     "max": 300,
+     "step": 10,
+     "value": 50,
+     "label": "Sample size"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 138,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/the-house.R",
+   "python_script": "sims/python/the-house.py",
+   "r_lab": null
+  },
+  {
+   "order": 139,
+   "slug": "replication-and-firefighting",
+   "title": "Replication and firefighting",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2022/03/04/biology-as-a-cumulative-science-and-the-relevance-of-this-idea-to-replication/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "suppression",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.98,
+     "step": 0.01,
+     "value": 0.85,
+     "label": "Suppression of routine criticism"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 139,
+     "label": "Random seed (timing of crisis)"
+    }
+   ],
+   "r_script": "sims/r/replication-and-firefighting.R",
+   "python_script": "sims/python/replication-and-firefighting.py",
+   "r_lab": null
+  },
+  {
+   "order": 140,
+   "slug": "dark-room-dollar-bills",
+   "title": "In a dark room with many of the lights covered up by opaque dollar bills",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2024/07/11/ancestor-worship-in-academia-where-does-it-happen/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "truePct",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.95,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "True percentile of the focal idea"
+    },
+    {
+     "name": "favored",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "How much covering favors weaker rivals"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 140,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/dark-room-dollar-bills.R",
+   "python_script": "sims/python/dark-room-dollar-bills.py",
+   "r_lab": null
+  },
+  {
+   "order": 141,
+   "slug": "objects-of-the-class",
+   "title": "Objects of the class",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2013/11/16/objects-of-the-class-objects-of-the-class/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "nNarrow",
+     "debounced": true,
+     "type": "range",
+     "min": 3,
+     "max": 200,
+     "step": 1,
+     "value": 12,
+     "label": "Members of the narrow class"
+    },
+    {
+     "name": "gapRate",
+     "debounced": true,
+     "type": "range",
+     "min": 0,
+     "max": 0.4,
+     "step": 0.01,
+     "value": 0.2,
+     "label": "How different the narrow class really is"
+    },
+    {
+     "name": "seed",
+     "debounced": true,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 141,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/objects-of-the-class.R",
+   "python_script": "sims/python/objects-of-the-class.py",
+   "r_lab": null
+  },
+  {
+   "order": 142,
+   "slug": "steelmanning",
+   "title": "Steelmanning",
+   "theme": "Thinking about statistics",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2022/04/28/the-challenge-of-bending-over-backward-to-see-things-from-the-other-persons-point-of-view/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "w",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.6,
+     "label": "How much the observer adopts X's framing (w)"
+    },
+    {
+     "name": "exag",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "value": 1,
+     "label": "How much X caricatures Y"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 142,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/steelmanning.R",
+   "python_script": "sims/python/steelmanning.py",
+   "r_lab": null
+  },
+  {
+   "order": 143,
+   "slug": "physics-is-like-brazil",
+   "title": "Physics is like Brazil",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2024/11/27/physics-is-like-brazil-statistics-is-like-chile/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "trek",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 12,
+     "step": 1,
+     "value": 8,
+     "label": "Brazil: years of study before reaching the frontier"
+    },
+    {
+     "name": "pHit",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.6,
+     "step": 0.05,
+     "value": 0.25,
+     "label": "Chile: chance a routine project hits an open problem"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 143,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/physics-is-like-brazil.R",
+   "python_script": "sims/python/physics-is-like-brazil.py",
+   "r_lab": null
+  },
+  {
+   "order": 144,
+   "slug": "error-reversal-heuristic",
+   "title": "The Error-Reversal Heuristic",
+   "theme": "How science behaves",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2024/12/13/how-a-simple-math-error-sparked-a-panic-about-black-plastic-kitchen-utensils/#comment-2386053",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "pConv",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.2,
+     "label": "Pr(catch an error that helps the story)"
+    },
+    {
+     "name": "pInconv",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.8,
+     "label": "Pr(catch an error that hurts the story)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 144,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/error-reversal-heuristic.R",
+   "python_script": "sims/python/error-reversal-heuristic.py",
+   "r_lab": null
+  },
+  {
+   "order": 145,
+   "slug": "scientific-revolutions-fractal",
+   "title": "Scientific revolutions",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2005/05/20/selfsimilarity/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "alpha",
+     "debounced": false,
+     "type": "range",
+     "min": 0.5,
+     "max": 2.5,
+     "step": 0.1,
+     "value": 1.2,
+     "label": "Power-law exponent α"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 145,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/scientific-revolutions-fractal.R",
+   "python_script": "sims/python/scientific-revolutions-fractal.py",
+   "r_lab": null
+  },
+  {
+   "order": 146,
+   "slug": "capacity-to-be-upset",
+   "title": "The capacity to be upset",
+   "theme": "Building and checking models",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2023/07/06/the-role-of-doubt-in-conceiving-research-the-capacity-to-be-upset-to-recognize-anomalies-for-what-they-are-and-to-track-them-down-and-figure-out-what-in-our-understanding-is-lacking/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "k",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 5,
+     "step": 0.1,
+     "value": 2,
+     "label": "How hard to upset (flag residuals beyond k sd)"
+    },
+    {
+     "name": "shift",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.1,
+     "value": 1.2,
+     "label": "Size of the real anomaly (sd units)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 146,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/capacity-to-be-upset.R",
+   "python_script": "sims/python/capacity-to-be-upset.py",
+   "r_lab": null
+  },
+  {
+   "order": 147,
+   "slug": "year-jesus-was-born",
+   "title": "The year Jesus was born",
+   "theme": "Building and checking models",
+   "kind": "Advice",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2025/03/11/what-does-jesus-have-to-do-with-linear-regression/",
+   "verified": true,
+   "stochastic": false,
+   "controls": [
+    {
+     "name": "center",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "Year 0 (no centering)",
+      "Year 1950",
+      "Mean year of the data"
+     ],
+     "value": "Year 0 (no centering)",
+     "label": "Center year at"
+    }
+   ],
+   "r_script": "sims/r/year-jesus-was-born.R",
+   "python_script": "sims/python/year-jesus-was-born.py",
+   "r_lab": null
+  },
+  {
+   "order": 148,
+   "slug": "edgelords-dilemma",
+   "title": "The Edgelord's Dilemma",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2024/12/16/the-exceptions-nancy-hopkins-mit-and-the-fight-for-women-in-science/#comment-2386209",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "myPos",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 4,
+     "step": 0.1,
+     "value": 2.2,
+     "label": "Your distance from consensus (sd units)"
+    },
+    {
+     "name": "badShare",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 0.2,
+     "step": 0.01,
+     "value": 0.05,
+     "label": "Bad-faith actors as a share of everyone"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 148,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/edgelords-dilemma.R",
+   "python_script": "sims/python/edgelords-dilemma.py",
+   "r_lab": null
+  },
+  {
+   "order": 149,
+   "slug": "groovy-grandma-problem",
+   "title": "The Groovy Grandma Problem",
+   "theme": "Causes, samples and populations",
+   "kind": "Principle or heuristic",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2025/06/19/the-groovy-grandma-problem-in-survey-research/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "groovy",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 4,
+     "step": 0.1,
+     "value": 2.5,
+     "label": "How much grooviness boosts response among older people"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 149,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/groovy-grandma-problem.R",
+   "python_script": "sims/python/groovy-grandma-problem.py",
+   "r_lab": null
+  },
+  {
+   "order": 150,
+   "slug": "no-obligation-to-share",
+   "title": "You have no obligation to share your data and code",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2023/09/10/the-authors-of-research-papers-have-no-obligation-to-share-their-data-and-code-and-i-have-no-obligation-to-believe-anything-they-write/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "e",
+     "debounced": false,
+     "type": "range",
+     "min": 0.05,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.25,
+     "label": "Base rate of serious errors"
+    },
+    {
+     "name": "sRight",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.7,
+     "label": "Pr(share) if the analysis is sound"
+    },
+    {
+     "name": "sWrong",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.35,
+     "label": "Pr(share) if the analysis is flawed"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 150,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/no-obligation-to-share.R",
+   "python_script": "sims/python/no-obligation-to-share.py",
+   "r_lab": null
+  },
+  {
+   "order": 151,
+   "slug": "originality-ambition-scruple",
+   "title": "The combination of originality, ambition, and lack of scruple",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2021/09/21/more-on-that-claim-that-scientific-citations-are-worth-100000-each/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "reward",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "value": 1,
+     "label": "How much citations reward exaggeration"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 151,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/originality-ambition-scruple.R",
+   "python_script": "sims/python/originality-ambition-scruple.py",
+   "r_lab": null
+  },
+  {
+   "order": 152,
+   "slug": "premature-collapse",
+   "title": "Premature collapsing of the wave function",
+   "theme": "Noise and evidence",
+   "kind": "Advice",
+   "difficulty": "Intermediate",
+   "source": "https://statmodeling.stat.columbia.edu/2019/09/13/deterministic-thinking-dichotomania/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "cost",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.2,
+     "label": "Cost of implementing an intervention"
+    },
+    {
+     "name": "se",
+     "debounced": false,
+     "type": "range",
+     "min": 0.1,
+     "max": 1,
+     "step": 0.05,
+     "value": 0.4,
+     "label": "Standard error of each study"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 152,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/premature-collapse.R",
+   "python_script": "sims/python/premature-collapse.py",
+   "r_lab": null
+  },
+  {
+   "order": 153,
+   "slug": "noems-razor",
+   "title": "Noem's Razor",
+   "theme": "Thinking about statistics",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2026/01/19/noems-razor-never-attribute-to-stupidity-that-which-is-adequately-explained-by-malice/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "prior",
+     "debounced": false,
+     "type": "range",
+     "min": 0.01,
+     "max": 0.5,
+     "step": 0.01,
+     "value": 0.05,
+     "label": "Prior probability of malice (charitable)"
+    },
+    {
+     "name": "truth",
+     "debounced": false,
+     "type": "radio",
+     "options": [
+      "Honest mistakes",
+      "Motivated distortion"
+     ],
+     "value": "Motivated distortion",
+     "label": "What's really going on"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 153,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/noems-razor.R",
+   "python_script": "sims/python/noems-razor.py",
+   "r_lab": null
+  },
+  {
+   "order": 154,
+   "slug": "paradox-of-storytelling",
+   "title": "The paradox of storytelling",
+   "theme": "Showing and telling",
+   "kind": "Principle or heuristic",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2024/01/18/storytelling-and-scientific-understanding-my-talks-with-thomas-basboll-at-johns-hopkins-on-26-apr/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "q",
+     "debounced": false,
+     "type": "range",
+     "min": 0.002,
+     "max": 0.05,
+     "step": 0.002,
+     "value": 0.01,
+     "label": "Share of cases where the theory fails"
+    },
+    {
+     "name": "errRate",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 0.03,
+     "step": 0.0025,
+     "value": 0.005,
+     "label": "Share of reports with gross errors"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 154,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/paradox-of-storytelling.R",
+   "python_script": "sims/python/paradox-of-storytelling.py",
+   "r_lab": null
+  },
+  {
+   "order": 155,
+   "slug": "transitive-property-of-money",
+   "title": "The transitive property of money",
+   "theme": "How science behaves",
+   "kind": "Law or aphorism",
+   "difficulty": "Introductory",
+   "source": "https://statmodeling.stat.columbia.edu/2026/08/11/computer-scientists-today-are-like-economists-in-the-early-2000s-and-freudian-psychiatrists-in-the-1950s/",
+   "verified": true,
+   "stochastic": true,
+   "controls": [
+    {
+     "name": "w",
+     "debounced": false,
+     "type": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "value": 1,
+     "label": "Weight the audience gives to wealth (w)"
+    },
+    {
+     "name": "seed",
+     "debounced": false,
+     "type": "range",
+     "min": 1,
+     "max": 500,
+     "step": 1,
+     "value": 155,
+     "label": "Random seed"
+    }
+   ],
+   "r_script": "sims/r/transitive-property-of-money.R",
+   "python_script": "sims/python/transitive-property-of-money.py",
+   "r_lab": null
+  }
+ ]
+}

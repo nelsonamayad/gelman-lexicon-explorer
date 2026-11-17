@@ -7,14 +7,23 @@ sidebar: false
 
 The lexicon has 155 entries, in no particular order. If you're not sure where to begin, this tour visits the twelve ideas that the rest of the lexicon most often builds on. Each stop takes a few minutes, and each simulation is worth playing with before you move on.
 
+```{=html}
+<div class="lx-tour-progress" aria-live="polite"></div>
+```
+
+
 ::: {.callout-tip title="How to read a page"}
 Every entry has the same shape.
 
 1. **The definition** under the title is Gelman's, word for word. The box below it links to his original post and says whether the explanation was checked against it.
-2. **What it is, Why it matters and How it works** explain the idea, from plain words to the statistics behind it.
-3. **The simulation** starts at settings chosen to show the entry's point; the text under the chart says what it shows. Move the sliders to see when the point holds and when it breaks, and use **Reset to defaults** to go back.
-4. **Show simulation code** has the same simulation in Observable JS, R and Python. Copy it, or run the R and Python versions in your browser.
-5. **Related entries** at the end are where to go next.
+2. **At a glance** says what the idea is and when it matters, with tags for the difficulty, the kind of lesson (a statistical mechanism, a decision exercise or a toy model) and how long it takes.
+3. **The simulation** comes with a guided experiment. Make a prediction, run the Baseline, Contrast and Stress scenarios, compare two runs side by side, and read why the result comes out as it does. **Reset to defaults** goes back to the start, and **Share** copies a link to your settings or downloads the data and code.
+4. **Check your learning** asks one question, with feedback on every answer. You can try again.
+5. **What it is, Why it matters and How it works** explain the idea, from plain words to the statistics behind it, and **Try it in research** suggests how to use it in your own work.
+6. **Show simulation code** has the same simulation in Observable JS, R and Python. Copy it, or run the R and Python versions in your browser.
+7. **Related entries** at the end are where to go next.
+
+Completed entries are ticked on the tours and listed on [your progress](progress.qmd) page, kept only in this browser.
 :::
 
 ## Part 1: Why so many findings don't hold up

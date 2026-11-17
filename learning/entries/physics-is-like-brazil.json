@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "physics-is-like-brazil",
+  "entry_order": 143,
+  "mode": "TOY",
+  "toy_scope": "real physics or statistics careers or how long anyone takes to reach research problems",
+  "limitation": "A toy model, our own, of Gelman's metaphor: in Brazil a fixed trek before any project can reach the frontier, in Chile a chance every year. It illustrates the geography, not how long real careers take.",
+  "minutes": 3,
+  "at_a_glance": "Physics is like Brazil and statistics is like Chile. In physics you cross years of coursework before reaching open problems; in statistics the mountains are a few steps from the beach, and routine applied work regularly runs into live research questions.",
+  "practice_context": "A biologist doing their own data analysis wonders whether they could contribute to statistical methodology without years of formal training.",
+  "objectives": [
+    "Predict, in the toy model, how a long trek versus a steady chance of hitting open problems shapes how soon newcomers reach the frontier.",
+    "Recognize when applied work has run into an open research problem worth pursuing."
+  ],
+  "prediction": {
+    "prompt": "Suppose physics required only a year of study before the frontier (Contrast). How do newcomers to physics compare with newcomers to statistics?",
+    "choices": [
+      "Statistics newcomers still get there much sooner",
+      "Physics newcomers get there as fast or faster: the difference was the trek",
+      "Neither ever gets there"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With the trek removed, physics projects in the model hit open problems 35% of the time, more often than statistics projects' 25%.",
+      "Right. In the model, Brazil's disadvantage is the interior to cross; without it, physics newcomers reach the frontier at least as fast.",
+      "Both reach it: each year brings a chance of hitting an open problem."
+    ],
+    "try": "Run Baseline, then Contrast (a short trek), then Stress (Chile, but routine projects rarely hit open problems)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Brazil and Chile", "values": {"trek": 8, "pHit": 0.25, "seed": 143},
+     "note": "The page's defaults: eight years before the frontier in physics; a 25% yearly chance in statistics."},
+    {"id": "contrast", "label": "A short trek", "values": {"trek": 1, "pHit": 0.25, "seed": 143},
+     "note": "If physics had no long interior, newcomers would reach its frontier quickly too."},
+    {"id": "stress", "label": "Chile, with eyes closed", "values": {"trek": 8, "pHit": 0.05, "seed": 143},
+     "note": "Routine projects rarely register an open problem: within a decade, physics newcomers overtake. The mountains are close, but only if you notice them."}
+  ],
+  "metrics": [
+    {"id": "chile2", "label": "Statistics, after 2 years", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of 1,000 newcomers to statistics who have reached an open research problem."},
+    {"id": "brazil2", "label": "Physics, after 2 years", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same for physics."},
+    {"id": "chile10", "label": "Statistics, after 10 years", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of statistics newcomers who have reached one within ten years."},
+    {"id": "brazil10", "label": "Physics, after 10 years", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same for physics."}
+  ],
+  "explanation": "In Brazil, no one can reach the frontier before finishing the trek, so the share stays at zero for years and then rises. In Chile, every year's projects carry a chance of running into an open problem, so the share rises from the first year. How fast depends on that chance, which in practice depends on doing hard applied work and noticing when it hits something unsolved.",
+  "assumptions": [
+    "1,000 newcomers per field, followed for 15 years.",
+    "Physics: no chance before the trek ends, then 35% a year.",
+    "Statistics: the chosen chance every year from the first.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "If routine projects rarely register open problems (Stress), Chile's advantage disappears and, over a decade, reverses: proximity helps only if you notice the mountains, which links to Gelman's point about the capacity to be upset. And the metaphor is about distance to the frontier, not about which field is harder or more important.",
+  "takeaway": "In statistics, hard applied work often leads straight to open research questions; notice when yours does.",
+  "question": {
+    "prompt": "While analyzing your lab's data, you find that no standard method handles your measurement design. What does the metaphor suggest?",
+    "choices": [
+      "Stop: methodology is for specialists with years of training.",
+      "Force the data into the nearest standard method.",
+      "You may have reached an open research problem; it's worth working on, perhaps with a statistician."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "In statistics, the frontier is often reached through applied work, without a long trek through formal training.",
+      "That avoids the problem rather than solving it, and may give wrong answers.",
+      "Right. In Chile, the mountains are a few steps from the beach: applied problems that existing methods can't handle are research problems."
+    ]
+  },
+  "apply": {
+    "scenario": "You do applied data analysis in a substantive field.",
+    "action": "Keep a list of the places where standard methods didn't fit your problem, and when one recurs, write it up as a methods question, alone or with a statistician."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Share who have reached the frontier by each year, in each field (32 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (143).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "year": "Years since entering the field.",
+      "field": "Physics (Brazil) or statistics (Chile).",
+      "share_reached": "Share who have reached an open research problem."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const at = (l, y) => frontier.find(d => d.label === l && d.year === y).share;",
+    "  return {",
+    "    metrics: {chile2: at(\"Statistics (Chile)\", 2), brazil2: at(\"Physics (Brazil)\", 2), chile10: at(\"Statistics (Chile)\", 10), brazil10: at(\"Physics (Brazil)\", 10)},",
+    "    rows: frontier.map(d => ({year: d.year, field: d.label, share_reached: d.share}))",
+    "  };",
+    "}"
+  ]
+}

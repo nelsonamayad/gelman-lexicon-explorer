@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "high-dimensional-space",
+  "entry_order": 132,
+  "mode": "STAT",
+  "limitation": "A standard normal in d dimensions, where the geometry is exact. Real posteriors are correlated and non-normal, but the concentration of mass away from the mode holds broadly in high dimensions.",
+  "minutes": 4,
+  "at_a_glance": "In high-dimensional space, no one can hear you scream. Intuitions from low dimensions fail: almost none of the probability mass is near the mode, and draws sit in a thin shell, the typical set, at a distance of about √d.",
+  "practice_context": "An analyst summarizes a hierarchical model with 200 group parameters by its posterior mode, reasoning that the mode is the single most likely set of values.",
+  "objectives": [
+    "Predict how the distance of draws from the mode, and its spread, change with dimension.",
+    "Interpret why the mode is an atypical summary of a high-dimensional posterior."
+  ],
+  "prediction": {
+    "prompt": "In 500 dimensions (Stress), what is the spread (sd) of the draws' distance from the mode?",
+    "choices": [
+      "About 22, as large as the radius",
+      "About 5",
+      "About 0.7, the same as in 100 dimensions"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The radius is about √500 ≈ 22, but the distances cluster tightly around it.",
+      "The spread doesn't grow with dimension; it stays near 1/√2.",
+      "Right. The distance is about √d ± 0.71 in any high dimension, so the shell becomes relatively thinner as d grows."
+    ],
+    "try": "Run Baseline, then Contrast (one dimension), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "100 dimensions", "values": {"d": 100, "seed": 132},
+     "note": "The page's defaults: draws sit about 10 from the mode, and none fall near it."},
+    {"id": "contrast", "label": "One dimension", "values": {"d": 1, "seed": 132},
+     "note": "In one dimension, low-dimensional intuition is right: most draws are close to the mode."},
+    {"id": "stress", "label": "500 dimensions", "values": {"d": 500, "seed": 132},
+     "note": "Draws sit about 22 from the mode, in a shell no thicker than before."}
+  ],
+  "metrics": [
+    {"id": "mean_dist", "label": "Average distance from the mode", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average Euclidean distance of 5,000 draws from the mode."},
+    {"id": "sd_dist", "label": "Spread of the distance", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Standard deviation of those distances: the shell's thickness."},
+    {"id": "sqrt_d", "label": "Theory: √d", "unit": "number", "digits": 2, "origin": "Analytical",
+     "definition": "The radius the theory predicts."},
+    {"id": "near", "label": "Draws within distance 1 of the mode", "unit": "percent", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Share of draws close to the mode."}
+  ],
+  "explanation": "The density is highest at the mode, but the volume near it is tiny, and volume grows enormously with distance in high dimensions. Probability mass is density times volume, so it piles up where moderate density meets huge volume: a thin shell at radius about √d. The squared distance is a sum of d independent squares, so its spread grows like √(2d), which makes the distance itself vary by only about 0.71.",
+  "assumptions": [
+    "Draws from a d-dimensional standard normal.",
+    "5,000 draws per setting."
+  ],
+  "boundary": "In one or two dimensions (Contrast), the mode is a fine summary and draws cluster around it. The shell picture is exact for the standard normal; correlated or heavy-tailed posteriors have typical sets of other shapes, but they too sit away from the mode in high dimensions.",
+  "takeaway": "In high dimensions the mode is the most likely point but an atypical place; summarize posteriors with draws, not with the mode.",
+  "question": {
+    "prompt": "A hierarchical model has 300 parameters. Why might its posterior mode be a poor summary?",
+    "choices": [
+      "Because the posterior mode is always a biased estimate.",
+      "Because almost none of the posterior mass is near the mode in high dimensions.",
+      "Because optimizers can't reliably find modes in high dimensions."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The issue isn't bias in general, but that the mode sits far from where the posterior mass is.",
+      "Right. The mass lives in the typical set, away from the mode; in hierarchical models the mode can even sit at a degenerate point such as zero group variance.",
+      "Optimizers can find modes; the problem is that the mode isn't representative of the posterior."
+    ]
+  },
+  "apply": {
+    "scenario": "You're summarizing a high-dimensional posterior.",
+    "action": "Report posterior means, medians and intervals computed from draws rather than the mode, and use a sampler designed for high dimensions (such as Hamiltonian Monte Carlo) rather than a random walk."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "reference-tested",
+  "validation_note": "The browser reference test checks the mean distance against the exact mean of a chi distribution (from R) over 20 seeds.",
+  "outcome": [
+    "{",
+    "  const ds = shell.map(x => x.dist);",
+    "  return {metrics: {mean_dist: lx.mean(ds), sd_dist: lx.sd(ds), sqrt_d: Math.sqrt(d), near: lx.share(ds, v => v < 1)}};",
+    "}"
+  ]
+}

@@ -8,6 +8,11 @@ sidebar: false
 
 Nearly every survey is unrepresentative, and nearly every question is about a population. These ten entries cover how to get from one to the other, how to tell when the adjustment hasn't worked, and how to show the results.
 
+```{=html}
+<div class="lx-tour-progress" aria-live="polite"></div>
+```
+
+
 ## Part 1: From a sample to a population
 
 1. **[Mister P](../concepts/mister-p.qmd).** Multilevel regression and poststratification: estimates for states and subgroups from a sample with the wrong mix.

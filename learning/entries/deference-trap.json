@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "deference-trap",
+  "entry_order": 87,
+  "mode": "TOY",
+  "toy_scope": "real fields, literatures or how often published foundations are wrong",
+  "limitation": "A toy model, our own: studies build on three earlier ones, errors propagate with a fixed probability, and checking flags a fixed share of wrong studies. It shows how deference can compound errors, not how contaminated any real literature is.",
+  "minutes": 3,
+  "at_a_glance": "Science builds on earlier science, and every researcher defers to results they can't check. Without meta-science, the systematic checking of the literature itself, that deference becomes a trap: errors in foundations spread into everything built on them.",
+  "practice_context": "A field's influential early result, cited by hundreds of later papers, has never been independently replicated.",
+  "objectives": [
+    "Predict, in the toy model, how errors accumulate across generations with and without systematic checking.",
+    "Identify the condition that turns individually rational deference into a collective trap."
+  ],
+  "prediction": {
+    "prompt": "Suppose a wrong foundation never compromises the studies built on it (Stress: inheritance 0). How do the two fields compare after 15 generations?",
+    "choices": [
+      "Pure deference is still much worse",
+      "Both stay near the 10% base error rate",
+      "Checking makes things worse"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The trap works only through inheritance. If studies don't absorb their foundations' errors, deferring to them costs nothing.",
+      "Right. Each new study is wrong only on its own account, 10% of the time, whatever it builds on; checking has nothing to stop.",
+      "Checking only removes wrong studies from the pool of foundations; it can't add errors."
+    ],
+    "try": "Run Baseline, then Contrast (more checking), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Some checking", "values": {"baseError": 0.1, "inherit": 0.4, "checkRate": 0.2, "seed": 87},
+     "note": "The page's defaults: each study is wrong on its own 10% of the time, wrong foundations compromise it 40% of the time, and meta-science checks 20% of studies."},
+    {"id": "contrast", "label": "Lots of checking", "values": {"baseError": 0.1, "inherit": 0.4, "checkRate": 0.5, "seed": 87},
+     "note": "Half of studies get checked: contamination stays close to the base rate."},
+    {"id": "stress", "label": "Errors don't propagate", "values": {"baseError": 0.1, "inherit": 0, "checkRate": 0.2, "seed": 87},
+     "note": "Studies don't absorb their foundations' errors: deference is harmless, and checking has nothing to prevent."}
+  ],
+  "metrics": [
+    {"id": "end_pure", "label": "Compromised, pure deference", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of the 15th generation's studies that are wrong, with no meta-science."},
+    {"id": "end_checked", "label": "Compromised, with meta-science", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same when the chosen share of studies is checked and wrong ones are flagged."},
+    {"id": "amplification", "label": "Pure deference ÷ base rate", "unit": "ratio", "digits": 1, "origin": "Toy-model output",
+     "definition": "How many times more often studies are wrong under pure deference than each would be on its own.",
+     "na": "Undefined when the base error rate is 0."}
+  ],
+  "explanation": "Each new study builds on three earlier ones. If any foundation is wrong, the new study can inherit the error, and its own descendants can inherit it again, so contamination compounds across generations. Checking a share of studies and flagging the wrong ones removes them from the pool of foundations, which cuts the chain of inheritance.",
+  "assumptions": [
+    "100 new studies per generation, each building on three earlier, unflagged studies.",
+    "A study is wrong on its own with the base rate, or through a wrong foundation with the inheritance probability.",
+    "Meta-science checks the chosen share of studies and flags any wrong ones it checks.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Without inheritance (Stress) there is no trap: deference is harmless when errors don't propagate. With heavy checking (Contrast), contamination stays near the base rate. Deference to accountable expertise, whose results are routinely checked, is the counterexample: the trap needs both inheritance and the absence of checking.",
+  "takeaway": "In the toy model, deference compounds errors only when nobody checks the foundations; meta-science breaks the chain.",
+  "question": {
+    "prompt": "In this toy model, which feature of a field makes deference most dangerous?",
+    "choices": [
+      "Having many researchers working on the same questions.",
+      "Publishing quickly, so that results reach readers sooner.",
+      "Studies built on each other without anyone checking the foundations."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The number of researchers doesn't drive contamination in the model; inheritance without checking does.",
+      "Speed isn't in the model; what matters is whether errors propagate and whether anyone checks.",
+      "Right. Errors compound when studies inherit them and no one checks the foundations; either replication or meta-science breaks the chain."
+    ]
+  },
+  "apply": {
+    "scenario": "Your project depends on a classic result in your field that you've never seen replicated.",
+    "action": "Check whether independent replications or re-analyses exist; if not, budget a direct check (a re-analysis of shared data or a small replication) before building on it, and report the check in your paper."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Share of compromised studies in each generation, for both fields (32 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (87).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "generation": "Generation of studies.",
+      "field": "Pure deference or with meta-science.",
+      "share_compromised": "Share of that generation's studies that are wrong."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = l => trap.filter(d => d.label === l).at(-1).share;",
+    "  const pure = end(\"No meta-science (pure deference)\");",
+    "  return {",
+    "    metrics: {end_pure: pure, end_checked: end(\"With meta-science checking\"), amplification: lx.ratio(pure, baseError)},",
+    "    rows: trap.map(d => ({generation: d.gen, field: d.label, share_compromised: lx.round(d.share, 4)}))",
+    "  };",
+    "}"
+  ]
+}

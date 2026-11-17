@@ -11,6 +11,18 @@ document.addEventListener("DOMContentLoaded", function () {
       a.setAttribute("title", icon.getAttribute("aria-label"));
     }
   });
+  // Navbar and menu icons that sit next to their text are decorative, but
+  // Quarto marks them role="img" without a name, which screen readers would
+  // announce as an unnamed image (axe-core role-img-alt). Hide them; icon-only
+  // links keep their aria-label (above).
+  document.querySelectorAll(".navbar i.bi").forEach(function (i) {
+    if (i.hasAttribute("aria-label")) return;
+    var host = i.closest("a, button");
+    if (host && host.textContent.trim()) {
+      i.setAttribute("aria-hidden", "true");
+      i.removeAttribute("role");
+    }
+  });
   // The listing filter box has a placeholder but no label.
   document.querySelectorAll("input.search").forEach(function (input) {
     if (!input.getAttribute("aria-label")) input.setAttribute("aria-label", "Filter entries by text");

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "slug": "paradox-of-influence",
+  "entry_order": 68,
+  "mode": "TOY",
+  "toy_scope": "real advisors, consultants or decision-makers",
+  "limitation": "A toy model, our own: an invented curve for how often pandering advice is heeded, and a simple measure of the information it adds. Where impact peaks depends entirely on those invented curves; only the collapse at full pandering is a general feature.",
+  "minutes": 3,
+  "at_a_glance": "Anticipated influence becomes valueless if you end up saying whatever it takes to keep it. Advice is worth something only when it tells decision-makers what they wouldn't have done anyway.",
+  "practice_context": "A statistician on a government panel softens a finding that the minister won't like, reasoning that keeping a seat at the table will matter more later.",
+  "objectives": [
+    "Predict, in the toy model, how pandering changes the chance of being heeded, the information in the advice and its actual impact.",
+    "Explain why full pandering leaves no influence worth having."
+  ],
+  "prediction": {
+    "prompt": "Pander completely (Stress: w = 1). What is your actual impact on decisions?",
+    "choices": [
+      "The highest of any setting, since you're almost always heeded",
+      "Zero: your advice adds nothing the decision-maker didn't already want",
+      "About the same as in Baseline"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "You are heeded 95% of the time, but heeding advice that repeats the decision-maker's own preference changes nothing.",
+      "Right. At w = 1 the advice is exactly what the decision-maker already prefers, so following it moves no decision toward the truth.",
+      "In Baseline some of the evidence still gets through; at full pandering none does, so the impact drops to zero."
+    ],
+    "try": "Run Baseline, then Contrast (never pander), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Heavy pandering", "values": {"myW": 0.7, "seed": 68},
+     "note": "The page's defaults: advice is 70% what the decision-maker wants and 30% what the evidence says."},
+    {"id": "contrast", "label": "Never pander", "values": {"myW": 0, "seed": 68},
+     "note": "Pure evidence: heeded only 20% of the time in the model, but full of information when it is."},
+    {"id": "stress", "label": "Say whatever it takes", "values": {"myW": 1, "seed": 68},
+     "note": "Advice is exactly what the decision-maker wants: almost always heeded, and worth nothing."}
+  ],
+  "metrics": [
+    {"id": "heeded", "label": "Chance of being heeded", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The model's probability that the advice is followed, rising with pandering."},
+    {"id": "info", "label": "Information in the advice", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "How much the advice tells the decision-maker about the truth beyond their own preference, from 0 to about 0.9."},
+    {"id": "impact", "label": "Actual impact", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Chance of being heeded times the information in the advice."},
+    {"id": "best_w", "label": "Pandering with the most impact", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "The level of pandering that maximizes impact in this toy model; its location depends on the invented heeding curve."}
+  ],
+  "explanation": "Pandering buys attention: the more the advice matches what the decision-maker wants, the more often it is followed. But the part of the advice that matches their preference tells them nothing new, so the information in the advice shrinks as pandering grows, and at full pandering it is zero. Impact is the product of the two, and it collapses when the advice becomes an echo.",
+  "assumptions": [
+    "Advice = (1 − w) × evidence + w × the decision-maker's preference.",
+    "The chance of being heeded is 0.2 + 0.75w.",
+    "Information is the correlation with the truth of the part of the advice that isn't the preference, times (1 − w).",
+    "Every number is hypothetical."
+  ],
+  "boundary": "In this toy model some compromise maximizes impact (around w ≈ 0.35), so the aphorism isn't a case against all tact; never pandering (Contrast) has information but little uptake. What is robust is the end point: influence kept by saying whatever it takes (Stress) is influence with no value.",
+  "takeaway": "Influence is worth having only if you use it to say what wouldn't be heard otherwise.",
+  "question": {
+    "prompt": "In this toy model, which strategy gives the most actual impact?",
+    "choices": [
+      "Some compromise, but well short of saying whatever it takes.",
+      "Never compromising at all.",
+      "Saying whatever keeps you in the room."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A little accommodation raises uptake while keeping most of the information; past that point, each extra bit of pandering costs more information than it gains in uptake.",
+      "Pure evidence carries the most information but is heeded rarely in the model, so its impact is lower than a moderate compromise's.",
+      "That maximizes uptake and zeroes the information; the impact is nothing."
+    ]
+  },
+  "apply": {
+    "scenario": "You're advising a client who has made clear which conclusion they hope for.",
+    "action": "Decide in advance which findings you won't soften, present the evidence that cuts against their preference clearly and early, and adjust tone and framing rather than content."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Heeding, information and impact at each level of pandering (21 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (68).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "pandering": "Pandering weight w.",
+      "p_heeded": "Chance of being heeded.",
+      "information": "Information in the advice.",
+      "impact": "Actual impact."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const me = influence.reduce((a, b) => Math.abs(b.w - myW) < Math.abs(a.w - myW) ? b : a);",
+    "  const best = influence.reduce((a, b) => a.impact > b.impact ? a : b);",
+    "  return {",
+    "    metrics: {heeded: me.heeded, info: me.info, impact: me.impact, best_w: best.w},",
+    "    rows: influence.map(d => ({pandering: d.w, p_heeded: lx.round(d.heeded, 4), information: lx.round(d.info, 4), impact: lx.round(d.impact, 5)}))",
+    "  };",
+    "}"
+  ]
+}

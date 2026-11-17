@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "slug": "noems-razor",
+  "entry_order": 153,
+  "mode": "TOY",
+  "toy_scope": "any real person, policy or source, including the one in Gelman's post",
+  "limitation": "A toy model, our own: errors that favor a source with probability 0.5 under honest mistakes and 0.9 under motivated distortion. It shows how one-sided errors move a charitable reader, not that any particular person acted in bad faith.",
+  "minutes": 3,
+  "at_a_glance": "Noem's razor: never attribute to stupidity that which is adequately explained by malice. Most errors are honest, but when the mistakes all point the same way, and that way serves the person making them, charity stops being the best explanation.",
+  "practice_context": "An agency's published statistics have been revised eight times, and each revision has made its own performance look better.",
+  "objectives": [
+    "Predict, in the toy model, how the direction of a run of errors moves a charitable prior toward or away from malice.",
+    "Interpret the direction of errors, not just their number, as evidence about their cause."
+  ],
+  "prediction": {
+    "prompt": "Suppose the errors are honest, random in direction (Contrast). Starting from a 5% prior of malice, what happens after 15 errors?",
+    "choices": [
+      "It falls toward zero",
+      "It rises, because 15 errors is a lot",
+      "It stays at 5%"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Under malice, errors rarely go against the source; each one that does multiplies the odds of malice by 0.2.",
+      "The number of errors isn't the evidence; their direction is. Honest errors split about evenly.",
+      "Each error moves the posterior: favoring ones up a little, unfavoring ones down a lot."
+    ],
+    "try": "Run Baseline, then Contrast (honest mistakes), then Stress (an even more charitable prior)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Motivated distortion, 5% prior", "values": {"prior": 0.05, "truth": "Motivated distortion", "seed": 153},
+     "note": "The page's defaults: errors really are self-serving, and the reader starts charitable."},
+    {"id": "contrast", "label": "Honest mistakes", "values": {"prior": 0.05, "truth": "Honest mistakes", "seed": 153},
+     "note": "Errors go either way at random: charity holds up, as Hanlon's razor says."},
+    {"id": "stress", "label": "Very charitable reader", "values": {"prior": 0.01, "truth": "Motivated distortion", "seed": 153},
+     "note": "A 1% prior of malice: after 13 self-serving errors out of 15, the reader is far more suspicious than at the start, though not yet past even odds."}
+  ],
+  "metrics": [
+    {"id": "fav", "label": "Errors favoring the source", "unit": "count", "suffix": "of 15", "origin": "Toy-model output",
+     "definition": "How many of the 15 errors went in the source's favor."},
+    {"id": "post", "label": "Posterior probability of malice", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "The reader's belief in malice after 15 errors."},
+    {"id": "after5", "label": "After 5 errors", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "The same belief after only five errors."}
+  ],
+  "explanation": "Honest mistakes should be about equally likely to help or hurt the person who makes them; motivated distortion mostly helps. Each error that favors the source multiplies the odds of malice by 0.9/0.5 = 1.8, and each that doesn't multiplies them by 0.1/0.5 = 0.2. A long run of one-sided errors can therefore overcome even a strongly charitable prior, while a mixed run drives malice toward zero.",
+  "assumptions": [
+    "15 errors, each favoring the source with probability 0.5 (honest) or 0.9 (motivated).",
+    "The reader compares exactly these two hypotheses and updates by Bayes' rule.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "With honest, randomly directed errors (Contrast), charity holds up. The model assumes errors are independent and that the reader can tell which way each one cuts; a source might also make one-sided errors through motivated but sincere reasoning, which looks the same in the data. The direction of errors is evidence, not proof.",
+  "takeaway": "Watch the direction of a source's errors: random mistakes call for charity, consistently self-serving ones call for skepticism.",
+  "question": {
+    "prompt": "A company's quarterly reports have contained seven calculation errors, all of which overstated its performance. What does Noem's razor suggest?",
+    "choices": [
+      "Assume honest mistakes; everyone makes errors now and then.",
+      "Treat the one-sided pattern as evidence of motivated distortion, and scrutinize more.",
+      "Conclude that fraud has been proven beyond doubt."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Honest errors would go both ways; seven in the same favorable direction is unlikely by chance (1 in 128).",
+      "Right. The direction of the errors is strong evidence, enough to overcome a charitable default and justify closer scrutiny.",
+      "The pattern is evidence, not proof: it shifts the burden, but establishing fraud needs more."
+    ]
+  },
+  "apply": {
+    "scenario": "You're auditing a source that has made several errors.",
+    "action": "Tabulate each error by the direction it cuts relative to the source's interests; if they're overwhelmingly one-sided, raise your scrutiny of the source's other claims and ask for the underlying data."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "({metrics: {fav: razor.at(-1).fav, post: razor.at(-1).p, after5: razor[5].p}})"
+  ]
+}

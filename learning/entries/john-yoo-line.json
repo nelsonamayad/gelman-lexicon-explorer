@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "slug": "john-yoo-line",
+  "entry_order": 41,
+  "mode": "TOY",
+  "toy_scope": "any real person's reputation or motives",
+  "limitation": "A toy model, our own, of the incentive Gelman describes: an audience that updates trust after each piece it notices, and stops noticing below a threshold. The probabilities are invented, and the model says nothing about the person the entry is named after.",
+  "minutes": 3,
+  "at_a_glance": "Past a certain point nothing you write is taken seriously, so the incentive to be careful disappears: you might as well become a hack. Reputation is what makes accuracy pay, and once it is gone, careful work is rarely noticed.",
+  "practice_context": "A once-respected commentator, after a public credibility crisis, starts writing for whichever audience still rewards them rather than trying to rebuild.",
+  "objectives": [
+    "Predict, in the toy model, how the length of a careless stretch decides whether trust crosses the line and whether it recovers.",
+    "Explain why careful work stops paying once trust falls below the line."
+  ],
+  "prediction": {
+    "prompt": "Make the careless stretch 8 pieces instead of 12, with an audience that stops paying attention below trust 0.65 (Stress). After care resumes, what happens to trust in the toy model?",
+    "choices": [
+      "It never recovers, as in Baseline",
+      "It keeps falling, since readers have lost interest",
+      "It dips below the line, then climbs back within about ten pieces"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "In Baseline trust falls so far that the occasional noticed good piece can't lift it back. After a shorter lapse it ends just below the line, within reach.",
+      "Below the line readers notice only 15% of pieces, but the pieces they notice are now mostly accurate, so trust drifts up rather than down.",
+      "Right. Trust ends the lapse just below the line, and a few noticed accurate pieces lift it back above. What decides recovery is how far trust falls before care resumes."
+    ],
+    "try": "Run Baseline, then Contrast (a short lapse), then Stress."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "A long lapse",
+      "values": {
+        "lapseStart": 15,
+        "lapseLength": 12,
+        "line": 0.5,
+        "seed": 41
+      },
+      "note": "The page's defaults: the author gets careless for 12 pieces, starting at piece 15, and readers stop paying attention below trust 0.5."
+    },
+    {
+      "id": "contrast",
+      "label": "A short lapse",
+      "values": {
+        "lapseStart": 15,
+        "lapseLength": 4,
+        "line": 0.5,
+        "seed": 41
+      },
+      "note": "Only four careless pieces: does trust cross the line at all?"
+    },
+    {
+      "id": "stress",
+      "label": "A moderate lapse, demanding readers",
+      "values": {
+        "lapseStart": 15,
+        "lapseLength": 8,
+        "line": 0.65,
+        "seed": 41
+      },
+      "note": "Eight careless pieces and an audience that stops reading below trust 0.65: trust crosses the line, but not by much, and it comes back."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "crossed",
+      "label": "Piece where trust crosses the line",
+      "unit": "count",
+      "origin": "Toy-model output",
+      "definition": "First piece after which the audience's trust is below the threshold.",
+      "na": "Trust never crosses the line."
+    },
+    {
+      "id": "recovered",
+      "label": "Piece where trust recovers",
+      "unit": "count",
+      "origin": "Toy-model output",
+      "definition": "First piece after the lapse ends at which trust is back above the line.",
+      "na": "Either trust never crossed the line, or it never recovers within 60 pieces."
+    },
+    {
+      "id": "trust_end",
+      "label": "Trust after 60 pieces",
+      "unit": "percent",
+      "origin": "Toy-model output",
+      "definition": "The audience's final belief that the author is reliable."
+    }
+  ],
+  "explanation": "Trust rises after accurate work and falls after errors, but only when readers notice. Above the line they notice everything; below it they mostly stop reading. A long careless stretch can push trust below the line, after which careful work is rarely seen, so trust can't rebuild: from the author's side, care has stopped paying.",
+  "assumptions": [
+    "A reliable author is accurate 90% of the time, a hack 30%; the audience updates its belief by Bayes' rule.",
+    "Below the threshold, readers notice a piece only 15% of the time.",
+    "The author's care drops to 30% during the lapse and returns to 90% after it.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Crossing the line is not a permanent verdict in the model. After a moderate lapse (Stress), trust ends just below the line and the occasional noticed accurate piece lifts it back; a brief lapse (Contrast) may never cross it at all. What makes the line hard to come back from is how far trust falls before care resumes.",
+  "takeaway": "In the toy model, reputation is what makes care pay; once readers stop noticing, the incentive to be accurate disappears.",
+  "question": {
+    "prompt": "In this toy model, why does an author whose trust has fallen below the line have little reason to go back to careful work?",
+    "choices": [
+      "Careful work is harder to produce after a lapse.",
+      "Readers rarely notice new work, so careful pieces barely raise trust.",
+      "The audience never updates its beliefs again."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The model has no such effect: care returns to 90% as soon as the lapse ends. The problem is on the readers' side.",
+      "Right. Below the line, only 15% of pieces are noticed, so good work rarely counts; the payoff to carefulness collapses.",
+      "The audience still updates whenever it notices a piece; it just notices few of them, which is why recovery is slow or, after a long lapse, absent."
+    ]
+  },
+  "apply": {
+    "scenario": "An author you used to trust published several sloppy pieces, and you're deciding whether to keep reading them.",
+    "action": "Decide in advance what evidence would restore your trust, such as a published correction or independent verification of new work, and check new pieces on that basis rather than ignoring the author entirely or trusting them by default."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per piece of work (60 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (41).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "piece": "Piece number.",
+      "care": "The author's chance of being accurate on that piece.",
+      "accurate": "true if the piece was accurate.",
+      "noticed": "true if the audience noticed it.",
+      "trust": "The audience's trust after the piece."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const below = trust.filter(d => d.trust < line);",
+    "  const back = trust.find(d => d.t > lapseStart + lapseLength && d.trust >= line);",
+    "  return {",
+    "    metrics: {crossed: below.length ? below[0].t : NaN, recovered: below.length && back ? back.t : NaN, trust_end: trust.at(-1).trust},",
+    "    rows: trust.map(d => ({piece: d.t, care: d.care, accurate: d.good, noticed: d.noticed, trust: lx.round(d.trust, 5)}))",
+    "  };",
+    "}"
+  ]
+}

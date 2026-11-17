@@ -1,0 +1,26 @@
+---
+title: "Your progress"
+date: 2026-11-17
+subtitle: "The entries you have completed in this browser"
+description: "Which lexicon entries you have completed or started, kept only in this browser, with a control to clear it."
+sidebar: false
+---
+
+An entry counts as **completed** once you have made a prediction, run at least one scenario or changed a control on purpose, and attempted the knowledge check. Getting the answer right isn't required: the point is to explore.
+
+```{=html}
+<div id="lx-progress-page" class="lx-progress-page">
+  <noscript><p>Progress tracking needs JavaScript. Every entry, simulation and explanation works without it.</p></noscript>
+</div>
+```
+
+## Where this is kept
+
+Progress is stored only in this browser's local storage, under the key `gelman-lexicon-learning:v1`. For each entry it records whether you made a prediction, tried an experiment, attempted the check and completed the entry, with a timestamp. It records nothing you type, and it is never sent anywhere: the site has no accounts and no server.
+
+If your browser blocks storage, for example in a private window, the guided experiments still work; your progress just isn't saved after you leave the page. **Clear learning progress** above removes everything the site has stored about your learning.
+
+## Where next
+
+- [I want to understand…](problems.qmd): start from a problem.
+- [Start here](start-here.qmd), [For reviewers and editors](tours/reviewers.qmd), [For survey researchers](tours/surveys.qmd) and [For Bayesian beginners](tours/bayesian-beginners.qmd): each tour shows how much of it you've completed.

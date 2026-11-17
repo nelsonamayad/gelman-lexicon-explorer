@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 bonus = 1.2  # status bonus (log-odds)
+premium = 0  # real track-record advantage of high status (log-odds)
 rng = np.random.default_rng(58)
 
 
@@ -13,7 +14,8 @@ def inv_logit(v):
 
 high = np.arange(4000) % 2 == 0
 evidence = rng.normal(0, 1.5, 4000)                  # what the paper shows
-correct = rng.uniform(size=4000) < inv_logit(evidence)  # calibrated truth
+truth_logit = evidence + np.where(high, premium / 2, -premium / 2)
+correct = rng.uniform(size=4000) < inv_logit(truth_logit)
 judged = inv_logit(evidence + np.where(high, bonus / 2, -bonus / 2))
 for name, g in [("High-status source", high), ("Low-status source", ~high)]:
     print(f"{name}: confidence {100 * judged[g].mean():.0f}%, accuracy "

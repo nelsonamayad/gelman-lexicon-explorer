@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "status-reversal-heuristic",
+  "entry_order": 58,
+  "mode": "DECISION",
+  "limitation": "A toy model, our own: evaluators add a fixed status bonus to their log-odds, and status may or may not carry real information about accuracy. It shows how a bonus miscalibrates judgments, not how large real status effects are.",
+  "minutes": 3,
+  "at_a_glance": "When a claim comes from a high-status person or institution, imagine the same claim from someone of lower status. If you'd be skeptical then, be at least partly skeptical now: the evidence in front of you should do most of the work.",
+  "practice_context": "A Nobel laureate publishes a surprising claim with thin evidence, and it is widely reported as established.",
+  "objectives": [
+    "Predict how a status bonus distorts the calibration of judgments when status carries no information about accuracy.",
+    "Decide when a source's track record legitimately adds to the evidence."
+  ],
+  "prediction": {
+    "prompt": "Suppose high-status sources really are more often right, by exactly the bonus evaluators give them (Stress). Are the evaluators' judgments still miscalibrated?",
+    "choices": [
+      "Yes: a status bonus is always a bias",
+      "Yes, but in the other direction",
+      "No: when status carries real information, a matching bonus is calibrated"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "A bonus is a bias only when it exceeds the information status actually carries. Here the bonus matches a real track-record advantage.",
+      "The bonus and the real advantage are equal, so neither group is over- or under-rated.",
+      "Right. The heuristic guards against giving status credit it hasn't earned. When a source's track record really predicts accuracy, using it is calibration, not bias, and status reversal would undersell them."
+    ],
+    "try": "Run Baseline, then Contrast (no bonus), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Bonus without merit", "values": {"bonus": 1.2, "premium": 0, "seed": 58},
+     "note": "The page's defaults: evaluators give high-status sources a bonus of 1.2 in log-odds, though their claims are no more often true."},
+    {"id": "contrast", "label": "Status reversed", "values": {"bonus": 0, "premium": 0, "seed": 58},
+     "note": "Evaluators judge the evidence alone, as the heuristic asks: both groups are calibrated."},
+    {"id": "stress", "label": "A real track record", "values": {"bonus": 1.2, "premium": 1.2, "seed": 58},
+     "note": "High-status sources really are more often right, by exactly the bonus: the judgments are calibrated, and reversing status would now undersell them."}
+  ],
+  "metrics": [
+    {"id": "conf_high", "label": "Confidence, high-status claims", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Average judged probability that a high-status claim is true."},
+    {"id": "acc_high", "label": "Accuracy, high-status claims", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of high-status claims that are actually true."},
+    {"id": "conf_low", "label": "Confidence, low-status claims", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Average judged probability for low-status claims."},
+    {"id": "acc_low", "label": "Accuracy, low-status claims", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of low-status claims that are actually true."}
+  ],
+  "explanation": "Each claim's chance of being true depends on its evidence (and, only if the premium is above 0, on its source). Evaluators add a bonus for high status and a penalty for low status. When status doesn't predict accuracy, that shifts confidence away from the truth in both directions: high-status claims are over-believed, low-status ones under-believed.",
+  "assumptions": [
+    "4,000 claims, half from high-status sources, with the same distribution of evidence.",
+    "The truth depends on the evidence plus any real track-record advantage.",
+    "Evaluators add half the bonus for high status and subtract half for low status, in log-odds.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When status really predicts accuracy (Stress), a matching bonus is calibrated and the heuristic, applied mechanically, would underrate good sources. The heuristic is a check on unearned credit, not a rule that a source's record can never count; use the record when it is documented and relevant, not the prestige.",
+  "takeaway": "Imagine the claim from a low-status source: give status only the weight its actual track record earns.",
+  "question": {
+    "prompt": "Applying the status-reversal heuristic to a Nobel laureate's surprising claim means what?",
+    "choices": [
+      "Discounting the claim because the author is famous.",
+      "Judging the evidence as you would if an unknown researcher had presented it.",
+      "Accepting the claim, since the laureate's record speaks for itself."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Reversal isn't a penalty for fame; it removes the bonus, so the evidence is judged on its own terms.",
+      "Right. Picture the same data and argument from an unknown author; if you'd be skeptical then, the evidence alone doesn't support more than that.",
+      "A track record in one area is weak evidence about a surprising claim in another; that is the unearned credit the heuristic guards against."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing a manuscript from a famous lab and notice you're inclined to trust its weakest analysis.",
+    "action": "Rewrite your assessment as if the manuscript came from an unknown group, note what you would ask for in that case (data, robustness checks, a replication), and ask for the same."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per claim (4,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (58).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "claim": "Claim number.",
+      "source": "High- or low-status source.",
+      "judged_probability": "The evaluator's confidence that the claim is true.",
+      "true": "Whether the claim is actually true."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const g = (s, k) => lx.mean(claims.filter(d => d.status === s).map(d => +d[k]));",
+    "  return {",
+    "    metrics: {conf_high: g(\"High-status source\", \"judged\"), acc_high: g(\"High-status source\", \"correct\"), conf_low: g(\"Low-status source\", \"judged\"), acc_low: g(\"Low-status source\", \"correct\")},",
+    "    rows: claims.map((d, i) => ({claim: i + 1, source: d.status, judged_probability: lx.round(d.judged, 5), true: d.correct}))",
+    "  };",
+    "}"
+  ]
+}

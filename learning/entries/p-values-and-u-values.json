@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "slug": "p-values-and-u-values",
+  "entry_order": 8,
+  "mode": "STAT",
+  "limitation": "A single simple model, normal with known variance, in which everything can be computed. It shows why the two kinds of p-value differ, not how conservative posterior predictive checks are in any particular application.",
+  "minutes": 5,
+  "at_a_glance": "A u-value is any statistic that is uniformly distributed when the model is true; a p-value is a tail probability. Classical p-values are usually both, but posterior predictive p-values, used to check Bayesian models, are not uniform and pile up near 0.5.",
+  "practice_context": "You run posterior predictive checks on a fitted Bayesian model, get p-values of 0.41, 0.48 and 0.55, and a reviewer asks why none of your checks ever looks surprising.",
+  "objectives": [
+    "Predict the distribution of posterior predictive p-values when the model is true, for different test statistics.",
+    "Distinguish a p-value (a tail probability) from a u-value (uniform under the model) when interpreting a model check."
+  ],
+  "prediction": {
+    "prompt": "The model is true in every dataset. With the sample mean as the test statistic (Contrast), how will the 1,000 posterior predictive p-values be distributed?",
+    "choices": [
+      "Uniform between 0 and 1, like the classical p-values",
+      "Piled up near 0, as if the model fit badly",
+      "Piled up around 0.5, almost never near 0 or 1"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Uniformity holds for a test against a fixed model. Here the model is fitted to the same data it is checked against, and the posterior is centered on the sample mean.",
+      "Small p-values would signal misfit. The model is correct here, and refitting it to each dataset pulls the replications toward the data, so small p-values become rarer, not more common.",
+      "The posterior for the mean is centered on the observed sample mean, so replicated sample means fall above it about half the time, every time. The p-values pile up at 0.5."
+    ],
+    "try": "Run Baseline (maximum), then Contrast (mean), then Stress (variance)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Sample maximum",
+      "values": {
+        "stat": "Sample maximum",
+        "n": 20,
+        "seed": 12
+      },
+      "note": "The page's defaults: checking the sample maximum, which the model fits only indirectly. The posterior predictive p-values are already squeezed toward the middle."
+    },
+    {
+      "id": "contrast",
+      "label": "Sample mean",
+      "values": {
+        "stat": "Sample mean",
+        "n": 20,
+        "seed": 12
+      },
+      "note": "Checking the sample mean, which the model fits directly: the posterior predictive p-values collapse toward 0.5."
+    },
+    {
+      "id": "stress",
+      "label": "Sample variance",
+      "values": {
+        "stat": "Sample variance",
+        "n": 20,
+        "seed": 12
+      },
+      "note": "Checking the sample variance, which doesn't depend on the fitted mean: here the posterior predictive p-values are close to uniform."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "tail_classical",
+      "label": "Classical p in the outer 10%",
+      "unit": "percent",
+      "origin": "Monte Carlo",
+      "definition": "Share of classical z-test p-values below 0.05 or above 0.95; a u-value gives about 10%."
+    },
+    {
+      "id": "tail_ppp",
+      "label": "Posterior predictive p in the outer 10%",
+      "unit": "percent",
+      "origin": "Monte Carlo",
+      "definition": "Share of posterior predictive p-values below 0.05 or above 0.95."
+    },
+    {
+      "id": "sd_ppp",
+      "label": "Spread of posterior predictive p",
+      "unit": "number",
+      "digits": 3,
+      "origin": "Monte Carlo",
+      "definition": "Standard deviation of the 1,000 posterior predictive p-values; a uniform distribution has 0.289."
+    },
+    {
+      "id": "low_ppp",
+      "label": "Posterior predictive p below 0.05",
+      "unit": "percent",
+      "digits": 1,
+      "origin": "Monte Carlo",
+      "definition": "How often the check would flag misfit at the 5% level although the model is true; a u-value gives 5%."
+    }
+  ],
+  "explanation": "A classical p-value compares the data with a fixed hypothesized model, so under that model it is uniform. A posterior predictive p-value compares the data with replications from a model fitted to the same data, so the replications resemble the data and extreme p-values become rare, most of all for a statistic the model fits directly, like the mean.",
+  "assumptions": [
+    "Data are normal with known variance 1, and the model is true in every dataset.",
+    "The classical p-value is a one-sided z-test at the true mean.",
+    "The posterior predictive p-value uses a flat prior on the mean and 200 replicated datasets.",
+    "The outer 10% means p below 0.05 or above 0.95."
+  ],
+  "boundary": "Not every posterior predictive p-value is squeezed toward 0.5. With the sample variance as the statistic (Stress), the check doesn't depend on the fitted mean, so it behaves like a check against a fixed model and its p-values are close to uniform. The squeeze is strongest for statistics the model fits directly.",
+  "takeaway": "Classical p-values are usually uniform under the model; posterior predictive p-values usually aren't, so don't read them on the same scale.",
+  "question": {
+    "prompt": "A posterior predictive check of a model you believe is reasonable gives p = 0.35 for the sample maximum. Which reading is right?",
+    "choices": [
+      "There is a 35% chance that this model is the true data-generating process.",
+      "The maximum is typical under the fitted model, but no 5% error rate applies to this p.",
+      "The model fits badly, since a well-fitting model would give p close to 0.5."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Neither kind of p-value is the probability that a model is true. It is the probability of a statistic at least this extreme, under the model.",
+      "Right. A p of 0.35 says the observed maximum is not unusual among replications, but posterior predictive p-values aren't uniform, so you can't translate them into error rates.",
+      "Values near 0.5 are typical but not required; under a true model the p-value still varies from dataset to dataset. A p of 0.35 is no sign of misfit."
+    ]
+  },
+  "apply": {
+    "scenario": "A reviewer reads your posterior predictive p-value of 0.12 for the maximum as weak evidence of misfit, on the usual 5% and 10% scale.",
+    "action": "Explain that posterior predictive p-values are not uniform, show the check as a graph of the observed statistic against the replicated ones, and if a calibrated test is needed, simulate the p-value's distribution under the fitted model or use a held-out check."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The classical p-values' uniformity is a known result; the posterior predictive p-values are Monte Carlo estimates from 200 replications each and are not separately validated.",
+  "data": {
+    "description": "One row per simulated dataset (1,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (8).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "dataset": "Dataset number.",
+      "classical_p": "One-sided z-test p-value at the true mean.",
+      "posterior_predictive_p": "Posterior predictive p-value for the chosen test statistic."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const cl = pvals.map(d => d.classical), pp = pvals.map(d => d.ppp);",
+    "  const tail = v => lx.share(v, p => p < 0.05 || p > 0.95);",
+    "  return {",
+    "    metrics: {tail_classical: tail(cl), tail_ppp: tail(pp), sd_ppp: lx.sd(pp), low_ppp: lx.share(pp, p => p < 0.05)},",
+    "    rows: pvals.map(d => ({dataset: d.k + 1, classical_p: lx.round(d.classical, 5), posterior_predictive_p: lx.round(d.ppp, 4)}))",
+    "  };",
+    "}"
+  ]
+}

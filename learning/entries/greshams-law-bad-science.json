@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "greshams-law-bad-science",
+  "entry_order": 124,
+  "mode": "TOY",
+  "toy_scope": "how real researchers spend their time or how many papers are bad",
+  "limitation": "A toy model, our own: 20 papers a week, 20 hours of attention, and a fixed time per bad paper. It shows how bad papers crowd out good ones by consuming attention, not how much time anyone actually spends.",
+  "minutes": 3,
+  "at_a_glance": "Gresham's law of bad science: every minute spent staring at a bad paper, trying to work out why it might be right, is a minute not spent on something more serious. Bad science drives out good by using up attention.",
+  "practice_context": "A reviewer spends a week writing a detailed charitable response to a flashy but obviously flawed paper, and falls behind on the careful work in their queue.",
+  "objectives": [
+    "Predict, in the toy model, how the time spent on bad papers reduces the good papers read.",
+    "Decide when to engage with a flawed paper at length and when to say so briefly and move on."
+  ],
+  "prediction": {
+    "prompt": "Suppose the reader spends only an hour on each bad paper, the same as a good one (Contrast). How many of the good papers coming in get read?",
+    "choices": [
+      "About half, as in Baseline",
+      "None of them",
+      "All of them"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "In Baseline, bad papers take four hours each; with one hour, twenty papers fit exactly into the twenty-hour budget.",
+      "With every paper taking an hour, the reader gets through all twenty, good and bad.",
+      "Right. The damage comes from the time bad papers absorb, not from their number: at an hour each, the reader still gets through every good paper."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (60% bad papers at 8 hours each)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "30% bad, 4 hours each", "values": {"badShare": 0.3, "badTime": 4},
+     "note": "The page's defaults: six bad papers a week, each taking four hours to decode."},
+    {"id": "contrast", "label": "Dismiss bad papers quickly", "values": {"badShare": 0.3, "badTime": 1},
+     "note": "Bad papers get no more time than good ones: every good paper still gets read."},
+    {"id": "stress", "label": "A flood of time-consuming bad papers", "values": {"badShare": 0.6, "badTime": 8},
+     "note": "Most papers are bad and each takes a working day: good work is almost entirely crowded out."}
+  ],
+  "metrics": [
+    {"id": "good_read", "label": "Good papers read per week", "unit": "number", "digits": 1, "origin": "Toy-model output",
+     "definition": "Good papers the reader gets through with 20 hours of attention."},
+    {"id": "good_share", "label": "Share of good papers read", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Good papers read as a share of the good papers coming in."},
+    {"id": "bad_time", "label": "Reading time spent on bad papers", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of reading time that goes to bad papers."}
+  ],
+  "explanation": "The reader takes papers in random order until the 20 hours run out. Each bad paper takes several times as long as a good one, so as they become more common, they use up most of the budget and the reader stops before reaching many of the good papers. The number of good papers read falls faster than the share of bad papers rises.",
+  "assumptions": [
+    "20 papers arrive each week, with the chosen share bad.",
+    "Good papers take an hour; bad ones take the chosen number of hours.",
+    "The reader has 20 hours and reads papers in random order, so the same fraction of each kind gets read.",
+    "There is no randomness; every number is hypothetical."
+  ],
+  "boundary": "If bad papers can be dismissed as fast as good ones are read (Contrast), they cost little. Some bad papers do deserve careful rebuttal, when they are influential or when the rebuttal teaches something; the law is about the opportunity cost, which should be weighed, not ignored.",
+  "takeaway": "Attention is the scarce resource: when a paper obviously can't support its claims, say so briefly and spend your time on serious work.",
+  "question": {
+    "prompt": "A viral paper makes a sweeping claim from a tiny, badly designed study. What does Gresham's law of bad science suggest?",
+    "choices": [
+      "Point out the decisive flaw briefly, and spend your remaining time on more serious work.",
+      "Spend weeks building the most charitable possible reading of it.",
+      "Ignore all criticism of papers, since it takes time."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A brief, clear critique does the necessary work without letting the paper absorb the attention that good work needs.",
+      "Weeks of charitable decoding is exactly the attention the law says bad papers drain from good ones.",
+      "Some critique is needed, or bad work spreads unchallenged; the point is to keep it proportionate."
+    ]
+  },
+  "apply": {
+    "scenario": "Your reading or reviewing queue is dominated by papers with obvious problems.",
+    "action": "Triage first: identify a decisive flaw quickly, write a short note when one exists, and reserve long engagement for papers whose problems are subtle or whose influence is large."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "A deterministic calculation; the browser test runs every scenario.",
+  "outcome": [
+    "{",
+    "  const nBad = 20 * badShare, nGood = 20 - nBad, total = nGood + nBad * badTime;",
+    "  const frac = Math.min(1, 20 / total);",
+    "  return {metrics: {good_read: nGood * frac, good_share: lx.when(nGood > 0, frac), bad_time: nBad * badTime / total}};",
+    "}"
+  ]
+}

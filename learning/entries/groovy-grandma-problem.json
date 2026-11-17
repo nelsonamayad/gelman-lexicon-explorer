@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "slug": "groovy-grandma-problem",
+  "entry_order": 149,
+  "mode": "STAT",
+  "limitation": "One adjustment variable (age group), one hidden trait (grooviness) and invented response and opinion rates. In the Xbox survey that named the problem, Gelman didn't expect it to matter much; the simulation shows what happens when it does.",
+  "minutes": 4,
+  "at_a_glance": "The groovy grandma problem: your sample differs from the population within adjustment cells. Weighting fixes the mix of cells, but if the older people who answer an online poll are atypically groovy, weighting them up multiplies their atypical views.",
+  "practice_context": "An opt-in online poll is weighted to the census age distribution, and its older respondents turn out to be unusually tech-savvy and socially engaged.",
+  "objectives": [
+    "Predict how selection on a trait within an adjustment cell biases a weighted estimate.",
+    "Diagnose conditional non-representativeness that weighting can't detect."
+  ],
+  "prediction": {
+    "prompt": "Suppose grooviness doesn't affect older people's response (Contrast: 0). How close is the age-weighted estimate to the truth?",
+    "choices": [
+      "Still far off, as in Baseline",
+      "Close to the truth",
+      "Further off than in Baseline"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Baseline's bias comes from groovy older people responding more; without that, the older cell is representative.",
+      "Right. When response within the older cell doesn't depend on grooviness, the cell's respondents look like the cell's population, and weighting fixes the age mix.",
+      "Removing the within-cell selection can only reduce the bias in the older cell."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (grooviness drives response even more)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Groovy grandmas respond", "values": {"groovy": 2.5, "seed": 149},
+     "note": "The page's defaults: grooviness strongly raises older people's chance of responding."},
+    {"id": "contrast", "label": "No groovy selection", "values": {"groovy": 0, "seed": 149},
+     "note": "Older respondents are typical older people: age weighting works."},
+    {"id": "stress", "label": "Extreme groovy selection", "values": {"groovy": 4, "seed": 149},
+     "note": "Almost every older respondent is groovy: the weighted estimate is far off, though the age mix is perfect."}
+  ],
+  "metrics": [
+    {"id": "weighted", "label": "Age-weighted estimate", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Support estimated from respondents, weighted to the population's 40/60 age mix."},
+    {"id": "truth", "label": "Truth", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Support in the simulated population of 60,000."},
+    {"id": "error", "label": "Error after weighting", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Weighted estimate minus truth, in percentage points."},
+    {"id": "groovy_old", "label": "Groovy share of older respondents", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of older respondents who are groovy; in the population it's 15%."}
+  ],
+  "explanation": "Weighting by age gives each age cell its population share, but within the older cell, the estimate is the average of whoever responded. If groovy older people respond far more often and hold different views, the older cell's respondents over-represent those views, and weighting the cell up spreads the bias into the total. Every demographic check passes, because the age mix is exactly right.",
+  "assumptions": [
+    "A population of 60,000; 40% older, of whom 15% are groovy (50% of younger people are).",
+    "Support is 35%, plus 30 points if groovy, minus 10 if older.",
+    "Response is logistic in age and grooviness, with the chosen boost for groovy older people.",
+    "Weights match the 40/60 age mix."
+  ],
+  "boundary": "When response within a cell doesn't depend on the trait (Contrast), or the trait doesn't affect the outcome, weighting works. Fixing the problem requires adjusting for the trait or a proxy (internet use, social engagement), or checking a canary variable that would reveal it.",
+  "takeaway": "Weighting fixes the mix of cells, not who answers within them; look for traits that drive both response and the outcome inside your adjustment cells.",
+  "question": {
+    "prompt": "Your weighted poll matches the census on age, sex and region exactly. What does the groovy grandma problem warn about?",
+    "choices": [
+      "Nothing: matching the census means the poll is representative.",
+      "The weights may be too large, making the estimates too variable.",
+      "Respondents within each cell may differ from the cell's population in ways that matter."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Matching the census on the weighting variables is guaranteed by construction; it says nothing about representativeness within cells.",
+      "Large weights add variance, but the problem here is bias from who responds within cells.",
+      "Right. Conditional non-representativeness survives weighting and is invisible in the weighted demographics."
+    ]
+  },
+  "apply": {
+    "scenario": "You're adjusting an opt-in online sample.",
+    "action": "Ask what makes people in each cell likely to respond (internet use, engagement, interest in the topic), include measures of those traits in the adjustment where population data exist, and check a held-out canary variable."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario.",
+  "outcome": [
+    "({metrics: {weighted: grandma.weighted, truth: grandma.truth, error: grandma.weighted - grandma.truth, groovy_old: grandma.groovyShareOldSample}})"
+  ]
+}

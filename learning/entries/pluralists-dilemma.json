@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "slug": "pluralists-dilemma",
+  "entry_order": 46,
+  "mode": "DECISION",
+  "limitation": "Two estimators compared on one dimension of problems, the ratio of true variation to noise. Real philosophies differ in more than estimators, and real problems differ in more than one way; the simulation illustrates how a preference can be stated conditionally, not which philosophy is right.",
+  "minutes": 4,
+  "at_a_glance": "The pluralist's dilemma: admitting that your preferred statistical philosophy is one of several reasonable ones, adopted partly by chance, while still saying why you prefer it. The way out is to state the preference as a claim about the problems you work on.",
+  "practice_context": "Two statisticians argue past each other about whether partial pooling or separate estimates are better, one working on small-area surveys and the other on large clinical trials.",
+  "objectives": [
+    "Predict where in the space of problems each of two methods wins.",
+    "Choose how to state a methodological preference as a checkable claim about a problem domain."
+  ],
+  "prediction": {
+    "prompt": "Move 'my problems' to a signal-to-noise ratio of 5 (Contrast), where true group differences dwarf the measurement noise. Which method wins there?",
+    "choices": [
+      "Partial pooling, by a lot",
+      "Separate estimates, by a lot",
+      "They are about tied: with strong signal, pooling has little to do"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Pooling wins big where the signal is weak. With a ratio of 5, the model estimates that groups differ a lot and shrinks very little.",
+      "Separate estimates are unbiased, but partial pooling doesn't lose to them when the signal is strong: it simply converges to them.",
+      "Right. Where signal is strong, partial pooling shrinks almost nothing, and the two methods give nearly the same answers. The preference matters in the weak-signal region."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (only three groups per problem)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Weak signal, 8 groups", "values": {"myRatio": 0.7, "J": 8, "seed": 46},
+     "note": "The page's defaults: my problems have true group differences a bit smaller than the noise, with 8 groups each."},
+    {"id": "contrast", "label": "Strong signal", "values": {"myRatio": 5, "J": 8, "seed": 46},
+     "note": "True differences five times the noise: the two methods nearly tie."},
+    {"id": "stress", "label": "Weak signal, only 3 groups", "values": {"myRatio": 0.7, "J": 3, "seed": 46},
+     "note": "With 3 groups the amount of pooling is itself poorly estimated, so pooling's advantage shrinks; the conditional claim depends on more than one feature of the problem."}
+  ],
+  "metrics": [
+    {"id": "near", "label": "Signal/noise compared", "unit": "number", "digits": 1, "origin": "User choice",
+     "definition": "The grid value closest to the chosen ratio, where the two methods are compared."},
+    {"id": "rmse_sep", "label": "Error, separate estimates", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error of the unpooled group estimates, over 300 simulated problems."},
+    {"id": "rmse_pool", "label": "Error, partial pooling", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error of the partially pooled estimates."},
+    {"id": "advantage", "label": "Pooling's advantage", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "How much smaller pooling's error is than the separate estimates', as a share of the latter."}
+  ],
+  "explanation": "Partial pooling shrinks each estimate toward the group mean by an amount learned from the data. When true differences are small relative to the noise, that shrinkage removes a lot of error; when they are large, the model learns to shrink little and matches the separate estimates. Each philosophy's preference is a bet about which region its problems live in.",
+  "assumptions": [
+    "True group effects are normal with sd equal to the ratio; measurement noise has sd 1.",
+    "Partial pooling uses a method-of-moments estimate of the between-group variance.",
+    "Errors are averaged over 300 simulated problems at each ratio.",
+    "The only feature of a problem that varies is the signal-to-noise ratio (and the number of groups)."
+  ],
+  "boundary": "Where the signal is strong (Contrast), the methods tie and the dispute is moot. With very few groups (Stress), the pooling factor itself is noisy, so the advantage shrinks: a conditional claim about which method is better has to name all the features of the problems it covers, not just one.",
+  "takeaway": "State a methodological preference as a claim about your problems: it can then be checked rather than argued over.",
+  "question": {
+    "prompt": "Two statisticians argue about whether partial pooling is better than separate estimates. What would the pluralist suggest?",
+    "choices": [
+      "State the kinds of problems each works on, then compare the methods on those.",
+      "Agree that it is a matter of taste and move on.",
+      "Defer to whichever statistician is more senior."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The disagreement often dissolves into a claim about different problem domains, which can be checked by simulation or on real data.",
+      "That gives up on reasons. The methods perform differently in different settings, which is not a matter of taste.",
+      "Seniority is the kind of contingency the pluralist admits shapes preferences; it doesn't settle which method fits a problem."
+    ]
+  },
+  "apply": {
+    "scenario": "Your team is split on whether to use a hierarchical model for a set of regional estimates.",
+    "action": "Describe the problem's features (number of regions, sample sizes, plausible spread of true values), simulate data like yours, compare the candidate methods on it, and let that comparison, stated for this kind of problem, settle the choice."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The errors are Monte Carlo averages over 300 problems per grid point.",
+  "data": {
+    "description": "Error of each method at each signal-to-noise ratio (20 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (46).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "signal_to_noise": "True between-group sd divided by measurement sd.",
+      "method": "Separate estimates or partial pooling.",
+      "rmse": "Root-mean-square error."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const near = landscape.reduce((a, b) => Math.abs(Math.log(b.ratio / myRatio)) < Math.abs(Math.log(a.ratio / myRatio)) ? b : a).ratio;",
+    "  const at = m => landscape.find(d => d.ratio === near && d.method === m).rmse;",
+    "  const sep = at(\"Separate estimates\"), pool = at(\"Partial pooling\");",
+    "  return {",
+    "    metrics: {near, rmse_sep: sep, rmse_pool: pool, advantage: 1 - pool / sep},",
+    "    rows: landscape.map(d => ({signal_to_noise: d.ratio, method: d.method, rmse: lx.round(d.rmse, 5)}))",
+    "  };",
+    "}"
+  ]
+}

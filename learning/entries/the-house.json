@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "the-house",
+  "entry_order": 138,
+  "mode": "TOY",
+  "toy_scope": "Gelman's own examples, which concern theoretical foundations rather than textbook assumptions",
+  "limitation": "A toy reading, our own: it takes foundations in the narrow sense of textbook assumptions. The coverage results are real properties of least squares; reading them as a picture of Gelman's argument about foundational theory is the toy part.",
+  "minutes": 4,
+  "at_a_glance": "The house is stronger than the foundations: statistical practice works remarkably well even though its philosophical foundations are still argued over. A method's track record and robustness are evidence in their own right.",
+  "practice_context": "A colleague refuses to use regression on skewed outcome data because the textbook derivation assumes normal errors.",
+  "objectives": [
+    "Predict, in the toy reading, whether least-squares intervals keep their coverage when the normal-errors assumption is false.",
+    "Distinguish a method's textbook justification from the conditions under which it actually works."
+  ],
+  "prediction": {
+    "prompt": "With skewed errors and 50 observations (Baseline), how often does the normal-theory 95% interval cover the true slope?",
+    "choices": [
+      "Far below 95%: the assumption is false",
+      "Close to 95%: the house stands even though the foundation is false",
+      "Exactly 100%"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The normality assumption is false, but least squares doesn't depend on it much: the central limit theorem carries the weight.",
+      "Right. The slope estimate is an average of many terms, so its sampling distribution is close to normal even when the errors aren't.",
+      "Even with normal errors, a 95% interval misses the true slope about one time in twenty."
+    ],
+    "try": "Run Baseline, then Contrast (normal errors), then Stress (heavy tails, only 10 observations)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Skewed errors, n = 50", "values": {"errDist": "Skewed (exponential)", "n": 50, "seed": 138},
+     "note": "The page's defaults: errors far from normal, a moderate sample."},
+    {"id": "contrast", "label": "Normal errors, n = 50", "values": {"errDist": "Normal (the foundation)", "n": 50, "seed": 138},
+     "note": "The textbook foundation holds exactly."},
+    {"id": "stress", "label": "Heavy tails, n = 10", "values": {"errDist": "Heavy-tailed (t, 3 df)", "n": 10, "seed": 138},
+     "note": "A small sample with occasional huge errors: where the house might start to creak."}
+  ],
+  "metrics": [
+    {"id": "coverage", "label": "Coverage of the 95% interval", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "Share of 1,500 regressions whose normal-theory interval contains the true slope of 0.5."},
+    {"id": "mean_b", "label": "Average estimated slope", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Average of the 1,500 slope estimates; the truth is 0.5."},
+    {"id": "sd_b", "label": "Spread of the estimates", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Standard deviation of the slope estimates."}
+  ],
+  "explanation": "The textbook derives least squares intervals from normal errors, but the method's properties rest on weaker conditions: the slope estimate is unbiased whenever errors average zero, and it is a weighted average of many errors, so by the central limit theorem its distribution is close to normal in moderate samples whatever the errors look like. The derivation is the foundation; the method stands on more than that.",
+  "assumptions": [
+    "y = 1 + 0.5x + error, with x standard normal.",
+    "Errors are normal, centered exponential, scaled t with 3 df, or bimodal, each with mean 0.",
+    "1,500 replications; the interval uses ±1.96 standard errors."
+  ],
+  "boundary": "With very small samples and heavy tails (Stress), the central limit theorem has less to work with and the house can creak. And robustness has limits that the foundation doesn't advertise: dependence between errors, or errors that don't average zero, break the method in ways no sample size fixes.",
+  "takeaway": "Judge a method by how it performs when its assumptions are violated, not only by whether its textbook derivation applies.",
+  "question": {
+    "prompt": "Your outcome's residuals are clearly skewed, and you have 200 observations. What does the entry suggest about the regression's confidence intervals?",
+    "choices": [
+      "They're probably close to calibrated; check by simulation if it matters.",
+      "They're invalid and must be discarded, since errors aren't normal.",
+      "They're exact, because regression is robust to any errors."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With moderate samples the intervals are usually close despite non-normal errors; a quick simulation or bootstrap confirms it for your data.",
+      "Non-normal errors alone rarely invalidate them; that's the house standing on more than its textbook foundation.",
+      "Robust isn't exact: they're approximately calibrated, and the approximation can fail with small samples or dependence."
+    ]
+  },
+  "apply": {
+    "scenario": "Your data violate a textbook assumption of the method you plan to use.",
+    "action": "Simulate fake data with the violation (skew, heavy tails, the sample size you have), run the method on it, and check the coverage and bias directly instead of rejecting or trusting the method on principle."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; lm is unit-tested against R.",
+  "outcome": [
+    "{",
+    "  const b = house.reps.map(d => d.b);",
+    "  return {metrics: {coverage: lx.share(house.reps, d => d.cover), mean_b: lx.mean(b), sd_b: lx.sd(b)}};",
+    "}"
+  ]
+}

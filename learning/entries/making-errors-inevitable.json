@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "slug": "making-errors-inevitable",
+  "entry_order": 136,
+  "mode": "TOY",
+  "toy_scope": "any real field's error rate or how often real errors are detected or reported",
+  "limitation": "A toy model, our own: each detected and openly reported error lowers the field's error rate by 3%. It shows why learning needs both detection and openness, not how fast any real field learns.",
+  "minutes": 3,
+  "at_a_glance": "Making errors is inevitable; learning from them is not. Learning needs errors to be detected, acknowledged and traced to a fixable cause, and a system of science that rewards rather than punishes each step.",
+  "practice_context": "A lab finds a coding error in a published analysis and debates whether to issue a correction, given that corrections are seen as embarrassing in its field.",
+  "objectives": [
+    "Predict, in the toy model, how detection and open reporting together determine whether a field's error rate falls.",
+    "Identify the institutional steps that turn inevitable errors into learning."
+  ],
+  "prediction": {
+    "prompt": "Suppose every detected error is reported openly, but only 10% of errors are detected (Stress). How fast does the field's error rate fall?",
+    "choices": [
+      "As fast as with full reporting and 50% detection",
+      "Slowly: errors that aren't found can't be learned from",
+      "Not at all"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Openness only helps with errors that are found; detecting a fifth as many means a fifth as many lessons.",
+      "Right. Learning requires both steps; with low detection, open reporting has little to work with.",
+      "Some errors are still found and reported, so the rate does fall, just slowly."
+    ],
+    "try": "Run Baseline, then Contrast (open reporting), then Stress (poor detection)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Half detected, a fifth reported", "values": {"detect": 0.5, "report": 0.2, "seed": 136},
+     "note": "The page's defaults: half of errors are found, and a fifth of those are reported openly."},
+    {"id": "contrast", "label": "Open reporting", "values": {"detect": 0.5, "report": 1, "seed": 136},
+     "note": "Every detected error is reported: the field learns steadily."},
+    {"id": "stress", "label": "Open but poorly checked", "values": {"detect": 0.1, "report": 1, "seed": 136},
+     "note": "Openness without checking: few errors are found, so there's little to learn from."}
+  ],
+  "metrics": [
+    {"id": "yours", "label": "Error rate after 30 years, your setting", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "The field's error rate per analysis after 30 years, starting from 20%."},
+    {"id": "all_reported", "label": "If every detected error were reported", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "The same with full open reporting, at the same detection rate."},
+    {"id": "hidden", "label": "If errors are hidden", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "The same if no error is ever reported."}
+  ],
+  "explanation": "Errors happen at the field's current rate. Each one is found with the detection probability and, if found, shared with the reporting probability; only shared errors lead to fixes that lower the rate for everyone. So learning per year is proportional to the product of detection and reporting: either one near zero stops it, whatever the other is.",
+  "assumptions": [
+    "100 analyses a year for 30 years; the error rate starts at 20%.",
+    "Each detected and openly reported error multiplies the rate by 0.97, down to a floor of 1%.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Open reporting (Contrast) helps only to the extent errors are found; detection (code review, replication, checks) is the other half (Stress). The model leaves out the costs of admitting errors, which is why Gelman stresses incentives: a system that links error to dishonesty discourages the reporting that learning needs.",
+  "takeaway": "Build systems that find errors and make it safe to report them: learning needs both.",
+  "question": {
+    "prompt": "Which change would most help a field learn from its errors?",
+    "choices": [
+      "Treating every published error as evidence of misconduct.",
+      "Asking researchers to be more careful.",
+      "Routine code review plus corrections that are easy to publish and carry no stigma."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Linking error to dishonesty discourages reporting, which stops learning.",
+      "Care helps, but errors are inevitable; learning depends on finding and sharing them.",
+      "Right. Code review raises detection, and stigma-free corrections raise open reporting; learning needs both."
+    ]
+  },
+  "apply": {
+    "scenario": "You lead a lab or a team that produces analyses.",
+    "action": "Add a detection step (code review, reproducibility runs) to every project, keep a shared log of errors and their causes, and run blameless post-mortems so that reporting an error is routine rather than risky."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "The field's error rate each year under three reporting regimes (93 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (136).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "year": "Year.",
+      "regime": "Your setting, every detected error reported, or errors hidden.",
+      "error_rate": "The field's error rate per analysis."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = l => fieldLearn.filter(d => d.label === l).at(-1).rate;",
+    "  return {",
+    "    metrics: {yours: end(\"Your setting\"), all_reported: end(\"Every detected error reported\"), hidden: end(\"Errors hidden\")},",
+    "    rows: fieldLearn.map(d => ({year: d.y, regime: d.label, error_rate: lx.round(d.rate, 5)}))",
+    "  };",
+    "}"
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "slug": "ockhamite-tendencies",
+  "entry_order": 22,
+  "mode": "STAT",
+  "limitation": "Effects are drawn from one normal distribution and estimated with equal precision, the setting where partial pooling is ideal. With a few large effects among many exact zeros, sparsity-seeking methods can do better; the lesson is against reflexive deletion, not against every simple model.",
+  "minutes": 4,
+  "at_a_glance": "Ockham's razor is a fine heuristic for explanations, but as a modeling rule, dropping terms and setting small effects to zero, it produces overconfident, biased models. In the social and biological sciences, effects are rarely exactly zero.",
+  "practice_context": "A collaborator wants to drop every non-significant subgroup effect from your model of 40 subgroups, to keep it simple.",
+  "objectives": [
+    "Compare the error of keeping only significant effects with that of partially pooling all of them.",
+    "Recognize when a simple model is a reasonable approximation rather than a reflexive default."
+  ],
+  "prediction": {
+    "prompt": "In Baseline, which approach has the lower error: keeping only the significant effects (zeroing the rest) or keeping all of them with partial pooling?",
+    "choices": [
+      "Partial pooling",
+      "Selection, because zeroing the rest removes noise",
+      "They come out about the same"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Selection zeroes real effects and keeps the survivors at full, inflated size; partial pooling shrinks every estimate by the right average amount, so it is closer to the truth overall.",
+      "Zeroing removes noise but also removes the real effects, and most effects here are small but not zero. The survivors, meanwhile, are the estimates most inflated by noise.",
+      "Selection's two errors (deleted real effects, inflated survivors) add up; partial pooling avoids both. The gap is clear in Baseline."
+    ],
+    "try": "Run Baseline, then Contrast (where selection nearly matches pooling) and Stress."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Many small effects",
+      "values": {
+        "tau": 0.4,
+        "se": 0.4,
+        "seed": 22
+      },
+      "note": "The page's defaults: 40 effects with spread 0.4, each estimated with standard error 0.4."
+    },
+    {
+      "id": "contrast",
+      "label": "Big, precise effects",
+      "values": {
+        "tau": 1.5,
+        "se": 0.1,
+        "seed": 22
+      },
+      "note": "Effects are large relative to their standard errors: selection keeps nearly everything, and both approaches do well."
+    },
+    {
+      "id": "stress",
+      "label": "Nearly all effects tiny",
+      "values": {
+        "tau": 0.05,
+        "se": 0.4,
+        "seed": 22
+      },
+      "note": "True effects are almost zero. Selection zeroes nearly all of them, which is nearly right, but any estimate that survives is noise kept at full size, so selection still does worse than pooling."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "kept",
+      "label": "Effects the selection keeps",
+      "unit": "count",
+      "origin": "Monte Carlo",
+      "definition": "Effects whose estimate is more than 2 standard errors from zero, out of 40."
+    },
+    {
+      "id": "rmse_sel",
+      "label": "Error, selection",
+      "unit": "number",
+      "digits": 3,
+      "origin": "Monte Carlo",
+      "definition": "Root-mean-square error of the selected estimates (zero for dropped effects)."
+    },
+    {
+      "id": "rmse_pool",
+      "label": "Error, partial pooling",
+      "unit": "number",
+      "digits": 3,
+      "origin": "Monte Carlo",
+      "definition": "Root-mean-square error of the partially pooled estimates."
+    },
+    {
+      "id": "rmse_raw",
+      "label": "Error, raw estimates",
+      "unit": "number",
+      "digits": 3,
+      "origin": "Monte Carlo",
+      "definition": "Root-mean-square error of the unshrunk estimates, for reference."
+    }
+  ],
+  "explanation": "Selection is a hard, all-or-nothing version of shrinkage: it sets most estimates to exactly zero, though most true effects aren't zero, and keeps the few that cleared the bar at full size, though those are the ones most inflated by noise. Partial pooling shrinks every estimate by an amount learned from the data.",
+  "assumptions": [
+    "Forty true effects drawn from normal(0, τ): most small, few exactly zero.",
+    "Every estimate has the same, known standard error.",
+    "Selection keeps an estimate if it is more than 2 standard errors from zero.",
+    "Partial pooling shrinks all estimates by one factor estimated from the data."
+  ],
+  "boundary": "When effects are large and precisely estimated (Contrast), selection keeps most of them and comes close to partial pooling: a simple model can be a fine approximation. When nearly all effects are tiny (Stress), zeroing is right for most of them, but the few survivors are pure noise at full size, and they make selection's error several times pooling's. Simplicity is a modeling choice to justify, not a default.",
+  "takeaway": "Prefer keeping and shrinking many uncertain effects to deleting most of them and trusting the survivors.",
+  "question": {
+    "prompt": "A collaborator wants to drop every coefficient with p > 0.05 from a model of 40 small effects, to keep it simple. What is the main problem?",
+    "choices": [
+      "It leaves too many coefficients in the model.",
+      "Nothing: that is the standard way to simplify a model.",
+      "Dropped effects become an exact zero nobody believes, and kept ones are inflated."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The issue isn't the number kept but what happens to every estimate: the dropped ones are set to exactly zero and the kept ones are taken at face value.",
+      "Common, but it combines two biases. Partial pooling has lower error in this setting.",
+      "Right. Selection deletes small real effects and keeps the luckiest estimates at full size, the significance filter at work. Shrinking all of them is better."
+    ]
+  },
+  "apply": {
+    "scenario": "Your model of a training program's effect across 40 subgroups has a handful of significant subgroup effects.",
+    "action": "Instead of reporting only the significant subgroups, fit a multilevel model of all 40 effects, report the partially pooled estimates with intervals, and explain that the raw significant ones are probably overstated."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The shrinkage factor uses a method-of-moments estimate of τ²; it is not compared with a full multilevel fit.",
+  "data": {
+    "description": "One row per effect (40 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (22).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "effect": "Effect number.",
+      "true_effect": "The true effect.",
+      "estimate": "The raw estimate.",
+      "selected": "The estimate if kept by selection, otherwise 0.",
+      "pooled": "The partially pooled estimate."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const rm = k => lx.rmse(effects.map(d => d[k] - d.truth));",
+    "  return {",
+    "    metrics: {kept: lx.count(effects, d => d.selected !== 0), rmse_sel: rm(\"selected\"), rmse_pool: rm(\"pooled\"), rmse_raw: rm(\"est\")},",
+    "    rows: effects.map(d => ({effect: d.k + 1, true_effect: lx.round(d.truth, 4), estimate: lx.round(d.est, 4), selected: lx.round(d.selected, 4), pooled: lx.round(d.pooled, 4)}))",
+    "  };",
+    "}"
+  ]
+}

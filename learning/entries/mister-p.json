@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "slug": "mister-p",
+  "entry_order": 1,
+  "mode": "STAT",
+  "limitation": "This is a stripped-down MRP: empirical-Bayes shrinkage of the state intercepts plus one common age effect, not a full Bayesian multilevel regression, so it gives no uncertainty intervals and no coverage is shown. The failure scenarios are stylized; in a real survey the size of selection inside the cells is unknown and has to be argued for, bounded or checked against a benchmark.",
+  "minutes": 5,
+  "at_a_glance": "Mister P fits a model for how opinion depends on demographics and geography, pools information across small groups, then averages the model's predictions over the census. It turns unrepresentative samples into population and small-area estimates, provided the adjustment variables capture who responds.",
+  "practice_context": "An opt-in online panel over-represents older people and has only a dozen interviews in small states, and you have been asked for state-by-state opinion estimates.",
+  "objectives": [
+    "Predict how MRP's state estimates compare with raw state means when the sample is thin in small states and has the wrong age mix.",
+    "Diagnose why MRP still fails when opinion affects who responds inside the adjustment cells, or when the model leaves out an interaction."
+  ],
+  "prediction": {
+    "prompt": "Go from Baseline to Stress, where supporters answer twice as often as opponents of the same age in the same state. What happens to MRP's national error?",
+    "choices": [
+      "It stays near zero, because MRP adjusts for age and state",
+      "It becomes large and positive: MRP overestimates support, like the raw and weighted estimates",
+      "It becomes large and negative: MRP now underestimates support"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "MRP adjusts for the variables in its cells, age and state. Here the extra supporters are inside every cell, so the model sees too many supporters among the young and the old in every state and averages that error into the national estimate.",
+      "Within every state-age cell the respondents over-represent supporters, so the model's cell predictions are too high and poststratification averages too-high numbers. All three national estimates end up well over 10 points too high, far more than sampling noise.",
+      "The selection adds supporters, not opponents, so the bias points upward. An estimate that came out too low here would be noise, not the effect of this kind of selection."
+    ],
+    "try": "Run Baseline and note the three national errors, freeze it, then run Stress and compare."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Wrong age mix only",
+      "values": {
+        "nTotal": 1200,
+        "oldShare": 0.75,
+        "gapSd": 0,
+        "respBoost": 1,
+        "seed": 7
+      },
+      "note": "The page's defaults: the sample is 75% old, small states get few interviews, the model's single age gap is right, and opinion doesn't affect who responds within a cell. Compare the state error ratio more than the national errors, which are within sampling noise."
+    },
+    {
+      "id": "contrast",
+      "label": "Age gap varies by state",
+      "values": {
+        "nTotal": 1200,
+        "oldShare": 0.75,
+        "gapSd": 0.15,
+        "respBoost": 1,
+        "seed": 7
+      },
+      "note": "Each state has its own age gap (spread 0.15), but this simplified MRP fits one gap for all states: an omitted state-by-age interaction."
+    },
+    {
+      "id": "stress",
+      "label": "Selection inside the cells",
+      "values": {
+        "nTotal": 1200,
+        "oldShare": 0.75,
+        "gapSd": 0,
+        "respBoost": 2,
+        "seed": 7
+      },
+      "note": "Within every state-age cell, supporters respond twice as often as opponents. Nothing the model adjusts for can see this."
+    },
+    {
+      "id": "sparse",
+      "label": "Thin sample",
+      "values": {
+        "nTotal": 300,
+        "oldShare": 0.75,
+        "gapSd": 0,
+        "respBoost": 1,
+        "seed": 7
+      },
+      "note": "Only 300 interviews: several states get none, and the raw state means become very noisy. MRP still gives every state an estimate."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "err_unweighted",
+      "label": "National error, raw sample",
+      "unit": "number",
+      "digits": 1,
+      "suffix": "points",
+      "origin": "Monte Carlo",
+      "definition": "Unweighted sample mean minus the true population support, in percentage points."
+    },
+    {
+      "id": "err_weighted",
+      "label": "National error, weighted by age",
+      "unit": "number",
+      "digits": 1,
+      "suffix": "points",
+      "origin": "Monte Carlo",
+      "definition": "The sample reweighted to the population's young/old mix, minus the truth, in percentage points.",
+      "na": "Undefined when the sample has no young or no old respondents to reweight."
+    },
+    {
+      "id": "err_mrp",
+      "label": "National error, MRP",
+      "unit": "number",
+      "digits": 1,
+      "suffix": "points",
+      "origin": "Monte Carlo",
+      "definition": "MRP state estimates averaged over the population, minus the truth, in percentage points."
+    },
+    {
+      "id": "rmse_ratio",
+      "label": "State error, MRP ÷ raw",
+      "unit": "ratio",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Root-mean-square error of the MRP state estimates (all 50 states) divided by that of the raw state means (states with respondents). Below 1 means MRP is closer to the truth.",
+      "na": "Undefined when no state has respondents."
+    }
+  ],
+  "explanation": "Raw state means are noisy where samples are small and inherit the sample's wrong age mix. Weighting by age fixes the age mix but not the noise. MRP does both: it pulls each state toward the national mean in proportion to how little data it has, then re-weights its predictions to the census age mix. Both fixes assume that, within each state-age cell, respondents resemble non-respondents. Nationally, sampling noise (about ±3 points with 1,200 interviews) is as large as the age-mix bias, so one run can rank the three national estimates in any order.",
+  "assumptions": [
+    "Within each state-and-age cell, whether someone responds doesn't depend on their opinion.",
+    "The model's structure is right: one age gap for every state and normally distributed state effects.",
+    "Census counts for every state-by-age cell are known exactly.",
+    "This is empirical-Bayes shrinkage plus poststratification, a simplified stand-in for a full multilevel Bayesian MRP."
+  ],
+  "boundary": "With selection inside the cells (Stress), supporters are over-represented among the young and the old in every state, so the raw, weighted and MRP estimates are all too high by roughly the same amount: reweighting cannot fix a variable it doesn't adjust for. With an age gap that varies by state (Contrast), the model's single gap misplaces some states, so MRP's advantage at the state level shrinks, while its national estimate stays close because the state errors partly cancel.",
+  "takeaway": "Poststratification corrects the mix of the cells you adjust for, and partial pooling tames small cells; neither fixes selection on the outcome inside the cells.",
+  "question": {
+    "prompt": "If the probability of responding depends on something you didn't measure, and that something is related to the outcome within your adjustment cells, does poststratification necessarily remove the bias?",
+    "choices": [
+      "Yes: poststratifying on the cells removes any bias from who chose to respond.",
+      "Yes, provided the sample is large enough to fill every cell with respondents.",
+      "No: it fixes the mix of cells, not selection on the outcome inside each cell."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Poststratification fixes how many respondents each cell gets, relative to the population. If respondents inside a cell differ from non-respondents in that cell, every cell's estimate is off, and reweighting off-target cells gives an off-target total, as the Stress scenario shows.",
+      "A larger sample makes each cell's estimate more precise, around the wrong value. The bias from selection inside the cells doesn't shrink with sample size; try it by raising the sample size in the Stress scenario.",
+      "Right. The method assumes respondents and non-respondents are alike within each cell. When that fails, the remedy is to adjust for more of the variables that drive both response and the outcome, or to check against a known benchmark, not more reweighting."
+    ]
+  },
+  "apply": {
+    "scenario": "You are asked to produce state-level estimates of vaccine intent from an opt-in panel that is currently weighted only by age and sex.",
+    "action": "List the variables that predict both joining the panel and vaccine intent, such as education, party and urbanicity. Check that the census or a voter file gives population counts for those cells, add them to the model and the poststratification table, and compare an estimate of a quantity with a known population value before trusting the rest."
+  },
+  "advanced": {
+    "question": "From a national opt-in survey that over-represents young people, how well can support for a policy be estimated in each of 30 states?",
+    "design": "A simulated population of 30 states by 3 age groups with known sizes; 200 surveys of 1,500 respondents whose response rates fall with age.",
+    "estimand": "Support in each state, averaged over the state's real age mix.",
+    "assumptions": "Support depends only on state and age (no selection within cells), state effects are normal on the logit scale, and cell sizes are known from a census.",
+    "evaluation": "RMSE of the 30 state estimates: raw means about 10 points, unpooled poststratification about 9.7, MRP (logistic regression with partially pooled state effects, then poststratification) about 6.4.",
+    "interpretation": "Poststratification removes the age skew but is noisy in small cells; partial pooling across states fixes that. Both rely on no selection within cells, which a canary variable can check.",
+    "script": "learning/applications/mister-p.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The Observable, R and Python versions implement the same documented data-generating process, and the browser test runs every scenario. The simplified estimator has not been benchmarked against a full multilevel MRP fit.",
+  "editorial_note": "The linked post mentions MRP only in passing. The failure scenarios (an omitted interaction, selection inside the cells) are standard caveats from the MRP literature that we add here; they are not claims made in the post.",
+  "data": {
+    "description": "One row per state (50 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (1).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "state": "State number, 1 to 50.",
+      "population_size": "The state's relative population.",
+      "young_share": "Census share of the state's population that is young.",
+      "true_support": "The state's true support, from the data-generating process.",
+      "respondents": "Number of survey respondents in the state.",
+      "raw_mean": "Raw state mean of the survey responses (empty if no respondents).",
+      "mrp_estimate": "The MRP estimate for the state."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const N = mrp.national;",
+    "  const err = m => long.filter(d => d.method === m).map(d => d.est - d.truth);",
+    "  return {",
+    "    metrics: {",
+    "      err_unweighted: 100 * (N.unweighted - N.truth),",
+    "      err_weighted: 100 * (N.weighted - N.truth),",
+    "      err_mrp: 100 * (N.mrp - N.truth),",
+    "      rmse_ratio: lx.ratio(lx.rmse(err(\"MRP\")), lx.rmse(err(\"Raw state mean\")))",
+    "    },",
+    "    na: {err_weighted: Number.isFinite(N.weighted) ? undefined : \"The sample has no young or no old respondents, so it can't be reweighted by age.\"},",
+    "    rows: mrp.map(d => ({state: d.s + 1, population_size: lx.round(d.size, 4), young_share: lx.round(d.youngShare, 4), true_support: lx.round(d.truth, 4), respondents: d.n, raw_mean: Number.isFinite(d.raw) ? lx.round(d.raw, 4) : null, mrp_estimate: lx.round(d.mrpEst, 4)}))",
+    "  };",
+    "}"
+  ]
+}

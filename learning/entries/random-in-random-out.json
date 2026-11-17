@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "slug": "random-in-random-out",
+  "entry_order": 79,
+  "mode": "STAT",
+  "limitation": "Ten independent predictors in a linear regression, all but possibly one with no effect: the cleanest case. Real noise comes with correlated predictors and analytic choices, which make the instability worse.",
+  "minutes": 3,
+  "at_a_glance": "Random in, random out: when the data are mostly noise, any conclusion drawn from them is mostly noise too. Run the same analysis on a fresh sample and you get a different finding, because the method faithfully turned random input into random output.",
+  "practice_context": "Five studies of what predicts student dropout each report a different significant predictor from the same list of ten.",
+  "objectives": [
+    "Predict how often pure noise produces 'significant' predictors, and whether more data change that.",
+    "Recognize consistency across replications as the signature of a real effect."
+  ],
+  "prediction": {
+    "prompt": "Give predictor x1 a real effect of 0.3 (Contrast). How will x1 appear across the 25 datasets?",
+    "choices": [
+      "Like the others: significant here and there",
+      "Never significant, since the effect is small",
+      "Significant in more than half the datasets, always with the same sign"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The null predictors are significant in about 5% of datasets, scattered at random. A real effect shows up again and again.",
+      "With 80 observations and ten predictors the coefficient's standard error is about 0.12, so an effect of 0.3 is significant in more than half the datasets.",
+      "Right. A real effect shows up again and again with the same sign; the noise predictors flicker on and off at random, each in about 5% of datasets."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (500 observations of pure noise)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Pure noise, 80 observations",
+      "values": {
+        "n": 80,
+        "realEffect": 0,
+        "seed": 79
+      },
+      "note": "The page's defaults: ten predictors with no effect, 25 datasets of 80 observations each."
+    },
+    {
+      "id": "contrast",
+      "label": "One real effect",
+      "values": {
+        "n": 80,
+        "realEffect": 0.3,
+        "seed": 79
+      },
+      "note": "Predictor x1 has a real effect of 0.3: it lights up consistently, the others still at random."
+    },
+    {
+      "id": "stress",
+      "label": "Pure noise, 500 observations",
+      "values": {
+        "n": 500,
+        "realEffect": 0,
+        "seed": 79
+      },
+      "note": "Six times the data, still no effects: the 'findings' are just as frequent and just as random."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "with_finding",
+      "label": "Datasets with a 'finding'",
+      "unit": "count",
+      "origin": "Monte Carlo",
+      "definition": "Datasets, out of 25, with at least one significant predictor."
+    },
+    {
+      "id": "x1_hits",
+      "label": "Datasets where x1 is significant",
+      "unit": "count",
+      "origin": "Monte Carlo",
+      "definition": "How often predictor x1 comes out significant, out of 25."
+    },
+    {
+      "id": "null_rate",
+      "label": "Null predictors significant",
+      "unit": "percent",
+      "digits": 1,
+      "origin": "Monte Carlo",
+      "definition": "Share of the no-effect predictors' results that are significant; about 5% is expected."
+    }
+  ],
+  "explanation": "With ten predictors tested at the 5% level, each dataset has about a 40% chance of producing at least one significant null predictor, and which one is a matter of chance. More data don't change that rate, because the test is calibrated at every sample size. A real effect differs in being consistent: same predictor, same sign, again and again.",
+  "assumptions": [
+    "Ten independent standard-normal predictors; the outcome has noise sd 1.",
+    "Only x1 can have a real effect; the other nine never do.",
+    "Each dataset is analyzed with a multiple regression and a 5% test per coefficient.",
+    "25 independent datasets."
+  ],
+  "boundary": "More data (Stress) don't turn noise into signal: null predictors are significant about 5% of the time at any sample size. Consistency across replications (Contrast) is what distinguishes a real effect, which is why a single significant result from noisy data says little.",
+  "takeaway": "If a finding changes with every new sample, it was noise: look for consistency across replications.",
+  "question": {
+    "prompt": "Five studies of the same question each report a different significant predictor from the same set of ten. What is the most likely explanation?",
+    "choices": [
+      "The predictors are noise: random in, random out.",
+      "Each predictor works in a different population.",
+      "The studies used different software."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With ten null predictors tested in each study, one or two significant results per study are expected by chance, and different ones each time.",
+      "Possible in principle, but each study would need its own unexplained moderator; pure noise explains the pattern with no extra assumptions.",
+      "Software doesn't change which predictors are significant; sampling noise does."
+    ]
+  },
+  "apply": {
+    "scenario": "Your exploratory analysis finds that two of twelve candidate predictors are significant.",
+    "action": "Before reporting them as findings, check them in a held-out sample or a second dataset, report all twelve estimates with intervals, and treat any predictor that doesn't replicate as noise."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The null predictors' significance rate should be near 5%, a built-in check; the regressions use the shared ols helper, unit-tested against R.",
+  "data": {
+    "description": "One row per dataset and predictor (250 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (79).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "dataset": "Dataset number, 1 to 25.",
+      "predictor": "Predictor x1 to x10.",
+      "estimate": "Estimated coefficient.",
+      "significant": "true if |estimate/se| > 1.96."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const reps = range(25).map(k => grid.filter(d => d.rep === k + 1 && d.sig));",
+    "  const nulls = grid.filter(d => d.pred !== \"x1\");",
+    "  return {",
+    "    metrics: {with_finding: lx.count(reps, v => v.length > 0), x1_hits: lx.count(grid, d => d.pred === \"x1\" && d.sig), null_rate: lx.share(nulls, d => d.sig)},",
+    "    rows: grid.map(d => ({dataset: d.rep, predictor: d.pred, estimate: lx.round(d.est, 4), significant: d.sig}))",
+    "  };",
+    "}"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "hullmans-theorem",
+  "entry_order": 94,
+  "mode": "TOY",
+  "toy_scope": "real chart types or what real perception experiments show",
+  "limitation": "A toy model, our own: eight chart types whose measured proxy is correlated with the construct we care about by an invented amount. It shows how far a proxy ranking can drift from the ranking that matters, not which charts are better.",
+  "minutes": 3,
+  "at_a_glance": "Hullman's theorem: any experimental measure of graphical perception will not quite measure what it's intended to measure. The task an experiment can score, like reading a value, is a proxy for what we care about, like making a good decision.",
+  "practice_context": "A design team bans pie charts from its dashboards because a perception study found that people read values from bar charts more accurately.",
+  "objectives": [
+    "Predict, in the toy model, how well a ranking on a measurable proxy matches the ranking on what we care about.",
+    "Decide what a perception experiment's result does and doesn't say about which chart to use."
+  ],
+  "prediction": {
+    "prompt": "Remove all experimental noise but keep the proxy's correlation with the construct at 0.5 (Stress). Will the experiment's ranking of chart types match the ranking we care about?",
+    "choices": [
+      "Only partly",
+      "Perfectly, now that there is no noise",
+      "Not at all"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Noise isn't the issue; the proxy itself only partly tracks the construct, so even a flawless experiment ranks the charts differently.",
+      "Removing noise measures the proxy perfectly, but the proxy correlates only 0.5 with what we care about.",
+      "With a correlation of 0.5 the rankings are related, just not the same."
+    ],
+    "try": "Run Baseline, then Contrast (the proxy is the construct), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Partial proxy, some noise", "values": {"rho": 0.5, "noise": 0.3, "seed": 94},
+     "note": "The page's defaults: the measured task correlates 0.5 with what we care about, and the experiment adds some noise."},
+    {"id": "contrast", "label": "The proxy is the construct", "values": {"rho": 1, "noise": 0, "seed": 94},
+     "note": "The experiment measures exactly what we care about, without noise: the two rankings agree."},
+    {"id": "stress", "label": "Perfect measurement of a partial proxy", "values": {"rho": 0.5, "noise": 0, "seed": 94},
+     "note": "No experimental noise at all: the rankings still disagree, because the proxy isn't the construct."}
+  ],
+  "metrics": [
+    {"id": "rank_cor", "label": "Agreement between rankings", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Correlation between the experiment's ranking and the ranking on what we care about (1 = identical)."},
+    {"id": "moved", "label": "Chart types moved more than two places", "unit": "count", "origin": "Toy-model output",
+     "definition": "How many of the eight chart types rank more than two places apart in the two rankings."},
+    {"id": "top_match", "label": "Same best chart?", "unit": "text", "origin": "Toy-model output",
+     "definition": "Whether the experiment's top chart type is also the best on what we care about."}
+  ],
+  "explanation": "The experiment ranks chart types by a measurable task. That task correlates with what we care about, but only partly, and the experiment adds noise on top. The resulting ranking agrees with the one we want only to the extent the proxy tracks the construct; more precise experiments can't close a gap that comes from measuring the wrong thing.",
+  "assumptions": [
+    "Eight chart types, each with a true value on the construct we care about.",
+    "The measured proxy is correlated with the construct by ρ.",
+    "The experiment observes the proxy with the chosen noise.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When the proxy is the construct (Contrast), the experiment answers the real question; that's the goal of good experimental design. With a partial proxy (Stress), no amount of precision closes the gap. The theorem is about the limits of proxies, not an argument against perception experiments, which remain informative about the task they measure.",
+  "takeaway": "A perception experiment measures its task, not usefulness; check that the task matches what readers will do with the graph.",
+  "question": {
+    "prompt": "A perception study finds that bar charts beat pie charts for reading exact values. What can you conclude about which to use in a report for decision-makers?",
+    "choices": [
+      "Use bars, always.",
+      "Use pies, since decision-makers don't read exact values.",
+      "Bars are better for reading values; whether that matters depends on the report's task."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The study measured value reading; if the report's task is something else, such as seeing parts of a whole, the result may not carry over.",
+      "The study says nothing in favor of pies; it simply doesn't measure the decision task.",
+      "Right. The experiment answers a question about one task; deciding which chart serves decision-makers requires asking what they need to do with it."
+    ]
+  },
+  "apply": {
+    "scenario": "Your team cites a perception study to justify a dashboard redesign.",
+    "action": "Write down the task the study measured and the task your users actually perform; if they differ, test the redesign on your users' task, even informally, before relying on the study."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; cor is unit-tested in tests/stats.test.mjs.",
+  "data": {
+    "description": "One row per chart type (8 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (94).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "chart_type": "Chart type.",
+      "rank_experiment": "Rank in the experiment (1 = best).",
+      "rank_construct": "Rank on what we care about."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const top = charts.find(d => d.rankMeasured === 1);",
+    "  return {",
+    "    metrics: {rank_cor: lx.cor(charts.map(d => d.rankMeasured), charts.map(d => d.rankTarget)), moved: lx.count(charts, d => Math.abs(d.rankMeasured - d.rankTarget) > 2), top_match: top.rankTarget === 1 ? \"Yes\" : `No: it ranks ${top.rankTarget}${[\"st\", \"nd\", \"rd\"][top.rankTarget - 1] ?? \"th\"} on what matters`},",
+    "    rows: charts.map(d => ({chart_type: d.name, rank_experiment: d.rankMeasured, rank_construct: d.rankTarget}))",
+    "  };",
+    "}"
+  ]
+}

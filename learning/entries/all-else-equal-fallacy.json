@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "all-else-equal-fallacy",
+  "entry_order": 17,
+  "mode": "STAT",
+  "limitation": "A three-variable linear model whose structure is known. Real interventions have many responding variables, which have to be identified with a design or a causal model; the lesson is to ask which variables would really stay fixed.",
+  "minutes": 3,
+  "at_a_glance": "A regression coefficient describes a change in one predictor while every other predictor stays put. Real interventions rarely work that way: other variables respond, and the total effect can differ in size or even in direction.",
+  "practice_context": "A columnist argues that driving is greener than walking once you count the food a walker eats, assuming the walker and the driver make the same trips.",
+  "objectives": [
+    "Predict the total effect of an intervention when another variable responds to it.",
+    "Distinguish a regression's all-else-equal coefficient from the effect of an actual change."
+  ],
+  "prediction": {
+    "prompt": "In Baseline the regression coefficient on X is about 0.5. If you actually raise X by one unit and let Z respond, what happens to Y?",
+    "choices": [
+      "Y rises by about 0.5, as the coefficient says",
+      "Y falls: Z drops in response and pulls Y down more than X pushes it up",
+      "Y doesn't change, because the two effects cancel exactly"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That would hold only if Z stayed put. Here Z falls by 1 when X rises by 1 (δ = −1), and Z raises Y by 0.8 per unit, so Y loses 0.8 through Z while gaining 0.5 directly.",
+      "Right. The total effect is β + γδ = 0.5 + 0.8 × (−1) = −0.3. The coefficient gets even the direction wrong.",
+      "They'd cancel only if γδ were exactly −β. Here it is −0.8 against +0.5, so the indirect effect wins and Y falls."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress, where Z doesn't respond."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Z pushes back", "values": {"beta": 0.5, "delta": -1, "gamma": 0.8, "seed": 17},
+     "note": "The page's defaults: raising X lowers Z, and lower Z lowers Y, outweighing X's direct effect."},
+    {"id": "contrast", "label": "Z amplifies", "values": {"beta": 0.5, "delta": 1, "gamma": 0.8, "seed": 17},
+     "note": "Raising X also raises Z, which raises Y: the real effect is more than twice the coefficient."},
+    {"id": "stress", "label": "Z stays put", "values": {"beta": 0.5, "delta": 0, "gamma": 0.8, "seed": 17},
+     "note": "Z doesn't respond to X, so holding it fixed is what really happens and the coefficient equals the intervention's effect."}
+  ],
+  "metrics": [
+    {"id": "coef", "label": "Regression coefficient on X", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Coefficient on X in a regression of Y on X and Z, fitted to 2,000 observational units: the all-else-equal answer."},
+    {"id": "total_sim", "label": "Effect of raising X by 1", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Change in average Y when every unit's X is raised by one and Z responds, from simulating the intervention."},
+    {"id": "total_theory", "label": "Total effect, β + γδ", "unit": "number", "digits": 2, "origin": "Analytical",
+     "definition": "The intervention's effect implied by the model: the direct effect plus the effect through Z."},
+    {"id": "agree", "label": "Same direction?", "unit": "text", "origin": "Monte Carlo",
+     "definition": "Whether the coefficient and the intervention's effect have the same sign."}
+  ],
+  "explanation": "The coefficient on X answers: how does Y differ between units with different X but the same Z? An intervention on X also moves Z by δ, and Z moves Y by γ, so the total effect is β + γδ. When γδ is large and opposite in sign to β, the intervention does the opposite of what the coefficient suggests.",
+  "assumptions": [
+    "Y = βX + γZ + noise and Z = δX + noise, all linear.",
+    "The regression of Y on X and Z is fitted to 2,000 observational units.",
+    "The intervention raises every unit's X by exactly one and lets Z respond naturally.",
+    "There is no other confounding: the coefficients are causal within the model."
+  ],
+  "boundary": "When Z doesn't respond to X (Stress), holding Z fixed is what really happens, and the coefficient is the intervention's effect. The fallacy is not using the coefficient; it is assuming the other variables will stay still when they won't.",
+  "takeaway": "Before reading a coefficient as the effect of a change, ask which other variables would really stay fixed.",
+  "question": {
+    "prompt": "A regression of health on exercise, controlling for diet, gives an exercise coefficient of 2. A program gets people to exercise more, and they also start eating more. What does the coefficient tell you about the program's effect?",
+    "choices": [
+      "Not the program's effect: it holds diet fixed, but diet changes in response.",
+      "The program's effect is exactly 2 per unit of extra exercise.",
+      "Nothing at all, since observational regressions are never informative."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The coefficient compares people with the same diet. The program changes diet too, so its total effect includes the diet response, which may offset part of the benefit.",
+      "That is the all-else-equal reading. It holds only if diet stays fixed, and here it doesn't.",
+      "Too strong. The coefficient is informative about the direct relationship; it just isn't the total effect of a change that moves other variables."
+    ]
+  },
+  "apply": {
+    "scenario": "A city's traffic model says that adding a lane cuts average commute time by 4 minutes, holding traffic volume constant.",
+    "action": "List the variables that would respond to the change (here, traffic volume, as new lanes attract drivers), estimate or bound that response from past expansions, and report the total effect next to the all-else-equal number."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The simulated intervention can be compared on the page with the closed form β + γδ; the browser test runs every scenario. The regression uses the shared ols helper, unit-tested against R.",
+  "outcome": [
+    "{",
+    "  const coef = aee[0].value, total = aee[1].value;",
+    "  return {metrics: {coef, total_sim: total, total_theory: beta + gamma * delta, agree: Math.sign(coef) === Math.sign(total) ? \"Yes\" : \"No: opposite signs\"}};",
+    "}"
+  ]
+}

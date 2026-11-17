@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "slug": "bayesian",
+  "entry_order": 23,
+  "mode": "STAT",
+  "limitation": "Coverage is a frequentist yardstick applied to a fixed true value: it shows what happens when a prior is wrong, not how often real priors are wrong. Gelman's joke is that he uses Bayesian methods even where not strictly appropriate because they usually work; this demonstrates one way they can fail.",
+  "minutes": 4,
+  "at_a_glance": "Gelman's joke: a Bayesian is someone who uses Bayesian inference even when it's inappropriate, and he counts himself as one, because the methods usually work. The point underneath is to know when you're relying on that, for example when a confident prior is wrong.",
+  "practice_context": "You set an informative prior from a pilot study of a different population, and the posterior interval comes out narrow and far from the new data's estimate.",
+  "objectives": [
+    "Predict how a prior's center and confidence affect the coverage of Bayesian intervals.",
+    "Diagnose a confident, misplaced prior from the disagreement between the prior and the data."
+  ],
+  "prediction": {
+    "prompt": "Keep the prior centered 1.5 away from the truth but make it wide (Stress: prior sd 3). What happens to the Bayesian intervals' coverage?",
+    "choices": [
+      "It stays low, because the prior is still in the wrong place",
+      "It returns close to 90%: a wide prior lets the data dominate",
+      "It drops even further"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "A prior's location matters only in proportion to its confidence. With sd 3 against a data standard error of 0.5, the prior gets about 3% of the weight.",
+      "Right. A wide prior adds little information, so the posterior is close to the data-only estimate and its intervals cover about as often as the data-only ones.",
+      "Widening the prior weakens its pull, so the posterior moves back toward the data and coverage improves."
+    ],
+    "try": "Run Baseline, then Contrast (prior at the truth), then Stress (wide prior)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Confident and wrong", "values": {"priorOff": 1.5, "priorSd": 0.4, "se": 0.5, "seed": 23},
+     "note": "The page's defaults: the prior is centered 1.5 from the truth with sd 0.4, tighter than the data's standard error of 0.5."},
+    {"id": "contrast", "label": "Confident and right", "values": {"priorOff": 0, "priorSd": 0.4, "se": 0.5, "seed": 23},
+     "note": "The same confident prior, centered on the truth: the posterior intervals are narrower than the data-only ones and still cover."},
+    {"id": "stress", "label": "Wrong but wide", "values": {"priorOff": 1.5, "priorSd": 3, "se": 0.5, "seed": 23},
+     "note": "The prior is in the wrong place but wide, so the data dominate and coverage is close to nominal."}
+  ],
+  "metrics": [
+    {"id": "cover_data", "label": "Coverage, data only", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of 500 replications whose data-only 90% interval contains the truth."},
+    {"id": "cover_bayes", "label": "Coverage, Bayesian", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share whose 90% posterior interval contains the truth."},
+    {"id": "width_ratio", "label": "Posterior width ÷ data width", "unit": "ratio", "digits": 2, "origin": "Analytical",
+     "definition": "Posterior sd divided by the data's standard error: below 1 means the Bayesian interval is narrower."},
+    {"id": "bias", "label": "Average posterior error", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Mean of the posterior means minus the true value."}
+  ],
+  "explanation": "The posterior mean is a precision-weighted average of the prior center and the estimate. A narrow prior far from the truth gets a large weight, so every posterior is pulled toward the wrong value, and because the posterior is also narrow, its intervals miss the truth far more often than 10% of the time.",
+  "assumptions": [
+    "The true value is 0, and each replication's estimate is normal around it with the chosen standard error.",
+    "The prior is normal with the chosen center and sd, the same in every replication.",
+    "Intervals are 90%: ±1.645 standard deviations.",
+    "Coverage is computed over 500 replications with the truth held fixed."
+  ],
+  "boundary": "With the prior centered on the truth (Contrast), the Bayesian intervals are narrower and still cover; with a wide prior (Stress), they behave like the data-only intervals. The failure needs a prior that is both confident and wrong, which is why checking the prior against the data is part of Bayesian practice.",
+  "takeaway": "Bayesian inference usually works, but a confident wrong prior gives confident wrong answers: check the prior against the data.",
+  "question": {
+    "prompt": "Your informative prior comes from a study of a different population, and your posterior interval is narrow. Which check guards against the failure shown here?",
+    "choices": [
+      "Compare prior and data, and refit with a wider prior to see if conclusions change.",
+      "None needed: Bayesian intervals are calibrated whatever the prior.",
+      "Drop the data and report the prior, which is more precise."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. If the prior and the likelihood disagree sharply, or the conclusions move when the prior is widened, the data alone can't support the narrow interval.",
+      "Posterior intervals are calibrated on average over the prior; for a fixed truth far from a confident prior, they can miss far more often than nominal, as Baseline shows.",
+      "The prior's precision is exactly the problem when it's wrong. The data are what can reveal that."
+    ]
+  },
+  "apply": {
+    "scenario": "Your Bayesian analysis uses a strong prior borrowed from an earlier study, and a reviewer asks how much it drives the result.",
+    "action": "Plot the prior, the likelihood and the posterior together, refit with a prior twice as wide, and report both; if the conclusions change, say that the data alone can't settle the question."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; normalPosterior is unit-tested against closed-form values in tests/stats.test.mjs.",
+  "editorial_note": "The entry is a joke about the label; the lesson tests one way Bayesian inference can fail (a confident, wrong prior), which is the page's own illustration, so the mode is STAT.",
+  "data": {
+    "description": "One row per replication (500 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (23).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "replication": "Replication number.",
+      "estimate": "The data-only estimate.",
+      "posterior_mean": "The posterior mean.",
+      "data_interval_covers": "true if the data-only 90% interval contains the truth.",
+      "bayes_interval_covers": "true if the 90% posterior interval contains the truth."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const post = normalPosterior(priorOff, priorSd, 0, se);",
+    "  return {",
+    "    metrics: {cover_data: lx.share(bayesReps, d => d.dataCover), cover_bayes: lx.share(bayesReps, d => d.bayesCover), width_ratio: post.sd / se, bias: lx.mean(bayesReps.map(d => d.post))},",
+    "    rows: bayesReps.map(d => ({replication: d.k + 1, estimate: lx.round(d.est, 4), posterior_mean: lx.round(d.post, 4), data_interval_covers: d.dataCover, bayes_interval_covers: d.bayesCover}))",
+    "  };",
+    "}"
+  ]
+}

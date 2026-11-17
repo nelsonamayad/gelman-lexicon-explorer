@@ -1,0 +1,145 @@
+---
+title: "I want to understand…"
+date: 2026-11-17
+subtitle: "Ten common problems in research, and the lexicon entries that explain them"
+description: "Start from a problem you have, such as exaggerated effects, priors, causal claims, small subgroups, survey nonresponse, model checking, uncertainty, incentives or misleading graphs, and find the entries and tour that address it."
+sidebar: false
+---
+
+Each problem below links to a handful of entries that explain it from different sides, and to one tour that covers the wider ground. Every entry has a guided experiment: make a prediction, run the scenarios, and check your understanding.
+
+## Why published effects are so often exaggerated {#exaggerated-effects}
+
+Striking estimates from noisy studies shrink, or vanish, when someone tries again.
+
+- **[The Statistical Significance Filter](concepts/statistical-significance-filter.qmd).** Significant estimates from noisy studies are overestimates, by selection alone.
+- **[Kangaroo](concepts/kangaroo.qmd).** When the noise dwarfs the effect, a study can't learn anything at all.
+- **[The 80% Power Lie](concepts/80-percent-power-lie.qmd).** Power calculations that assume optimistic effect sizes make noisy studies look adequate.
+- **[The "What does not kill my statistical significance makes it stronger" fallacy](concepts/what-does-not-kill.qmd).** Significance despite noise is not extra-strong evidence.
+- **[The Edlin Factor](concepts/edlin-factor.qmd).** How much to discount a published estimate before relying on it.
+- **[Disbelief](concepts/disbelief.qmd).** Why a stack of significant studies can still come from a world with no effect.
+
+**Suggested tour:** [For reviewers and editors](tours/reviewers.qmd).
+
+## How to choose a prior {#choosing-priors}
+
+Priors are information about the problem, not an embarrassment to apologize for.
+
+- **[Weakly Informative Priors](concepts/weakly-informative-priors.qmd).** Use the scale of the problem to rule out absurd values.
+- **[The Australia principle](concepts/australia-principle.qmd).** When the data can't measure a small effect, the prior has to do the work.
+- **[The Bayesian cringe](concepts/bayesian-cringe.qmd).** Using what the field knows makes noisy estimates more accurate.
+- **[Camel that is the likelihood](concepts/camel-likelihood.qmd).** The data model usually matters more than the prior.
+- **[What were you doing before you had any data?](concepts/before-you-had-any-data.qmd).** Check what your prior implies before the data arrive.
+- **[Between regularization and discovery](concepts/regularization-and-discovery.qmd).** Shrinkage doesn't stop you from following a lead.
+
+**Suggested tour:** [For Bayesian beginners](tours/bayesian-beginners.qmd).
+
+## When a causal claim is justified {#causal-identification}
+
+Identification strategies have assumptions, and a clever design can still estimate the wrong thing.
+
+- **[The Causal Identification Kool-Aid](concepts/causal-identification-kool-aid.qmd).** A credible design doesn't make a noisy estimate credible.
+- **[The "All Else Equal" Fallacy](concepts/all-else-equal-fallacy.qmd).** Real interventions don't hold everything else fixed, so the total effect can differ.
+- **[Looking for a needle in a pile of needles](concepts/needle-in-pile-of-needles.qmd).** A small effect on top of large pre-existing differences can't be singled out.
+- **[The Freshman Fallacy](concepts/freshman-fallacy.qmd).** Whether an unrepresentative sample matters depends on interactions.
+- **[The One-Way Street Fallacy](concepts/one-way-street-fallacy.qmd).** A change can push an outcome either way, for different people.
+- **[Strongest-link Fallacy](concepts/strongest-link-fallacy.qmd).** A study is only as strong as its weakest link, however good its randomization.
+
+**Suggested tour:** [For reviewers and editors](tours/reviewers.qmd).
+
+## What to make of results for small subgroups {#small-subgroups}
+
+Interactions and subgroup effects are noisier than they look, and partial pooling helps.
+
+- **[16](concepts/sixteen.qmd).** You need 16 times the sample size to estimate an interaction as well as a main effect.
+- **[Multiple Comparisons](concepts/multiple-comparisons.qmd).** Partial pooling instead of corrections for many tests.
+- **[The Garden of Forking Paths](concepts/garden-of-forking-paths.qmd).** Choosing which subgroup to report after seeing the data.
+- **[The Secret Weapon](concepts/secret-weapon.qmd).** Fit the same model to every subgroup and plot all the estimates.
+- **[Objects of the class](concepts/objects-of-the-class.qmd).** Which reference class to borrow strength from, and how to pool across several.
+
+**Suggested tour:** [Start here](start-here.qmd).
+
+## How to correct for survey nonresponse {#survey-nonresponse}
+
+Almost every sample has the wrong mix of people; adjustment fixes some of that, not all.
+
+- **[Mister P](concepts/mister-p.qmd).** Multilevel regression and poststratification.
+- **[The Groovy Grandma Problem](concepts/groovy-grandma-problem.qmd).** Weighting fixes the mix of cells, not who answers within them.
+- **[Canary variable](concepts/canary-variable.qmd).** Hold back a variable with a known distribution to check the adjustment.
+- **[The USA Today Fallacy](concepts/usa-today-fallacy.qmd).** An average over states is not an average over people.
+- **[Theoretical and Applied Statisticians, how to tell them apart](concepts/theoretical-vs-applied-statisticians.qmd).** Model the outcome, then average over the population.
+- **[What would you do if you had all the data?](concepts/if-you-had-all-the-data.qmd).** Decide what you're estimating before deciding how.
+
+**Suggested tour:** [For survey researchers](tours/surveys.qmd).
+
+## How to check a model {#model-checking}
+
+A fitted model is a hypothesis; its inferences and its computations can tell you where it's wrong.
+
+- **[A chicken](concepts/a-chicken.qmd).** Compute many inferences from a model and look for the ones that make no sense.
+- **[The Folk Theorem of Statistical Computing](concepts/folk-theorem.qmd).** When the computation breaks, look at the model.
+- **[Until it runs twice](concepts/until-it-runs-twice.qmd).** Run it again from a different start before trusting it.
+- **[Web of Trust](concepts/web-of-trust.qmd).** Several checks that fail in different ways.
+- **[The capacity to be upset](concepts/capacity-to-be-upset.qmd).** Notice anomalies bigger than the noise, and track them down.
+- **[Taking a Model Too Seriously](concepts/taking-a-model-too-seriously.qmd).** Work out a model's implications and check them against data.
+
+**Suggested tour:** [For Bayesian beginners](tours/bayesian-beginners.qmd).
+
+## How to communicate uncertainty {#communicating-uncertainty}
+
+Readers need to see how much to trust a number, and decisions need the whole distribution.
+
+- **[Uncertainty Interval](concepts/uncertainty-interval.qmd).** What an interval says, and what it doesn't.
+- **[Tell Me What You Don't Know](concepts/tell-me-what-you-dont-know.qmd).** Ask what an analysis doesn't know; the answer widens overconfident intervals.
+- **[What to include](concepts/what-to-include.qmd).** Report digits the data support, and drop numbers no reader will use.
+- **[Seeds of its own destruction](concepts/seeds-of-its-own-destruction.qmd).** Let a graph show its own noise.
+- **[A probability isn't just a number](concepts/probability-not-just-a-number.qmd).** Check a forecast by the conditional statements it implies.
+- **[Premature collapsing of the wave function](concepts/premature-collapse.qmd).** Carry uncertainty all the way to the decision.
+
+**Suggested tour:** [For Bayesian beginners](tours/bayesian-beginners.qmd).
+
+## Why research incentives produce bad work {#research-incentives}
+
+When attention and publication reward striking claims, careful work and correction lose out. These entries are toy models of the mechanisms, not measurements of any field.
+
+- **[The (Lance) Armstrong Principle](concepts/armstrong-principle.qmd).** Demanding more than people can deliver invites exaggeration and cheating.
+- **[Gresham's Law of bad science](concepts/greshams-law-bad-science.qmd).** Bad papers crowd out good ones by using up attention.
+- **[The combination of originality, ambition, and lack of scruple](concepts/originality-ambition-scruple.qmd).** Selecting on attention selects against scruple.
+- **[Research Incumbency Rule](concepts/research-incumbency-rule.qmd).** Published results are held to a lower bar than submissions.
+- **[Passive Corruption](concepts/passive-corruption.qmd).** Knowing about bad work and doing nothing.
+- **[Replication and firefighting](concepts/replication-and-firefighting.qmd).** Suppressing small corrections stores up a large one.
+- **[The Javert Paradox](concepts/javert-paradox.qmd).** Critics who stop are ignored; critics who persist are called obsessive.
+
+**Suggested tour:** [For reviewers and editors](tours/reviewers.qmd).
+
+## How graphs mislead, and how to fix them {#misleading-graphs}
+
+A graph can be accurate and still hide the comparison that matters.
+
+- **[If zero is in the neighborhood](concepts/zero-in-the-neighborhood.qmd).** When to start the axis at zero.
+- **[The worst visual display of all time](concepts/worst-visual-display.qmd).** A display whose key channel doesn't reach the reader.
+- **[The Superplot](concepts/superplot.qmd).** Show individual, group and aggregate trends in one graph.
+- **[A picture plus 1000 words](concepts/picture-plus-1000-words.qmd).** Tell readers what to see.
+- **[The Click-Through Solution](concepts/click-through-solution.qmd).** Layer a grabby graphic, precise comparisons and the data.
+- **[Hullman's Theorem](concepts/hullmans-theorem.qmd).** Perception experiments measure a proxy for what we care about.
+
+**Suggested tour:** [For survey researchers](tours/surveys.qmd), which ends with how to show results.
+
+## How much to trust a study after a replication {#trusting-replications}
+
+An original study and its replication are two pieces of evidence, and the order they came in shouldn't decide which wins.
+
+- **[The Time-Reversal Heuristic](concepts/time-reversal-heuristic.qmd).** Imagine the replication had come first.
+- **[The Status-Reversal Heuristic](concepts/status-reversal-heuristic.qmd).** Imagine the same claim came from someone of lower status.
+- **[The Error-Reversal Heuristic](concepts/error-reversal-heuristic.qmd).** Imagine the error had gone the other way.
+- **[Robustness checks](concepts/robustness-checks.qmd).** Checks chosen by the authors agree by selection.
+- **[You have no obligation to share your data and code](concepts/no-obligation-to-share.qmd).** Unchecked claims earn less belief.
+- **[The Horse](concepts/the-horse.qmd).** Refuted findings keep being cited unless the refutation keeps being repeated.
+
+**Suggested tour:** [For reviewers and editors](tours/reviewers.qmd).
+
+## Where next
+
+- [Start here](start-here.qmd) for the twelve ideas the rest of the lexicon builds on.
+- [Your progress](progress.qmd) lists the entries you've completed in this browser.
+- Or browse by [theme](index.qmd#themes) or [kind](index.qmd#kinds).

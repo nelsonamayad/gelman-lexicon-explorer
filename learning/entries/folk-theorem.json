@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "slug": "folk-theorem",
+  "entry_order": 5,
+  "mode": "STAT",
+  "limitation": "One small example with a deliberately non-identified model and a simple random-walk sampler. It shows the pattern the heuristic points to, not how often real computational problems come from the model rather than the algorithm.",
+  "minutes": 4,
+  "at_a_glance": "When a sampler won't converge or an optimizer runs off to infinity, look at the model before blaming the algorithm. Computational trouble is often a symptom of a model that is poorly identified or badly specified.",
+  "practice_context": "A Bayesian model reports R-hat values of 1.3 and many divergent transitions, and a colleague suggests running ten times as many iterations.",
+  "objectives": [
+    "Diagnose a convergence failure as a modeling problem (a parameter the data can't identify) rather than an algorithm problem.",
+    "Predict whether more iterations or a better prior fixes poor mixing."
+  ],
+  "prediction": {
+    "prompt": "With the nearly flat prior of Baseline, will running each chain for 5,000 iterations instead of 3,000 (Stress) fix the convergence problem?",
+    "choices": [
+      "Yes: more iterations always fix poor mixing",
+      "No: the chains keep drifting, because a and b are not identified",
+      "Yes, but only with a different random seed"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "More iterations help when a sampler is merely slow on a well-behaved posterior. Here the posterior is a ridge thousands of units long; a few thousand more steps barely dent it.",
+      "The data pin down only a + b. With τ in the thousands the ridge along which a and b trade off is enormous, and two chains started apart stay apart.",
+      "The seed changes which way the chains wander, not whether the posterior is a ridge. Every seed gives the same problem with this prior."
+    ],
+    "try": "Run Baseline, then Stress (more iterations), then Contrast (a weakly informative prior)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Nearly flat prior",
+      "values": {
+        "logTau": 3.5,
+        "iters": 3000,
+        "seed": 21
+      },
+      "note": "The page's defaults: priors with sd τ ≈ 3,000 on a and b, of which only a + b is identified. The chains drift."
+    },
+    {
+      "id": "contrast",
+      "label": "Weakly informative prior",
+      "values": {
+        "logTau": 0,
+        "iters": 3000,
+        "seed": 21
+      },
+      "note": "The same sampler and data with τ = 1: the prior makes a and b identified and the chains mix."
+    },
+    {
+      "id": "stress",
+      "label": "Brute force",
+      "values": {
+        "logTau": 3.5,
+        "iters": 5000,
+        "seed": 21
+      },
+      "note": "The flat prior again, with the most iterations the page allows. More computation doesn't fix a model problem."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "rhat",
+      "label": "R-hat for a",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Potential scale reduction factor from the second halves of the two chains; values much above 1.01 mean the chains disagree."
+    },
+    {
+      "id": "chain_gap",
+      "label": "Gap between chain means",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Absolute difference between the two chains' second-half means of a."
+    },
+    {
+      "id": "verdict",
+      "label": "Convergence",
+      "unit": "text",
+      "origin": "Monte Carlo",
+      "definition": "Not converged if R-hat > 1.1, borderline if above 1.01, converged otherwise."
+    }
+  ],
+  "explanation": "Because only a + b is identified, the posterior is a long ridge whose length is set by the prior sd τ. With τ in the thousands the ridge is thousands of units long, and a random-walk sampler with steps of 0.3 wanders along it, so two chains started apart never meet. A prior with τ near 1 shortens the ridge to something the same sampler covers easily.",
+  "assumptions": [
+    "Only a + b enters the likelihood, so the data alone can't separate a from b.",
+    "Both chains use the same random-walk Metropolis sampler with step size 0.3.",
+    "R-hat is computed from the second half of each chain.",
+    "A tighter prior is one fix; reparameterizing in terms of a + b would be another."
+  ],
+  "boundary": "The folk theorem is a heuristic, not a law: sometimes the model is fine and the algorithm really is the problem, such as a badly tuned step size or a correct but multimodal posterior. Here, a weakly informative prior makes the model identified and the same sampler converges (Contrast), while more iterations alone do not (Stress).",
+  "takeaway": "When the computation struggles, check the model before tuning the algorithm.",
+  "question": {
+    "prompt": "Your hierarchical model reports divergences and an R-hat of 1.4 after 2,000 iterations. What does the folk theorem suggest you try first?",
+    "choices": [
+      "Run 20,000 iterations with a smaller step size and see if the warnings go away.",
+      "Switch to different software that has a more robust sampler.",
+      "Look for a modeling problem, such as an unidentified parameter or a flat prior on a scale."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That can hide the symptom for a while, but if the posterior is a ridge or a funnel because of the model, more and smaller steps only make the computation slower.",
+      "A different sampler faces the same posterior. If the posterior is badly shaped because of the model, any algorithm will struggle.",
+      "Right. Non-identified parameters, flat priors on group-level scales and funnels are common causes; fixing the model usually fixes the computation and the inference."
+    ]
+  },
+  "apply": {
+    "scenario": "Your multilevel model with a flat prior on the group-level standard deviation won't converge, and the trace plots wander.",
+    "action": "Before changing the sampler, look for parameters the data can't identify, put a weakly informative prior on the group-level scale, try a non-centered parameterization, and refit. If the warnings disappear, report the model change, not just the new numbers."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The R-hat formula is the classic Gelman–Rubin version for two chains; it has not been compared with an independent implementation.",
+  "data": {
+    "description": "One row per chain and iteration (two chains).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (5).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "chain": "Chain 1 or Chain 2.",
+      "iteration": "Iteration number, from 0.",
+      "a": "The draw of a."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const half = chains.filter(d => d.t >= iters / 2);",
+    "  const draws = c => half.filter(d => d.chain === c).map(d => d.a);",
+    "  const m = c => lx.mean(draws(c));",
+    "  const v = c => { const x = draws(c), mu = lx.mean(x); return lx.mean(x.map(z => (z - mu) ** 2)); };",
+    "  const W = (v(\"Chain 1\") + v(\"Chain 2\")) / 2;",
+    "  const B = ((m(\"Chain 1\") - m(\"Chain 2\")) ** 2) / 2 * (iters / 2);",
+    "  const rhat = Math.sqrt(((iters / 2 - 1) / (iters / 2) * W + B / (iters / 2)) / W);",
+    "  return {",
+    "    metrics: {rhat, chain_gap: Math.abs(m(\"Chain 1\") - m(\"Chain 2\")), verdict: rhat > 1.1 ? \"Not converged\" : rhat > 1.01 ? \"Borderline\" : \"Converged\"},",
+    "    rows: chains.map(d => ({chain: d.chain, iteration: d.t, a: lx.round(d.a, 4)}))",
+    "  };",
+    "}"
+  ]
+}

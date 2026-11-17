@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "year-jesus-was-born",
+  "entry_order": 147,
+  "mode": "DECISION",
+  "limitation": "One simple regression on the 32 men's mile world records from 1913 to 1999. A straight line is a rough description of records, which can't keep falling linearly; the point is what the coefficients mean, not the model.",
+  "minutes": 3,
+  "at_a_glance": "Be careful when centering and scaling regression predictors. Regress the mile record on raw calendar year and the intercept is the predicted record in the year Jesus was born: a meaningless extrapolation, with an inflated standard error.",
+  "practice_context": "A regression table reports an intercept of 1006 seconds for the mile world record, and a reader wonders what it means.",
+  "objectives": [
+    "Predict which coefficients change, and which don't, when a predictor is centered.",
+    "Choose a centering point that makes every reported coefficient describe something inside the data."
+  ],
+  "prediction": {
+    "prompt": "Center the year at 1950 (Contrast). What happens to the slope?",
+    "choices": [
+      "It changes sign",
+      "It shrinks toward zero",
+      "Nothing changes"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Centering shifts the origin of the year axis; the line, and so its slope, stays the same.",
+      "The slope is still about −0.39 seconds per year; only the intercept moves.",
+      "Right. The fitted line is identical; the intercept now describes the record around 1950, with a much smaller standard error."
+    ],
+    "try": "Run Baseline (no centering), then Contrast (1950), then Stress (the mean year)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Year 0", "values": {"center": "Year 0 (no centering)"},
+     "note": "The page's defaults: raw calendar years, so the intercept is the record in year 0."},
+    {"id": "contrast", "label": "Year 1950", "values": {"center": "Year 1950"},
+     "note": "A round year in the middle of the data: the intercept is the record around 1950."},
+    {"id": "stress", "label": "The mean year", "values": {"center": "Mean year of the data"},
+     "note": "Centering at the data's mean year gives the intercept its smallest possible standard error."}
+  ],
+  "metrics": [
+    {"id": "intercept", "label": "Intercept", "unit": "number", "digits": 1, "suffix": "seconds", "origin": "Worked example",
+     "definition": "Predicted record at the centering year."},
+    {"id": "se_a", "label": "Its standard error", "unit": "number", "digits": 2, "origin": "Worked example",
+     "definition": "Standard error of the intercept."},
+    {"id": "slope", "label": "Slope", "unit": "number", "digits": 3, "suffix": "s/year", "origin": "Worked example",
+     "definition": "Change in the record per year; the same under any centering."},
+    {"id": "center_year", "label": "Centering year", "unit": "number", "digits": 0, "origin": "User choice",
+     "definition": "The year subtracted from each year before fitting."}
+  ],
+  "explanation": "The intercept is the prediction where the predictor equals zero. With raw years, zero is 19 centuries before the first data point, so the intercept is an absurd extrapolation, and its standard error is inflated because uncertainty in the slope is multiplied by that distance. Centering moves zero into the data: the intercept becomes a meaningful prediction with a small standard error, and the slope and fitted values don't change.",
+  "assumptions": [
+    "The 32 men's mile world records from 1913 to 1999, in seconds.",
+    "A straight-line least-squares fit of record time on (year − centering year).",
+    "There is no randomness: these are real data."
+  ],
+  "boundary": "Centering doesn't change predictions or the slope, so for prediction alone it doesn't matter. It matters for interpretation, and especially in models with interactions, where main effects are evaluated at zero of the other predictors. Rescaling (to decades, say) is a separate choice that makes the slope readable.",
+  "takeaway": "Center predictors at a meaningful value inside the data, so every reported coefficient describes something real.",
+  "question": {
+    "prompt": "A model includes age, income and their interaction, all uncentered. What does the coefficient on income describe?",
+    "choices": [
+      "The average effect of income across all ages.",
+      "The effect of income at age zero, which is outside the data.",
+      "Nothing, since there's an interaction."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With an interaction, the income coefficient is the effect at the value where age equals zero, not an average.",
+      "Right. Center age (at its mean, say) so the income coefficient describes the effect at a typical age.",
+      "It describes something specific: the effect of income for newborns, which is why centering matters."
+    ]
+  },
+  "apply": {
+    "scenario": "You're setting up a regression with continuous predictors, especially with interactions.",
+    "action": "Center each continuous predictor at a meaningful value (its mean, or a round reference like 1950 or age 40), rescale to readable units, and state the centering in the table so readers can interpret the intercept and main effects."
+  },
+  "simulation_type": "worked-example",
+  "validation_status": "reference-tested",
+  "validation_note": "The browser reference test checks the intercept and its standard error against R's lm() on the same 32 records.",
+  "data": {
+    "description": "The 32 men's mile world records, 1913–1999 (no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (147).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic'.",
+      "year": "Year of the record.",
+      "time_seconds": "Record time in seconds."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {intercept: mile.f.a, se_a: mile.f.seA, slope: mile.f.b, center_year: mile.c},",
+    "  rows: mile.rows.map(d => ({year: d.year, time_seconds: d.time}))",
+    "})"
+  ]
+}

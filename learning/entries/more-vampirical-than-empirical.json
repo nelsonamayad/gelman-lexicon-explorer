@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "slug": "more-vampirical-than-empirical",
+  "entry_order": 47,
+  "mode": "TOY",
+  "toy_scope": "how real researchers update their beliefs, or whether any particular moderator story is wrong",
+  "limitation": "A toy model, our own: two idealized updaters, a fixed likelihood ratio per replication and an occasional false positive. It shows how explaining away failures stops learning, not how often real researchers do it.",
+  "minutes": 3,
+  "at_a_glance": "Jeremy Freese's term for hypotheses that can't be killed by mere evidence: every failed replication is explained away with a hidden moderator, so the hypothesis survives whatever happens.",
+  "practice_context": "A well-known effect has failed to replicate eight times, and each time its proponents point to a different difference in the replication's population or procedure.",
+  "objectives": [
+    "Predict how explaining away failed replications slows belief updating in the toy model.",
+    "Identify the question that separates a testable hypothesis from a vampirical one."
+  ],
+  "prediction": {
+    "prompt": "Set the chance of explaining a failure away to 0 (Contrast). How will the two updaters' final beliefs compare?",
+    "choices": [
+      "They end up identical: both count every failure",
+      "The vampirical updater still ends higher",
+      "The empirical updater ends higher"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With nothing explained away, the vampirical updater updates exactly like the empirical one, so both beliefs fall together.",
+      "The only difference between the updaters is the explaining away; with m = 0 there is no difference left.",
+      "Neither has an advantage once every failure counts for both; the curves coincide."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (weak replications)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Most failures explained away", "values": {"m": 0.85, "lr": 0.4, "seed": 47},
+     "note": "The page's defaults: 85% of failures get a hidden-moderator story, and each failure is fairly strong evidence (likelihood ratio 0.4)."},
+    {"id": "contrast", "label": "Every failure counts", "values": {"m": 0, "lr": 0.4, "seed": 47},
+     "note": "Nothing is explained away: the two updaters are the same person."},
+    {"id": "stress", "label": "Weak replications", "values": {"m": 0.85, "lr": 0.9, "seed": 47},
+     "note": "Each failure is barely informative (likelihood ratio 0.9): even the empirical updater stays fairly confident, so the problem is the evidence as much as the vampire."}
+  ],
+  "metrics": [
+    {"id": "end_emp", "label": "Empirical belief after 20 attempts", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "Belief in the (false) hypothesis of an updater who counts every replication."},
+    {"id": "end_vamp", "label": "Vampirical belief after 20 attempts", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "Belief of an updater who explains away failures with the chosen probability."},
+    {"id": "gap", "label": "Vampirical minus empirical", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "How much more the vampirical updater believes, in percentage points."}
+  ],
+  "explanation": "Each failed replication lowers the log-odds of the hypothesis by log(LR) for an updater who counts it. Explaining a failure away sets its contribution to zero, so the vampirical updater uses only a fraction 1 − m of the evidence, while still counting every occasional success in full. With m near 1, the hypothesis can only gain.",
+  "assumptions": [
+    "Both updaters start at 80% belief in a hypothesis that is in fact false.",
+    "Each of 20 replications fails, except for an occasional false positive (8%).",
+    "Each failure has likelihood ratio LR against the hypothesis; each success 1/LR in favor.",
+    "The vampirical updater ignores each failure with probability m, and never ignores a success."
+  ],
+  "boundary": "Explaining away isn't always wrong: real moderators exist, and a single failure can have a good explanation. And when each replication is weak (Stress), even an honest updater learns slowly, so the remedy is better replications as well as counting them. A hypothesis is vampirical when no result would count against it.",
+  "takeaway": "Ask what result would make you give a hypothesis up; if the answer is none, it has stopped being empirical.",
+  "question": {
+    "prompt": "A theory has survived ten failed replications, each explained by a different hidden moderator. Which question best tests whether it is vampirical?",
+    "choices": [
+      "How many citations does the theory have?",
+      "What result would make its proponents give it up?",
+      "Were the replications published in good journals?"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Popularity doesn't make a theory testable; vampirical hypotheses can be very well cited.",
+      "Right. A hypothesis that predicts something can be contradicted; if no outcome would count against it, the moderators are protecting it from evidence.",
+      "The quality of the venues matters less than whether the theory specifies, in advance, which results would contradict it."
+    ]
+  },
+  "apply": {
+    "scenario": "You are planning a replication of a contested effect whose proponents have explained away earlier failures.",
+    "action": "Before collecting data, ask the original authors to agree on the population, procedure and result that would count as a failure, preregister that agreement, and report it alongside the outcome."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "editorial_note": "The term is Jeremy Freese's; the updating model is ours, as the page says.",
+  "data": {
+    "description": "Belief of each updater after each attempt (42 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (47).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "attempt": "Replication attempt, 0 to 20.",
+      "updater": "Empirical or Vampirical.",
+      "belief": "Belief in the hypothesis."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = w => vamp.filter(d => d.who === w).at(-1).p;",
+    "  return {",
+    "    metrics: {end_emp: end(\"Empirical\"), end_vamp: end(\"Vampirical\"), gap: end(\"Vampirical\") - end(\"Empirical\")},",
+    "    rows: vamp.map(d => ({attempt: d.k, updater: d.who, belief: lx.round(d.p, 5)}))",
+    "  };",
+    "}"
+  ]
+}

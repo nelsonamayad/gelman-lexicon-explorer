@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "slug": "robustness-checks",
+  "entry_order": 120,
+  "mode": "STAT",
+  "editorial_note": "Filed by Gelman as an aphorism, but the simulation shows a real statistical mechanism (selecting which checks to report from correlated specifications), so the lesson treats it as one.",
+  "limitation": "30 equally reasonable specifications with equal correlation and standard error, and authors who report the five closest to the main estimate. Real specification choices are messier, but the selection mechanism is the same.",
+  "minutes": 4,
+  "at_a_glance": "Robustness checks are a joke when authors choose which ones to report: a table showing the result surviving five alternatives can be produced from a null effect, by selecting the checks that agree. Honest robustness work shows the full range of reasonable specifications.",
+  "practice_context": "A paper's robustness table shows its main effect significant in all five alternative specifications, and the referee report calls the result robust.",
+  "objectives": [
+    "Predict how many reported robustness checks agree with a main result when the true effect is zero.",
+    "Distinguish a selected robustness table from a full specification analysis."
+  ],
+  "prediction": {
+    "prompt": "The true effect is zero, and the 30 reasonable specifications are correlated 0.7 (Baseline). How many of the 6 reported specifications are significant?",
+    "choices": [
+      "Most of them: neighbors of a significant specification tend to agree",
+      "About one in twenty, as for any null effect",
+      "Only the main one"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Correlated specifications move together, so once one is significant, the ones closest to it usually are too, and those are the ones reported.",
+      "That's the rate for a single unselected test; the reported table was selected from a dataset chosen because something was significant.",
+      "With correlated specifications, the main estimate's neighbors are close to it, so many of them cross the threshold too."
+    ],
+    "try": "Run Baseline, then Contrast (a real effect), then Stress (independent specifications)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "No effect, correlated specifications", "values": {"trueEff": 0, "corr": 0.7, "seed": 120},
+     "note": "The page's defaults: nothing is there, but the published table says robust."},
+    {"id": "contrast", "label": "A real effect", "values": {"trueEff": 0.4, "corr": 0.7, "seed": 120},
+     "note": "A true effect of 0.4: most of the 30 specifications are significant, so the robustness is real."},
+    {"id": "stress", "label": "Independent specifications", "values": {"trueEff": 0, "corr": 0, "seed": 120},
+     "note": "Specifications that don't move together: selecting neighbors can't manufacture as much agreement."}
+  ],
+  "metrics": [
+    {"id": "rep_sig", "label": "Reported checks significant", "unit": "count", "suffix": "of 6", "origin": "Monte Carlo",
+     "definition": "Significant specifications among the main one and the 5 reported checks."},
+    {"id": "all_sig", "label": "All specifications significant", "unit": "count", "suffix": "of 30", "origin": "Monte Carlo",
+     "definition": "Significant specifications among all 30 reasonable ones."},
+    {"id": "tries", "label": "Datasets until one was publishable", "unit": "count", "origin": "Monte Carlo",
+     "definition": "How many datasets were simulated before some specification was significant."},
+    {"id": "range", "label": "Range of all estimates", "unit": "text", "origin": "Monte Carlo",
+     "definition": "Smallest and largest estimate across the 30 specifications."}
+  ],
+  "explanation": "Specifications analyzing the same data share most of their noise, so their estimates move together. Only datasets where some specification is significant get written up, and in such a dataset the shared noise has pushed many specifications toward significance at once. Reporting the five closest to the main estimate then shows agreement that was selected, not discovered.",
+  "assumptions": [
+    "30 specifications, each with standard error 0.15 and pairwise correlation as chosen.",
+    "Datasets are simulated until at least one specification is significant.",
+    "The main result is the largest estimate in absolute value; the reported checks are the 5 closest to it."
+  ],
+  "boundary": "With a real effect (Contrast), most specifications agree because the effect is real. With independent specifications (Stress), a lucky one has fewer agreeing neighbors. A robustness table is informative when it reports all reasonable specifications, as in a specification curve or multiverse analysis.",
+  "takeaway": "Distrust robustness tables chosen by the authors; ask for every reasonable specification, including the ones that disagree.",
+  "question": {
+    "prompt": "Which robustness evidence is most informative?",
+    "choices": [
+      "Five alternative specifications chosen by the authors, all significant.",
+      "A specification curve showing the estimate across all reasonable analysis choices, prespecified where possible.",
+      "A statement that results were robust to other specifications not shown."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Chosen checks agree by selection, even when the effect is zero.",
+      "Right. Showing every reasonable specification, including disagreeing ones, reveals how much the result depends on arbitrary choices.",
+      "Unshown checks can't be evaluated at all."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing the robustness section of a paper.",
+    "action": "List the reasonable choices (covariates, samples, outcome definitions, models) before looking at results, run every combination, and show the full distribution of estimates as a specification curve, discussing the ones that disagree."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario.",
+  "data": {
+    "description": "All 30 specifications, sorted by estimate (30 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (120).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "specification": "Specification number.",
+      "estimate": "Estimate.",
+      "significant": "Whether |estimate| > 1.96 × se.",
+      "reported": "Whether the authors reported it."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {rep_sig: lx.count(specs, d => d.reported && d.sig), all_sig: lx.count(specs, d => d.sig), tries: specs[0].tries, range: `${specs[0].est.toFixed(2)} to ${specs.at(-1).est.toFixed(2)}`},",
+    "  rows: specs.map(d => ({specification: d.k + 1, estimate: lx.round(d.est, 5), significant: d.sig, reported: d.reported}))",
+    "})"
+  ]
+}

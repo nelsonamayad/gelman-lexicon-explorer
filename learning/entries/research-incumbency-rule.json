@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "slug": "research-incumbency-rule",
+  "entry_order": 89,
+  "mode": "TOY",
+  "toy_scope": "real journals or how often real published papers carry serious flaws",
+  "limitation": "A toy model, our own: flaw severities are exponential, and review and correction are thresholds on severity. It shows how an asymmetry between the two bars leaves flawed papers in place, not how many real papers are affected.",
+  "minutes": 3,
+  "at_a_glance": "Once a paper is published, it is taken as truth: criticisms that would have sunk it in review can be brushed aside afterwards. Like a political incumbent, the published result has the advantage.",
+  "practice_context": "A critic shows that a published paper's main table has a coding error that any reviewer would have flagged, and the journal says it needs overwhelming evidence before acting.",
+  "objectives": [
+    "Predict, in the toy model, how the gap between the pre- and post-publication bars decides how many flawed papers persist.",
+    "Identify the institutional change that removes the asymmetry."
+  ],
+  "prediction": {
+    "prompt": "Set the bar for correcting a published paper equal to the bar for rejecting one (Contrast). How many seriously flawed papers persist?",
+    "choices": [
+      "As many as before",
+      "None",
+      "More than before"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Persistence comes from the gap between the bars; close the gap and nothing falls between them.",
+      "Right. With equal bars, any flaw serious enough to block publication is serious enough to correct, so none of them stay.",
+      "Lowering the post-publication bar can only correct more papers, not fewer."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (reviewers who notice every flaw)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Higher bar after publication", "values": {"tPre": 1.5, "tPost": 3, "pNotice": 0.5, "seed": 89},
+     "note": "The page's defaults: a flaw of severity 1.5 blocks publication if noticed, but correction needs severity 3; reviewers notice half the flaws."},
+    {"id": "contrast", "label": "Same bar before and after", "values": {"tPre": 1.5, "tPost": 1.5, "pNotice": 0.5, "seed": 89},
+     "note": "A journal that corrects published papers by the same standard it reviews submissions: no serious flaw persists."},
+    {"id": "stress", "label": "Reviewers notice everything", "values": {"tPre": 1.5, "tPost": 3, "pNotice": 1, "seed": 89},
+     "note": "Perfect review: every serious flaw is caught before publication, so the asymmetry has nothing to protect."}
+  ],
+  "metrics": [
+    {"id": "persist", "label": "Seriously flawed papers that persist", "unit": "count", "origin": "Toy-model output",
+     "definition": "Papers, out of 5,000, published with a flaw above the pre-publication bar and never corrected."},
+    {"id": "corrected", "label": "Corrected after publication", "unit": "count", "origin": "Toy-model output",
+     "definition": "Published papers with a flaw above the post-publication bar."},
+    {"id": "rejected", "label": "Rejected in review", "unit": "count", "origin": "Toy-model output",
+     "definition": "Papers stopped before publication."},
+    {"id": "persist_share", "label": "Share of serious flaws that persist", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Of the papers with a flaw above the pre-publication bar, the share that end up published and uncorrected.",
+     "na": "Undefined when no paper has a flaw above the pre-publication bar."}
+  ],
+  "explanation": "A flaw of moderate severity is caught or missed in review by chance. If it is missed, the paper is published, and after publication it is corrected only if the flaw clears a much higher bar. Every paper whose flaw falls between the two bars, and that review missed, stays in the literature for good.",
+  "assumptions": [
+    "Flaw severities are exponential with mean 0.8.",
+    "A reviewer notices a flaw with the chosen probability and rejects if severity exceeds the pre-publication bar.",
+    "After publication, a flaw is corrected if its severity exceeds the post-publication bar.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "With equal bars (Contrast) nothing persists, and with perfect review (Stress) nothing serious gets published in the first place. The aphorism describes an asymmetry in practice, not a law: journals that take post-publication criticism as seriously as reviews remove it.",
+  "takeaway": "In the toy model, a flaw that would have blocked publication persists only because correction demands more than rejection did; hold published papers to the review standard.",
+  "question": {
+    "prompt": "A published paper has a coding error that would have led any reviewer to reject it, and the journal asks for overwhelming evidence before correcting. What does the research incumbency rule describe?",
+    "choices": [
+      "An asymmetry that keeps flawed published results in place.",
+      "Appropriate caution, since published papers were reviewed.",
+      "A sign that the error must be minor."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The same flaw that would have blocked the paper is now held to a higher standard, so it stays, with the authority of publication.",
+      "Review is noisy and missed this flaw; its having been reviewed is no evidence the flaw is unimportant.",
+      "The flaw's severity hasn't changed; only the burden of proof has."
+    ]
+  },
+  "apply": {
+    "scenario": "You're an editor handling a post-publication critique of a paper in your journal.",
+    "action": "Evaluate the critique by the standard you would apply in review (would this flaw have changed the decision?), invite the authors to respond with data and code, and publish a correction or comment on that basis."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per paper (5,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (89).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "paper": "Paper number.",
+      "severity": "Severity of the paper's flaw.",
+      "status": "What happened to the paper."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const c = k => lx.count(incumbency, d => d.status === k);",
+    "  const serious = lx.count(incumbency, d => d.s > tPre);",
+    "  return {",
+    "    metrics: {persist: c(\"Published; serious flaw persists\"), corrected: c(\"Corrected after publication\"), rejected: c(\"Rejected in review\"), persist_share: lx.ratio(c(\"Published; serious flaw persists\"), serious)},",
+    "    rows: incumbency.map((d, i) => ({paper: i + 1, severity: lx.round(d.s, 4), status: d.status}))",
+    "  };",
+    "}"
+  ]
+}

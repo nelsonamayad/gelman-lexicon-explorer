@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "slug": "tall-person-syndrome",
+  "entry_order": 110,
+  "mode": "TOY",
+  "toy_scope": "real tall people, real height–outcome associations or anyone's self-image",
+  "limitation": "A toy model, our own, in keeping with Gelman's joke (which he calls just speculation): height has a weak real association with an outcome and a strong one with felt importance. It shows the gap between the two, not anything about real people.",
+  "minutes": 3,
+  "at_a_glance": "Tall-person syndrome: some tall people think they're more important than others because they literally look down on them. Behind the joke, a small real association gets read, by the person who has the advantage, as a large difference in worth.",
+  "practice_context": "Someone whose group does slightly better on average on some measure concludes that they personally are much more capable than people outside it.",
+  "objectives": [
+    "Predict, in the toy model, how strongly height predicts the actual outcome compared with felt importance.",
+    "Distinguish a weak population association from a strong individual difference."
+  ],
+  "prediction": {
+    "prompt": "Outcomes rise 0.1 sd per sd of height, while felt importance rises 0.8 (Baseline). How do the two correlations with height compare?",
+    "choices": [
+      "About 0.1 with the outcome, about 0.85 with felt importance",
+      "Both about 0.5",
+      "About 0.85 with the outcome, about 0.1 with felt importance"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The real association is weak, buried in individual variation; the felt one is strong. That gap is the syndrome.",
+      "The two slopes are very different (0.1 and 0.8), so the correlations are too.",
+      "That's the wrong way round: height barely predicts the outcome, but strongly predicts how important people feel."
+    ],
+    "try": "Run Baseline, then Contrast (calibrated self-image), then Stress (no real association)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Weak real link, strong felt one", "values": {"realSlope": 0.1, "perceived": 0.8, "seed": 110},
+     "note": "The page's defaults: height barely predicts the outcome, but strongly predicts felt importance."},
+    {"id": "contrast", "label": "Calibrated self-image", "values": {"realSlope": 0.1, "perceived": 0.1, "seed": 110},
+     "note": "Felt importance tracks the real, small advantage: no syndrome."},
+    {"id": "stress", "label": "No real link at all", "values": {"realSlope": 0, "perceived": 1.5, "seed": 110},
+     "note": "Height predicts nothing about the outcome, yet felt importance rises steeply with it."}
+  ],
+  "metrics": [
+    {"id": "cor_out", "label": "Height and actual outcome", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Correlation between height and the outcome across 1,000 people."},
+    {"id": "cor_feel", "label": "Height and felt importance", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Correlation between height and self-assessed importance."},
+    {"id": "slope_out", "label": "Real slope", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Estimated outcome change per sd of height."},
+    {"id": "slope_feel", "label": "Felt slope", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Estimated change in felt importance per sd of height."}
+  ],
+  "explanation": "The outcome depends on height only slightly and on everything else a lot, so height explains about 1% of its variation. Felt importance depends strongly on height in the model, because the view from up there is persuasive. The person with the advantage experiences the second relationship every day and never sees the first.",
+  "assumptions": [
+    "1,000 people with standardized heights.",
+    "Outcome = real slope × height + normal noise with sd 1.",
+    "Felt importance = perceived slope × height + normal noise with sd 0.5.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When self-assessment tracks the real association (Contrast), there's no syndrome. The joke generalizes to any positional advantage, but it is a joke: Gelman says it's speculation and that many tall people are completely reasonable.",
+  "takeaway": "A small average advantage is not a large personal one; check the real association before trusting how the advantage feels.",
+  "question": {
+    "prompt": "Height correlates 0.1 with earnings in a dataset. What does that imply for a tall individual?",
+    "choices": [
+      "Their height says very little about their earnings; individual variation dominates.",
+      "They will earn substantially more than shorter colleagues.",
+      "Their height causes about 10% of their earnings."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A correlation of 0.1 means height accounts for about 1% of the variation in earnings; most of it comes from elsewhere.",
+      "A correlation of 0.1 is a weak population association; many shorter people out-earn taller ones.",
+      "A correlation isn't a share of anything caused; and 0.1 corresponds to about 1% of the variance."
+    ]
+  },
+  "apply": {
+    "scenario": "You're interpreting a statistically significant association between a personal trait and an outcome.",
+    "action": "Report the size of the association (a slope, or the variance it explains) and the spread of individual outcomes, so readers can see how little the trait says about any one person."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; cor is unit-tested in tests/stats.test.mjs.",
+  "outcome": [
+    "{",
+    "  const h = tall.map(d => d.h), y = tall.map(d => d.outcome), f = tall.map(d => d.feel);",
+    "  const co = lx.cor(h, y), cf = lx.cor(h, f);",
+    "  return {metrics: {cor_out: co, cor_feel: cf, slope_out: co * lx.sd(y) / lx.sd(h), slope_feel: cf * lx.sd(f) / lx.sd(h)}};",
+    "}"
+  ]
+}

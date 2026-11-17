@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "camel-likelihood",
+  "entry_order": 99,
+  "mode": "STAT",
+  "limitation": "One location parameter with known scale, two priors and two likelihoods, computed on a grid. Real models have more parameters and more ways for the likelihood to be wrong; the comparison shows which choice tends to matter, not by how much in any particular analysis.",
+  "minutes": 4,
+  "at_a_glance": "Debates about Bayesian statistics strain at the gnat of the prior while swallowing the camel of the likelihood. The data model, with its normal errors, independence and linearity, usually encodes much stronger assumptions than the prior does.",
+  "practice_context": "A paper reports that its results are robust because three different priors give almost the same posterior, all under a normal likelihood.",
+  "objectives": [
+    "Predict whether changing the prior or changing the likelihood moves a posterior more when the data contain outliers.",
+    "Choose a sensitivity analysis that checks the data model, not only the prior."
+  ],
+  "prediction": {
+    "prompt": "The data have 3 outliers near 10 (Baseline). Which change moves the posterior mean of the location more?",
+    "choices": [
+      "Widening the prior from sd 1 to sd 10",
+      "Switching the likelihood from normal to Student-t",
+      "Both move it about the same"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With 33 observations, the data swamp either prior: changing it moves the estimate only a few hundredths.",
+      "Right. The normal likelihood lets the outliers drag the estimate upward; the t likelihood down-weights them, and that change dwarfs anything the prior does.",
+      "They differ by more than an order of magnitude: the prior is the gnat, the likelihood the camel."
+    ],
+    "try": "Run Baseline, then Contrast (no outliers), then Stress (8 outliers near 20)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "3 outliers near 10", "values": {"nOut": 3, "outSize": 10, "seed": 99},
+     "note": "The page's defaults: 30 observations centered at 1, plus three gross outliers."},
+    {"id": "contrast", "label": "No outliers", "values": {"nOut": 0, "outSize": 10, "seed": 99},
+     "note": "Clean data: neither the prior nor the likelihood matters much, because the normal model fits."},
+    {"id": "stress", "label": "8 outliers near 20", "values": {"nOut": 8, "outSize": 20, "seed": 99},
+     "note": "Heavy contamination: the normal posterior is dragged far from the truth, while the t posterior stays near 1."}
+  ],
+  "metrics": [
+    {"id": "prior_effect", "label": "Change from the prior (the gnat)", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "How far the posterior mean moves when the prior sd goes from 1 to 10, under the normal likelihood."},
+    {"id": "like_effect", "label": "Change from the likelihood (the camel)", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "How far it moves when the likelihood goes from normal to Student-t with 3 df, under the N(0, 10) prior."},
+    {"id": "normal_mean", "label": "Posterior mean, normal likelihood", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Posterior mean under the normal likelihood and the N(0, 10) prior. The truth is 1."},
+    {"id": "t_mean", "label": "Posterior mean, t likelihood", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Posterior mean under the Student-t likelihood and the same prior."}
+  ],
+  "explanation": "With 30 or more observations, the likelihood carries far more information than either prior, so the prior moves the posterior only slightly. The likelihood's shape decides how much each observation counts: under a normal model an observation 10 units away pulls as hard as its distance, while a t model treats it as probably an outlier and lets it pull much less.",
+  "assumptions": [
+    "30 observations from N(1, 1), plus outliers at the chosen size with N(0, 1) noise.",
+    "The scale is known (1) under both likelihoods.",
+    "Priors N(0, 1) and N(0, 10) on the location.",
+    "Posteriors computed on a grid from −4 to 12."
+  ],
+  "boundary": "With clean data (Contrast), the normal and t likelihoods agree, and with very small samples the prior matters more than here. The lesson is not that priors never matter, but that a sensitivity analysis that varies only the prior leaves the bigger assumption untested.",
+  "takeaway": "Check the likelihood at least as hard as the prior: its assumptions are usually the stronger ones.",
+  "question": {
+    "prompt": "A paper shows its results barely change across three priors, all with a normal likelihood. What's the most important missing check?",
+    "choices": [
+      "A fourth, even wider prior.",
+      "A larger number of MCMC iterations.",
+      "Refitting with a different data model, such as heavier-tailed errors."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Another prior varies the gnat again; the untested assumption is the likelihood.",
+      "More iterations reduce simulation error in the same model; they say nothing about whether the model is right.",
+      "Right. The normal likelihood is the stronger assumption; a heavier-tailed or otherwise different data model tests whether the conclusion depends on it."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing the sensitivity analysis section of a Bayesian paper.",
+    "action": "Alongside alternative priors, refit with at least one alternative likelihood (heavier tails, a different link function, or allowing for measurement error), check posterior predictive plots for outliers, and report which choice moves the conclusion."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; dnorm is unit-tested against R. The grid posterior has not been compared with an independent sampler.",
+  "data": {
+    "description": "Posterior mean for each likelihood and prior (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (99).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "likelihood": "Normal or Student-t (3 df).",
+      "prior": "N(0, 1) or N(0, 10) prior.",
+      "posterior_mean": "Posterior mean of the location."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const g = (l, p) => camel.find(d => d.like === l && d.prior === p).mean;",
+    "  const n10 = g(\"Normal\", \"Prior N(0, 10)\"), t10 = g(\"Student-t (3 df)\", \"Prior N(0, 10)\");",
+    "  return {",
+    "    metrics: {prior_effect: Math.abs(g(\"Normal\", \"Prior N(0, 1)\") - n10), like_effect: Math.abs(n10 - t10), normal_mean: n10, t_mean: t10},",
+    "    rows: camel.map(d => ({likelihood: d.like, prior: d.prior, posterior_mean: lx.round(d.mean, 5)}))",
+    "  };",
+    "}"
+  ]
+}

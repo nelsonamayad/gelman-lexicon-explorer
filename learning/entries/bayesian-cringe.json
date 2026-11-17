@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "bayesian-cringe",
+  "entry_order": 97,
+  "mode": "STAT",
+  "limitation": "True effects really are normal around zero with a known spread τ, so the informed prior is exactly right. In practice τ must be estimated or argued for, and a badly wrong prior can hurt; the comparison shows the value of real prior information.",
+  "minutes": 4,
+  "at_a_glance": "The Bayesian cringe is the attitude that we need to apologize for using prior information. Knowing that effects in a field are usually small is knowledge, and using it makes noisy estimates much more accurate.",
+  "practice_context": "A team analyzing a noisy experiment insists on a flat prior so that no one can accuse them of putting their thumb on the scale, though decades of similar studies show effects are small.",
+  "objectives": [
+    "Predict how much a prior based on the field's typical effect sizes reduces estimation error, depending on study precision.",
+    "Explain why prior information is information, not bias to apologize for."
+  ],
+  "prediction": {
+    "prompt": "Suppose effects in the field are large (τ = 1) and studies precise (se = 0.1) (Contrast). How much does using the prior reduce error?",
+    "choices": [
+      "By more than half, as in Baseline",
+      "Hardly at all: the data already pin down each effect",
+      "It makes the error worse"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Baseline's big gain comes from noisy studies of small effects; with precise studies, the prior has little to add.",
+      "Right. With se far below τ, the shrinkage factor is about 0.99, so the informed and flat estimates almost coincide.",
+      "A correct prior can't make the average error worse; with precise data it simply has little effect."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (tiny effects, very noisy studies)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Small effects, noisy studies", "values": {"tau": 0.15, "se": 0.3, "seed": 97},
+     "note": "The page's defaults: typical effects of 0.15, studies with standard error 0.3."},
+    {"id": "contrast", "label": "Large effects, precise studies", "values": {"tau": 1, "se": 0.1, "seed": 97},
+     "note": "The data dominate: the prior barely changes anything."},
+    {"id": "stress", "label": "Tiny effects, very noisy studies", "values": {"tau": 0.05, "se": 1, "seed": 97},
+     "note": "Flat-prior estimates are almost pure noise; the informed estimates are almost entirely the prior."}
+  ],
+  "metrics": [
+    {"id": "rmse_flat", "label": "Error, flat prior", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error of the flat-prior estimates across 2,000 studies."},
+    {"id": "rmse_informed", "label": "Error, informed prior", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same for estimates shrunk using the field's typical effect size."},
+    {"id": "reduction", "label": "Error reduction", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "1 − informed error ÷ flat error."},
+    {"id": "shrink", "label": "Weight on the data", "unit": "number", "digits": 3, "origin": "Analytical",
+     "definition": "τ²/(τ² + se²): how much of each raw estimate the informed estimate keeps."}
+  ],
+  "explanation": "The flat-prior estimate is the raw estimate, whose error is the study's noise. The informed estimate keeps a fraction τ²/(τ² + se²) of it, pulling it toward zero. When se is larger than τ, most of a raw estimate's deviation from zero is noise, so shrinking it removes more error than it adds. When studies are precise, the fraction is near 1 and nothing much changes.",
+  "assumptions": [
+    "2,000 true effects drawn from N(0, τ²).",
+    "Each study's estimate is N(θ, se²).",
+    "The informed prior is N(0, τ²), with τ known."
+  ],
+  "boundary": "With precise studies (Contrast), the prior hardly matters. A wrong prior can hurt: if the field's effects are much larger than assumed, shrinking too hard biases estimates of the big ones. The fix is to base the prior on real information about the field, not to pretend no information exists.",
+  "takeaway": "Use what the field knows: when studies are noisy and effects small, a prior based on past effect sizes is information, not bias.",
+  "question": {
+    "prompt": "A reviewer objects that your informative prior, based on 200 past studies showing small effects, biases your result. What's the best response?",
+    "choices": [
+      "Explain that the prior encodes real information, and show how results change under alternatives.",
+      "Switch to a flat prior, so that no one can say the result was assumed.",
+      "Drop the Bayesian analysis and report a classical one, which needs no prior."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The prior is evidence from 200 studies; defend it as information and show the sensitivity of the conclusion to it.",
+      "That's the cringe: throwing away real information to look neutral, at the cost of noisier estimates.",
+      "A non-Bayesian analysis ignores the same information; it doesn't make the result more objective."
+    ]
+  },
+  "apply": {
+    "scenario": "You're analyzing a noisy study in a field with many previous studies.",
+    "action": "Collect the distribution of past effect sizes, base the prior on it (perhaps a bit wider), report the posterior alongside the raw estimate, and show how much the conclusion depends on the prior's width."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "reference-tested",
+  "validation_note": "The browser reference test checks the informed-prior error against the exact posterior standard deviation over 30 seeds.",
+  "outcome": [
+    "{",
+    "  const rm = k => Math.sqrt(lx.mean(cringe.map(d => (d[k] - d.theta) ** 2)));",
+    "  const f = rm(\"flat\"), i = rm(\"informed\");",
+    "  return {metrics: {rmse_flat: f, rmse_informed: i, reduction: 1 - i / f, shrink: tau * tau / (tau * tau + se * se)}};",
+    "}"
+  ]
+}

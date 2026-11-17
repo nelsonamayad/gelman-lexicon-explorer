@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "slug": "pandora-principle",
+  "entry_order": 67,
+  "mode": "DECISION",
+  "limitation": "One confounder that can be measured and adjusted for, and a simple two-model mixture for the honest interval. With an unmeasured confounder, honest reporting needs a sensitivity analysis rather than an adjustment; the lesson is about what can't be ignored once raised.",
+  "minutes": 3,
+  "at_a_glance": "Once you've thought of a possible confounder, interaction or bias, you can't un-think it. You have to deal with it, by adjusting, modeling or widening your uncertainty. Pretending you never thought of it is ostrich behavior.",
+  "practice_context": "A reviewer points out that patients who chose the new treatment were healthier to begin with, a possibility the authors hadn't considered.",
+  "objectives": [
+    "Predict how the honest interval changes once a confounder has been raised, depending on how much it matters.",
+    "Decide how to report an estimate after a plausible confounder has been raised."
+  ],
+  "prediction": {
+    "prompt": "Suppose U has no real effect (Contrast: confounding 0), but you are still unsure whether it matters. How wide is the honest interval compared with the ostrich's?",
+    "choices": [
+      "About the same",
+      "Much wider",
+      "Narrower"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The honest interval widens by the disagreement between the adjusted and unadjusted models; when U doesn't matter, they agree and the cost of honesty is small.",
+      "The extra width comes from the gap between the two models' estimates. With no confounding there is almost no gap.",
+      "A mixture of two models can't be narrower than its components; at best it matches them."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (certain that U matters)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Real confounding, unsure", "values": {"confound": 0.6, "pMatters": 0.5, "seed": 67},
+     "note": "The page's defaults: U affects both treatment and outcome, and you put even odds on whether it matters."},
+    {"id": "contrast", "label": "U doesn't matter", "values": {"confound": 0, "pMatters": 0.5, "seed": 67},
+     "note": "U has no real effect: all three summaries agree, and acknowledging the doubt costs almost nothing."},
+    {"id": "stress", "label": "Certain that U matters", "values": {"confound": 0.6, "pMatters": 1, "seed": 67},
+     "note": "Fully convinced that U matters: the honest report is simply the adjusted estimate."}
+  ],
+  "metrics": [
+    {"id": "ostrich", "label": "Ostrich estimate", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Treatment effect ignoring U. The true effect is 0.3."},
+    {"id": "adjusted", "label": "Adjusted for U", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Treatment effect from a regression including U."},
+    {"id": "ostrich_width", "label": "Ostrich interval width", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Width of the unadjusted 95% interval."},
+    {"id": "honest_width", "label": "Honest interval width", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Width of the 95% interval from the mixture of the two models, weighted by your belief that U matters."}
+  ],
+  "explanation": "Before U was raised, the unadjusted interval looked justified. Once you know U might matter, an honest summary has to include the possibility that the adjusted model is right, so its spread includes the gap between the two models' estimates. When confounding is real, that gap is large and the ostrich's narrow interval misses the truth.",
+  "assumptions": [
+    "U raises both the chance of treatment and the outcome, by the chosen strength.",
+    "The true treatment effect is 0.3; 500 units.",
+    "The honest interval mixes the two models' sampling distributions, weighted by your belief.",
+    "U is measured, so adjustment is possible."
+  ],
+  "boundary": "If U doesn't matter (Contrast), acknowledging it barely widens the interval; if you are sure it matters (Stress), the honest report is the adjusted estimate. When the confounder can't be measured, adjustment isn't available, and the honest response is a sensitivity analysis over plausible strengths rather than silence.",
+  "takeaway": "Once a confounder has been raised, deal with it: adjust, model or widen the uncertainty; don't report as if you'd never thought of it.",
+  "question": {
+    "prompt": "A reviewer raises a plausible confounder you hadn't considered, and you can't measure it. What does the Pandora principle require?",
+    "choices": [
+      "Report the original estimate, since the confounder wasn't measured.",
+      "Drop the study, since it can't be adjusted.",
+      "Acknowledge it: widen the uncertainty or show a sensitivity analysis."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That is the ostrich: the confounder doesn't go away because it wasn't measured, and the original interval no longer reflects what you know.",
+      "Dropping the study throws away the evidence it does carry; the right response is to report it with its added uncertainty.",
+      "Right. Show how the estimate would change under plausible strengths of confounding, so readers can see how much of the conclusion survives."
+    ]
+  },
+  "apply": {
+    "scenario": "After your analysis is done, a colleague points out that participation in your program was voluntary and may track motivation.",
+    "action": "Add an analysis that shows how strong a motivation confounder would need to be to explain the effect away, report it next to the main estimate, and adjust for any available proxy such as prior performance."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the regressions use the shared ols helper, unit-tested against R.",
+  "data": {
+    "description": "The three reported summaries (3 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (67).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "report": "Ostrich, adjusted, or honest.",
+      "estimate": "Point estimate of the treatment effect.",
+      "low": "Lower end of the 95% interval.",
+      "high": "Upper end."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {ostrich: pandora[0].est, adjusted: pandora[1].est, ostrich_width: pandora[0].hi - pandora[0].lo, honest_width: pandora[2].hi - pandora[2].lo},",
+    "  rows: pandora.map(d => ({report: d.who, estimate: lx.round(d.est, 4), low: lx.round(d.lo, 4), high: lx.round(d.hi, 4)}))",
+    "})"
+  ]
+}

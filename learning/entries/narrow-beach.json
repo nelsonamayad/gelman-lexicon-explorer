@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "narrow-beach",
+  "entry_order": 135,
+  "mode": "STAT",
+  "limitation": "One kind of decision (the sign of a mean) and a crude eyeball rule (the median of three points). Real analyses and real intuition are richer, but the shape (statistics adds most at intermediate signal-to-noise) is general.",
+  "minutes": 3,
+  "at_a_glance": "Statistics lives on a narrow beach between the continent of clear effects, where no analysis is needed, and the sea of confusion, where no analysis can help. The value of careful analysis is concentrated in that zone of intermediate signal-to-noise.",
+  "practice_context": "A team considers an elaborate statistical analysis for an effect so strong it's obvious in a simple plot, while a colleague applies the same machinery to data too noisy to say anything.",
+  "objectives": [
+    "Predict where along the signal-to-noise scale statistical analysis adds the most over eyeballing, and how sample size moves that point.",
+    "Judge whether a problem sits on the continent, the beach or the sea before choosing how much analysis it needs."
+  ],
+  "prediction": {
+    "prompt": "Use 200 observations per decision instead of 30 (Contrast). Where does statistics add the most?",
+    "choices": [
+      "At the same signal-to-noise ratio as before",
+      "At a lower signal-to-noise ratio: the beach moves out to sea",
+      "At a higher signal-to-noise ratio"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "More data let the statistical analysis detect weaker signals, while the eyeball still looks at three points.",
+      "Right. With more observations, the statistical analysis can extract weaker signals, so the zone where it beats eyeballing moves left.",
+      "The eyeball doesn't improve with more data, but the analysis does, so the gap grows at weaker signals, not stronger ones."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (only 5 observations)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "30 observations", "values": {"n": 30, "seed": 135},
+     "note": "The page's defaults: each decision uses 30 noisy observations."},
+    {"id": "contrast", "label": "200 observations", "values": {"n": 200, "seed": 135},
+     "note": "More data push the beach out to sea: statistics now helps with weaker signals."},
+    {"id": "stress", "label": "5 observations", "values": {"n": 5, "seed": 135},
+     "note": "With almost no data, the analysis gains much less over a glance, and only for stronger signals: the beach shrinks."}
+  ],
+  "metrics": [
+    {"id": "best_snr", "label": "Where statistics adds the most", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The signal-to-noise ratio at which the statistical analysis beats eyeballing by the most."},
+    {"id": "best_gap", "label": "Accuracy gained there", "unit": "number", "digits": 0, "suffix": "points", "origin": "Monte Carlo",
+     "definition": "Percentage points of accuracy gained over eyeballing at that ratio."},
+    {"id": "eye_there", "label": "Eyeballing accuracy there", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of correct sign decisions from eyeballing at that ratio."},
+    {"id": "stat_there", "label": "Statistical accuracy there", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of correct decisions from the sample mean at that ratio."}
+  ],
+  "explanation": "With strong signals, a glance at three points gets the sign right, so analysis adds nothing. With very weak signals, even the mean of all the data is a coin flip, so analysis can't help. In between, pooling every observation recovers a signal that a glance misses, and that's where statistics earns its keep. More data move the zone toward weaker signals, but there's always a sea beyond it.",
+  "assumptions": [
+    "Each decision is whether a mean is positive or negative, from n observations with sd 1.",
+    "The eyeball takes the median of the first three observations; the analysis uses the sample mean.",
+    "25 signal-to-noise ratios from 0.01 to 10, 600 decisions each."
+  ],
+  "boundary": "With very little data (Stress), the analysis has little to work with and the beach shrinks; with lots of data (Contrast), it extends further into the sea. No method turns pure noise into signal.",
+  "takeaway": "Spend analytic effort where it pays: on problems near the beach, not on obvious effects or hopeless noise.",
+  "question": {
+    "prompt": "A study applies a sophisticated model to 40 noisy observations of an effect expected to be tiny. Where does it sit, and what does that suggest?",
+    "choices": [
+      "On the continent: the effect will be obvious.",
+      "On the beach: the sophisticated model is exactly what's needed.",
+      "In the sea: no model can extract the effect from so little data, so collect more or measure better."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "A tiny effect in noisy data is the opposite of obvious.",
+      "The beach is intermediate signal-to-noise; a tiny effect with 40 noisy observations is out to sea.",
+      "Right. Sophistication can't create signal; better measurement or more data can move the problem toward the beach."
+    ]
+  },
+  "apply": {
+    "scenario": "You're deciding how much analytic effort a question deserves.",
+    "action": "Estimate the plausible effect size and the standard error your data can achieve; if the ratio is large, use a simple display, if tiny, improve measurement or gather more data, and reserve careful modeling for the zone in between."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario.",
+  "data": {
+    "description": "Accuracy of each method at each signal-to-noise ratio (25 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (135).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "snr": "Signal-to-noise ratio.",
+      "eyeball": "Accuracy of eyeballing.",
+      "statistics": "Accuracy of the statistical analysis."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const best = beach.reduce((a, b) => (b.gap > a.gap ? b : a));",
+    "  return {",
+    "    metrics: {best_snr: best.snr, best_gap: 100 * best.gap, eye_there: best.eye, stat_there: best.stat},",
+    "    rows: beach.map(d => ({snr: lx.round(d.snr, 5), eyeball: lx.round(d.eye, 4), statistics: lx.round(d.stat, 4)}))",
+    "  };",
+    "}"
+  ]
+}

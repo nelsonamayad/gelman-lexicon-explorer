@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "transitive-property-of-money",
+  "entry_order": 155,
+  "mode": "TOY",
+  "toy_scope": "any real person, investor, field or audience",
+  "limitation": "A toy model, our own: an audience judges credibility as expertise plus a weight on wealth, and 100 domain experts compete with 100 wealthier, less expert tech investors. Gelman's post is a sociological observation with no model.",
+  "minutes": 3,
+  "at_a_glance": "The transitive property of money: tech investors have absorbed the prestige of information science. Prestige flows from a science to the people who fund it, and from them to whatever they choose to talk about.",
+  "practice_context": "A tech investor with no public-health training is widely quoted on epidemic policy, while epidemiologists get far less attention.",
+  "objectives": [
+    "Predict, in the toy model, how weighting wealth in judgments of credibility changes whose voices are heard and how expert they are.",
+    "Judge a speaker's authority by their expertise on the topic at hand, not by wealth or proximity to a prestigious field."
+  ],
+  "prediction": {
+    "prompt": "Suppose the audience gives no weight to wealth (Contrast: w = 0). How many of the 20 most-heard voices are tech investors?",
+    "choices": [
+      "About half",
+      "Most of them",
+      "Almost none"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "With no weight on money, investors have only their (lower) expertise on this topic to recommend them.",
+      "Investors dominate only when wealth counts toward credibility.",
+      "Right. On a topic outside technology, the domain experts know more, so without the money boost they're the ones heard."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (wealth weighted double)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Wealth counts", "values": {"w": 1, "seed": 155},
+     "note": "The page's defaults: the audience weighs a unit of wealth like a unit of expertise."},
+    {"id": "contrast", "label": "Wealth doesn't count", "values": {"w": 0, "seed": 155},
+     "note": "Attention follows expertise on the topic."},
+    {"id": "stress", "label": "Wealth counts double", "values": {"w": 2, "seed": 155},
+     "note": "Money dominates credibility: almost every heard voice is an investor."}
+  ],
+  "metrics": [
+    {"id": "investors", "label": "Investors among the 20 most heard", "unit": "count", "suffix": "of 20", "origin": "Toy-model output",
+     "definition": "Tech investors among the 20 voices the audience finds most credible."},
+    {"id": "exp_heard", "label": "Expertise of those heard", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average expertise on the topic of the 20 most-heard voices (sd units)."},
+    {"id": "exp_best", "label": "Expertise of the 20 most expert", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average expertise of the 20 people who actually know the most."}
+  ],
+  "explanation": "The audience scores each voice by expertise plus a weight times wealth. Investors are richer but know less about this topic, so with no weight on wealth the experts win; as the weight grows, wealth outweighs the expertise gap and the heard voices become investors, with much less expertise on average. The prestige didn't come from the topic; it came from the money.",
+  "assumptions": [
+    "100 domain experts with expertise N(1, 1) and wealth N(0, 0.7²).",
+    "100 tech investors with expertise N(−1, 1) and wealth N(2, 0.7²).",
+    "Credibility = expertise + w × wealth + noise with sd 0.5; the top 20 are heard.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When audiences don't count wealth (Contrast), expertise wins. Wealth can come with real expertise, especially on topics close to the source of the money; the problem is treating it as general authority on topics where it doesn't.",
+  "takeaway": "Ask whether a speaker knows the topic at hand; prestige borrowed from money or from another field isn't expertise.",
+  "question": {
+    "prompt": "A billionaire who founded a software company gives confident advice on education policy. How should you weigh it?",
+    "choices": [
+      "Highly, since their business success shows good judgment in general.",
+      "On its merits, with the recognition that success in software doesn't confer expertise in education.",
+      "Dismiss it, since wealthy people's opinions are always self-serving."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That's the transitive property at work: prestige from one domain treated as authority in another.",
+      "Right. Evaluate the argument and the evidence; the speaker's wealth and field are not evidence of expertise on this topic.",
+      "Dismissing by source is the mirror-image error; the argument still has to be judged."
+    ]
+  },
+  "apply": {
+    "scenario": "You're choosing whom to invite as an expert speaker or source.",
+    "action": "Check each candidate's record on the specific topic (publications, practice, track record of predictions), and prefer those with domain expertise over those with general prominence."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per would-be pundit (200 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (155).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "who": "Domain expert or tech investor.",
+      "expertise": "Expertise on the topic (sd units).",
+      "wealth": "Wealth (log scale, sd units).",
+      "heard": "Whether the audience listens to them."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {investors: pundits.investorsHeard, exp_heard: pundits.expHeard, exp_best: pundits.expBest},",
+    "  rows: pundits.rated.map(d => ({who: d.who, expertise: lx.round(d.expertise, 4), wealth: lx.round(d.wealth, 4), heard: d.heard}))",
+    "})"
+  ]
+}

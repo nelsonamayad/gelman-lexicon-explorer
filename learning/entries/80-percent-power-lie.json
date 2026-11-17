@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "slug": "80-percent-power-lie",
+  "entry_order": 82,
+  "mode": "STAT",
+  "limitation": "Every team plans from one significant earlier study with the same design, and power is computed with a normal approximation. Real planning also uses optimistic convenience effects and multiple prior studies; the mechanism, inflation by the significance filter, is the same.",
+  "minutes": 4,
+  "at_a_glance": "Studies routinely claim 80% power, but the effect sizes plugged into the calculation come from published, significance-filtered estimates or are chosen to make the sample affordable. The real power is often a fraction of what is claimed.",
+  "practice_context": "A grant proposal claims 80% power using the effect size from a single small published study that was statistically significant.",
+  "objectives": [
+    "Predict how far a study's real power falls below its claimed 80% when planned from a published estimate.",
+    "Choose a more defensible planning effect size than one published significant estimate."
+  ],
+  "prediction": {
+    "prompt": "Make the true effect large (Stress: d = 0.8). How close will the median actual power come to the claimed 80%?",
+    "choices": [
+      "Still far below, around 20%",
+      "Above 95%",
+      "Close to it"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That is what happens with a small true effect. With d = 0.8 and 30 per group, the original study usually reached significance without needing a lucky overestimate.",
+      "Planning with an estimate that's only slightly inflated gives slightly less than the planned 80%, not more.",
+      "Right. The significance filter inflates estimates only when the original study had low power; at d = 0.8 the original had high power, so the planned effect is close to the truth."
+    ],
+    "try": "Run Baseline, then Contrast (a large original study), then Stress (a large true effect)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Small effect, small original", "values": {"dTrue": 0.2, "nPilot": 30, "seed": 82},
+     "note": "The page's defaults: a true effect of 0.2, and each team plans from a significant original study with 30 per group."},
+    {"id": "contrast", "label": "Larger original study", "values": {"dTrue": 0.2, "nPilot": 200, "seed": 82},
+     "note": "The original had 200 per group, so its significant estimate is less inflated and the real power is closer to the claim, though still below it."},
+    {"id": "stress", "label": "Large true effect", "values": {"dTrue": 0.8, "nPilot": 30, "seed": 82},
+     "note": "A true effect of 0.8: the original study was well powered, its estimate barely inflated, and the claimed 80% is roughly right."}
+  ],
+  "metrics": [
+    {"id": "pub_mean", "label": "Average planning effect size", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average of the published, significant original estimates that teams use for planning."},
+    {"id": "median_power", "label": "Median actual power", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Median real power, at the true effect, of studies planned for 80%."},
+    {"id": "below_half", "label": "Studies with less than 50% power", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of the 2,000 planned studies whose real power is below 50%."},
+    {"id": "inflation", "label": "Planning effect ÷ true effect", "unit": "ratio", "digits": 1, "origin": "Monte Carlo",
+     "definition": "How many times larger the average planning effect is than the truth."}
+  ],
+  "explanation": "The original study is published only if its estimate is significant, which at low power requires a lucky overestimate. Teams plug that inflated estimate into the power formula, so they plan for an effect several times too large and recruit a sample far too small for the real effect. The claimed 80% is a property of the inflated number, not of the study.",
+  "assumptions": [
+    "Each team plans from one original two-group study that was significant (the significance filter).",
+    "The new study's sample size gives 80% power for the published estimate.",
+    "Actual power is computed at the true effect with a normal approximation.",
+    "2,000 teams."
+  ],
+  "boundary": "When the original study was well powered, because the true effect is large (Stress) or the original was big (Contrast), its estimate is less inflated and the claim is closer to right. The lie grows with how noisy the source of the planning effect was.",
+  "takeaway": "Don't plan from a single significant published estimate: shrink it, or plan for the smallest effect that would matter.",
+  "question": {
+    "prompt": "You're planning a study, and the only effect estimate available is from one small published study. What is the most defensible planning effect size?",
+    "choices": [
+      "A smaller value, allowing for the original's likely exaggeration and related research.",
+      "The published estimate exactly.",
+      "The upper end of the published confidence interval."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A published significant estimate from a small study is likely inflated; shrink it toward what related studies suggest, or plan for the smallest effect worth detecting.",
+      "That's the recipe for the 80% power lie: the published estimate passed a significance filter, so it overstates the effect.",
+      "That makes the problem worse: the upper end is even more optimistic than the inflated estimate."
+    ]
+  },
+  "apply": {
+    "scenario": "Your power analysis for a grant uses an effect size of 0.5 from one published pilot.",
+    "action": "Recompute the sample size for a range of smaller effects (for example 0.5, 0.3 and 0.2), report the power for each, and justify the planning effect from several studies or from the smallest effect that would change practice."
+  },
+  "advanced": {
+    "question": "Researchers size new studies for 80% power using effect sizes from published pilot studies. What power do those studies actually have?",
+    "design": "A simulated field of 20,000 topics with true effects around 0.15 sd; pilot studies of 50 per arm; only significant pilots are published; each new study is sized for 80% power at its published estimate.",
+    "estimand": "The actual power of each planned study at the topic's true effect.",
+    "assumptions": "Two-group comparisons with known sd 1; true effects normal with mean 0.15 and sd 0.1; publication requires significance at 5%.",
+    "evaluation": "Published estimates are about 2.4 times the true effects (median); the planned studies have a median actual power of about 22%, and about 9 in 10 have less than 50%.",
+    "interpretation": "Effect sizes that passed a significance filter are inflated, so studies planned from them are far too small. Plan from a deliberately conservative effect size or a selection-corrected meta-analytic estimate.",
+    "script": "learning/applications/80-percent-power-lie.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; power uses the shared pnorm and qnorm, unit-tested against R.",
+  "data": {
+    "description": "One row per planned study (2,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (82).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "team": "Team number.",
+      "planning_effect": "The published estimate used for planning.",
+      "planned_n_per_group": "Sample size per group planned for 80% power.",
+      "actual_power": "Real power at the true effect."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const pub = lx.mean(powerLie.map(d => d.pub));",
+    "  return {",
+    "    metrics: {pub_mean: pub, median_power: lx.median(powerLie.map(d => d.actual)), below_half: lx.share(powerLie, d => d.actual < 0.5), inflation: pub / dTrue},",
+    "    rows: powerLie.map((d, i) => ({team: i + 1, planning_effect: lx.round(d.pub, 4), planned_n_per_group: d.nPlan, actual_power: lx.round(d.actual, 4)}))",
+    "  };",
+    "}"
+  ]
+}

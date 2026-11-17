@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "slug": "eureka-bias",
+  "entry_order": 72,
+  "mode": "TOY",
+  "toy_scope": "how real researchers update their beliefs",
+  "limitation": "A toy model, our own: the 'discovery' is the largest of 20 noisy looks at a zero effect, and the biased updater discounts new data by a fixed factor. It shows how discounting keeps a false discovery alive, not how strongly real researchers do it.",
+  "minutes": 3,
+  "at_a_glance": "Eureka bias, a reader's term that Gelman adopted: once you think you've made a discovery, you don't want to give it up, even when it turns out you misread your data. The excitement of the first look gets a privileged status.",
+  "practice_context": "A researcher's striking first result came from a reverse-coded variable, and after the error is confirmed, they insist the conclusions are unaffected.",
+  "objectives": [
+    "Predict, in the toy model, how discounting new evidence keeps belief in a false discovery elevated.",
+    "Choose an updating rule that gives later evidence its proper weight."
+  ],
+  "prediction": {
+    "prompt": "Set φ = 1 (Contrast), so the researcher gives new data full weight. How will the two updaters' final beliefs compare?",
+    "choices": [
+      "The eureka-biased researcher still ends higher",
+      "Identical: with full weight, both update the same way",
+      "The eureka-biased researcher ends lower"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The only difference between the updaters is the discount φ; at φ = 1 there is no discount and no difference.",
+      "Right. With φ = 1 the eureka-biased researcher is a neutral updater, and both beliefs fall toward zero together.",
+      "Neither can end lower; at φ = 1 they compute exactly the same thing."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a half-weight discount)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Strong discount",
+      "values": {
+        "phi": 0.05,
+        "seed": 72
+      },
+      "note": "The page's defaults: the eureka-biased researcher gives each follow-up 5% of its proper weight."
+    },
+    {
+      "id": "contrast",
+      "label": "Full weight",
+      "values": {
+        "phi": 1,
+        "seed": 72
+      },
+      "note": "New data get their proper weight: the two updaters agree."
+    },
+    {
+      "id": "stress",
+      "label": "Half weight",
+      "values": {
+        "phi": 0.5,
+        "seed": 72
+      },
+      "note": "A milder discount: averaged over many runs, belief ends only a little above the neutral updater's. The damage grows with the strength of the discount."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "first",
+      "label": "The discovery",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Toy-model output",
+      "definition": "The largest of 20 noisy initial estimates of a true effect of zero."
+    },
+    {
+      "id": "end_neutral",
+      "label": "Neutral belief after 20 follow-ups",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Toy-model output",
+      "definition": "Precision-weighted average of the discovery and the follow-ups."
+    },
+    {
+      "id": "end_eureka",
+      "label": "Eureka-biased belief after 20",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Toy-model output",
+      "definition": "The same with each follow-up's weight multiplied by φ."
+    },
+    {
+      "id": "avg_eureka",
+      "label": "Eureka-biased belief, average of 500 runs",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Toy-model output",
+      "definition": "Final eureka-biased belief averaged over 500 simulated careers with the same settings."
+    }
+  ],
+  "explanation": "The discovery is the largest of 20 noisy estimates, so it is biased upward even though the true effect is zero. Follow-ups are unbiased; a neutral updater averages them in by precision and the belief falls toward zero. Discounting the follow-ups leaves the discovery's weight dominant, so the belief stays near the exciting first number.",
+  "assumptions": [
+    "The true effect is zero; every estimate has standard error 0.3.",
+    "The discovery is the maximum of 20 initial estimates.",
+    "Twenty unbiased follow-up estimates arrive one at a time.",
+    "The eureka-biased updater multiplies each follow-up's weight by φ."
+  ],
+  "boundary": "With full weight (Contrast) the bias vanishes, and with a half-weight discount (Stress) it nearly does: what keeps a false discovery alive is a strong discount. Not every reluctance is bias: if the follow-ups really differ from the original study in ways that matter, discounting them can be justified, but the reason has to be stated and checked, not assumed.",
+  "takeaway": "Give later evidence the weight its precision deserves, especially when it contradicts your own first discovery.",
+  "question": {
+    "prompt": "A researcher's striking first result fails to replicate twice, and they argue the replications differed in minor details. What would counter eureka bias?",
+    "choices": [
+      "Defending the original until a perfect replication appears.",
+      "Running more exploratory analyses of the original data.",
+      "Weighting each replication by its precision, as for the original."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "No replication is perfect; waiting for one lets the original win by default, which is the bias.",
+      "Re-analyzing the original data can't settle whether it was a lucky draw; it was selected as the most striking of many looks.",
+      "Right. Treat the replications as evidence on the same footing as the original; if minor details really matter, that's a hypothesis to test, not a reason to discount."
+    ]
+  },
+  "apply": {
+    "scenario": "Your own early finding has just failed to replicate in a larger study.",
+    "action": "Before responding, write down what result you would have accepted as a failure, combine the studies by precision, and state the combined estimate, even if it is close to zero."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "editorial_note": "The term was suggested by a reader and adopted by Gelman; the updating model is ours.",
+  "data": {
+    "description": "Belief of each updater after each follow-up (42 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (72).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "followup": "Follow-up number, 0 to 20.",
+      "updater": "Neutral updater or Eureka-biased.",
+      "belief": "Believed effect size."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = w => eureka.path.filter(d => d.who === w).at(-1).m;",
+    "  return {",
+    "    metrics: {first: eureka.first, end_neutral: end(\"Neutral updater\"), end_eureka: end(\"Eureka-biased\"), avg_eureka: eureka.avgE},",
+    "    rows: eureka.path.map(d => ({followup: d.k, updater: d.who, belief: lx.round(d.m, 5)}))",
+    "  };",
+    "}"
+  ]
+}

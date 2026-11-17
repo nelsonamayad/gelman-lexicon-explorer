@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "slug": "theoretical-statistics",
+  "entry_order": 121,
+  "mode": "STAT",
+  "editorial_note": "Filed by Gelman as an aphorism, but the simulation shows a real statistical fact (the coverage of intervals after a pretest), so the lesson treats it as a statistical mechanism.",
+  "limitation": "One workflow (pretest a covariate, drop it if not significant, report) in a two-predictor linear model with n = 80. Real workflows involve many more steps, each of which can change a procedure's properties.",
+  "minutes": 4,
+  "at_a_glance": "Theoretical statistics is the theory of applied statistics: it should study what analysts actually do, including choosing models after looking at the data. A procedure's real properties belong to the whole workflow, not to its last step.",
+  "practice_context": "An analyst tests whether a control variable is significant, drops it if not, and reports the usual 95% interval for the main effect from the final model.",
+  "objectives": [
+    "Predict when pretesting and dropping a covariate leaves the reported interval's coverage below 95%.",
+    "Apply the idea that a procedure's properties belong to the whole workflow, not one step."
+  ],
+  "prediction": {
+    "prompt": "Make x₂'s true effect exactly zero (Contrast). What is the coverage of the interval reported after pretesting?",
+    "choices": [
+      "Close to 95%: dropping a truly irrelevant variable does little harm",
+      "Far below 95%, as in Baseline",
+      "Exactly 100%"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. When x₂ truly has no effect, the reduced model is correct, so dropping it doesn't bias β₁; coverage is close to nominal (about 93% here).",
+      "Baseline's undercoverage comes from dropping an x₂ that does matter and is correlated with x₁; with β₂ = 0 that bias disappears.",
+      "A 95% interval misses about 5% of the time even when everything is right."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (x₁ and x₂ correlated 0.95)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Small effect, correlated predictors", "values": {"beta2": 0.2, "rhoX": 0.7, "seed": 121},
+     "note": "The page's defaults: x₂ matters a little and is correlated 0.7 with x₁."},
+    {"id": "contrast", "label": "x₂ truly irrelevant", "values": {"beta2": 0, "rhoX": 0.7, "seed": 121},
+     "note": "Dropping x₂ is harmless when it has no effect."},
+    {"id": "stress", "label": "Highly correlated predictors", "values": {"beta2": 0.2, "rhoX": 0.95, "seed": 121},
+     "note": "With x₁ and x₂ correlated 0.95, x₂ is hard to detect and dropping it shifts β₁ even more."}
+  ],
+  "metrics": [
+    {"id": "cov_textbook", "label": "Coverage, always fit the full model", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of 1,000 datasets whose 95% interval for β₁ from the full model contains the truth."},
+    {"id": "cov_practice", "label": "Coverage, pretest then report", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "The same for the workflow that drops x₂ when it isn't significant."},
+    {"id": "dropped", "label": "Datasets where x₂ was dropped", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "How often the pretest found x₂ not significant."}
+  ],
+  "explanation": "When x₂ is dropped, its effect gets absorbed into x₁'s coefficient in proportion to their correlation, so the reduced model's estimate of β₁ is biased. The pretest drops x₂ most often in exactly the datasets where it looks small, and the reported interval is computed as if the final model had been chosen in advance, so it doesn't account for that bias or for the selection.",
+  "assumptions": [
+    "y = 0.5 x₁ + β₂ x₂ + noise with sd 1, n = 80, 1,000 datasets.",
+    "x₁ and x₂ are standard normal with the chosen correlation.",
+    "x₂ is dropped when |t| < 1.96."
+  ],
+  "boundary": "When the dropped variable truly has no effect (Contrast), or is uncorrelated with the variable of interest, pretesting does little harm. The general point is not about pretesting alone: any step chosen after looking at the data (outlier rules, transformations, subgroups) changes the procedure's properties, and theory should study the procedure as it is actually carried out.",
+  "takeaway": "Evaluate the procedure you actually ran, all of it: pretesting and other data-dependent choices change what a 95% interval means.",
+  "question": {
+    "prompt": "You dropped two controls after seeing they weren't significant and report a 95% interval from the final model. What's the best way to know its real coverage?",
+    "choices": [
+      "Trust the 95%, since the final model is correctly estimated.",
+      "Report a 99% interval instead, to be safe.",
+      "Simulate the whole workflow, including the dropping step, on data like yours."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The final model's interval ignores how the model was chosen, which is exactly what can break its coverage.",
+      "Widening the interval by an arbitrary amount may help or not; it doesn't tell you the real coverage.",
+      "Right. Simulating the procedure as practiced, pretest included, gives its actual properties."
+    ]
+  },
+  "apply": {
+    "scenario": "Your analysis plan includes data-dependent steps, such as variable selection.",
+    "action": "Either prespecify the model and report the full-model interval, or simulate the complete workflow on fake data with known parameters to check the coverage of what you'll actually report."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; ols is unit-tested against R.",
+  "outcome": [
+    "({metrics: {cov_textbook: practice[0].cov, cov_practice: practice[1].cov, dropped: practice[0].dropped}})"
+  ]
+}

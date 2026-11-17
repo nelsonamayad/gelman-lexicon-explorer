@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "slug": "marginal",
+  "entry_order": 126,
+  "mode": "STAT",
+  "limitation": "One logistic curve with fixed intercept −0.5 and x normal around 0.3. The distinction between the two meanings holds for any model, but the numbers depend on the curve and on the distribution of x.",
+  "minutes": 4,
+  "at_a_glance": "Marginal has two opposite meanings: in statistics it's an integral, averaging over other variables; in economics it's a derivative, the change at a point. The same word in the same regression output can mean either.",
+  "practice_context": "A paper reports the marginal effect of a variable in a logistic regression, and a reader interprets it as the overall probability of the outcome.",
+  "objectives": [
+    "Predict how each kind of marginal changes when the point of evaluation or the slope changes.",
+    "Distinguish an average predicted probability from a marginal effect when reporting a logistic regression."
+  ],
+  "prediction": {
+    "prompt": "Move the evaluation point x₀ from 0.5 to 3 (Contrast). Which marginal changes?",
+    "choices": [
+      "Both change",
+      "Only the statistical marginal, Pr(y = 1)",
+      "Only the economist's"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The statistical marginal averages over the whole distribution of x, so it doesn't depend on the point you pick.",
+      "It's the other way round: Pr(y = 1) averages over x and doesn't depend on x₀.",
+      "Right. The derivative is a slope at one point, and it is small far out on the curve; the integral over x's distribution is unchanged."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a steep curve, b = 3)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Moderate slope at x₀ = 0.5", "values": {"b": 1.2, "x0": 0.5, "seed": 126},
+     "note": "The page's defaults: a moderate logistic curve, with the derivative taken near the middle of x's distribution."},
+    {"id": "contrast", "label": "Same curve, x₀ = 3", "values": {"b": 1.2, "x0": 3, "seed": 126},
+     "note": "Far out on the curve, the derivative is small while the statistical marginal hasn't changed."},
+    {"id": "stress", "label": "A steep curve", "values": {"b": 3, "x0": 0.5, "seed": 126},
+     "note": "A steep curve: the derivative at x₀ is large, but the average marginal effect is much smaller, because much of x's distribution sits where the curve is flat."}
+  ],
+  "metrics": [
+    {"id": "stat_marg", "label": "Statistics' marginal: Pr(y = 1)", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Average of the predicted probability over 5,000 draws of x."},
+    {"id": "slope", "label": "Economics' marginal at x₀", "unit": "number", "digits": 3, "origin": "Analytical",
+     "definition": "b × p(1 − p) at x₀: the change in probability per unit of x there."},
+    {"id": "ame", "label": "Average marginal effect", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The derivative averaged over the distribution of x."},
+    {"id": "p0", "label": "Pr(y = 1) at x₀", "unit": "number", "digits": 3, "origin": "Analytical",
+     "definition": "The predicted probability at the evaluation point."}
+  ],
+  "explanation": "The statistical marginal is an integral: average the predicted probability over the distribution of x, and you get the overall rate of the outcome, which depends on the whole curve and the whole distribution but on no particular point. The economist's marginal is a derivative at a point, steepest where the probability is near 0.5 and nearly zero in the tails. Averaging the derivative gives the average marginal effect, a third number.",
+  "assumptions": [
+    "Pr(y = 1 | x) = logit⁻¹(−0.5 + b x).",
+    "x is normal with mean 0.3 and sd 1; 5,000 draws."
+  ],
+  "boundary": "For a linear model the derivative is the same everywhere, so the economist's marginal effect at any point equals the average marginal effect; the confusion bites in nonlinear models such as logistic regression. Both meanings are legitimate; the problem is reporting one and having it read as the other.",
+  "takeaway": "When you write marginal, say which: an average over other variables, or a rate of change at a point.",
+  "question": {
+    "prompt": "Software reports a marginal effect of 0.08 for x in a logistic regression. What is it most likely to be?",
+    "choices": [
+      "The overall probability of the outcome, averaged over the data.",
+      "The change in the probability of the outcome per unit of x.",
+      "The coefficient on x, expressed on the log-odds scale."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That's the statistician's marginal probability, a different quantity.",
+      "Right. Marginal effects in regression output are derivatives, in the economist's sense; check whether they're at the mean or averaged.",
+      "The coefficient is on the log-odds scale; a marginal effect converts it to a change in probability."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reporting results from a logistic regression to a mixed audience.",
+    "action": "Report predicted probabilities for meaningful values of x and, if you report marginal effects, say whether they're average marginal effects or at specific values, and avoid the bare word marginal."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "reference-tested",
+  "validation_note": "The browser reference test checks the derivative against R's plogis().",
+  "outcome": [
+    "({metrics: {stat_marg: marg.statMarginal, slope: marg.slope, ame: marg.ame, p0: marg.p0}})"
+  ]
+}

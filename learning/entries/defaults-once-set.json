@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "defaults-once-set",
+  "entry_order": 39,
+  "mode": "TOY",
+  "toy_scope": "how real fields or software communities change their defaults",
+  "limitation": "A toy model, our own, of path dependence: invented costs, benefits and noise. Gelman's post makes the observation with Matlab's rainbow color map and R's base-graphics defaults; the model only shows how coordination can make a worse default persist.",
+  "minutes": 3,
+  "at_a_glance": "Defaults, once set, are hard to change. Users build workflows around them, reviewers expect them and switching alone looks non-standard, so a poor first default can survive for decades after better ones exist.",
+  "practice_context": "A field has used the same flawed default graph style for twenty years, and everyone agrees a better one exists, but nobody wants to be first to switch.",
+  "objectives": [
+    "Predict how a small change in individual switching costs decides whether a better default takes over in the toy model.",
+    "Identify what makes an entrenched default change: lower costs or coordinated switching."
+  ],
+  "prediction": {
+    "prompt": "Lower the individual switching cost from 1.1 to 0.8 (Contrast), keeping everything else the same. What happens in the toy model?",
+    "choices": [
+      "The field tips to the new method within a couple of decades",
+      "Little changes: the old default still holds",
+      "Everyone switches in the first year"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A small cut in cost lets enough early adopters switch that the coordination benefit kicks in, and then adoption accelerates: slow at first, then sudden.",
+      "In Baseline the coordination benefit never builds up. A lower cost pushes enough people over the edge early to start the cascade.",
+      "Each user reconsiders only occasionally, and early on few others have switched, so adoption starts slowly even when it eventually takes off."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (cheap switching with no coordination effect)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Costly to switch alone", "values": {"gap": 0.3, "cost": 1.1, "coord": 1, "seed": 39},
+     "note": "The page's defaults: the new method is better, but switching alone costs more than its advantage until many others have switched."},
+    {"id": "contrast", "label": "Slightly cheaper to switch", "values": {"gap": 0.3, "cost": 0.8, "coord": 1, "seed": 39},
+     "note": "A small cut in the switching cost: enough early adopters move that the coordination benefit takes over."},
+    {"id": "stress", "label": "Cheap switching, no lock-in", "values": {"gap": 0.3, "cost": 0.2, "coord": 0, "seed": 39},
+     "note": "Switching is cheap and nobody cares what others use: the better method spreads steadily without any tipping point."}
+  ],
+  "metrics": [
+    {"id": "years_half", "label": "Years until half have switched", "unit": "count", "origin": "Toy-model output",
+     "definition": "First year in which at least half the field uses the new method.",
+     "na": "Never: the field doesn't reach half adoption within 60 years."},
+    {"id": "share_10", "label": "Using the new method after 10 years", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of the 1,000 users who have switched by year 10."},
+    {"id": "share_final", "label": "Using it after 60 years", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share who have switched by year 60."}
+  ],
+  "explanation": "Each user switches when the new method's advantage plus a coordination benefit, which grows with the share of others who have switched, outweighs a fixed cost. Early on almost nobody has switched, so the coordination benefit is small and few people move; if the cost is just a little lower, the first movers push the share up until switching becomes the norm.",
+  "assumptions": [
+    "1,000 users; 2% are early adopters.",
+    "Each year a user considers switching with probability 0.3.",
+    "A user switches when advantage + coordination × share switched − cost + noise (sd 0.3) is positive.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When switching is cheap and nobody cares what others use (Stress), the better method spreads steadily and the old default fades without any tipping point. Lock-in needs both a real cost of being non-standard and a benefit from doing what others do.",
+  "takeaway": "Set defaults carefully: once a field coordinates on one, changing it takes coordinated effort, not just a better alternative.",
+  "question": {
+    "prompt": "In this toy model, which change would most help a better default replace an entrenched one?",
+    "choices": [
+      "Making the new method a little better still.",
+      "Waiting for individuals to switch one at a time.",
+      "Coordinated switching, so early adopters don't pay for being non-standard."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "A better method helps, but the barrier is the cost of being first; a small quality gain doesn't overcome it when nobody else has switched.",
+      "That's Baseline: individuals switching alone pay the full cost, so the coordination benefit never builds and the old default holds.",
+      "Right. Coordination, such as a journal or software package changing the default for everyone, removes the penalty for early adopters and starts the cascade."
+    ]
+  },
+  "apply": {
+    "scenario": "Your team wants to replace a long-standing default plotting theme in its shared code.",
+    "action": "Change the default centrally in the shared package rather than asking individuals to opt in, provide a compatibility switch for old work, and announce the change with examples, so nobody pays the cost of being first alone."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Share using the new method in each year, 0 to 60 (61 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (39).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "year": "Years after the better method appears.",
+      "share_switched": "Share of users who have switched."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const half = adoption.find(d => d.share >= 0.5);",
+    "  return {",
+    "    metrics: {years_half: half ? half.t : NaN, share_10: adoption[10].share, share_final: adoption.at(-1).share},",
+    "    rows: adoption.map(d => ({year: d.t, share_switched: lx.round(d.share, 4)}))",
+    "  };",
+    "}"
+  ]
+}

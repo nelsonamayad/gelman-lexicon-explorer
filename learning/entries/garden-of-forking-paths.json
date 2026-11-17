@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "slug": "garden-of-forking-paths",
+  "entry_order": 44,
+  "mode": "STAT",
+  "limitation": "Three specific forks with simple, mechanical decision rules standing in for a researcher's judgment, applied under a true null. Real analytic choices are more varied and harder to formalize; the simulation shows the mechanism, not the false-positive rate of any field.",
+  "minutes": 5,
+  "at_a_glance": "A researcher can run only one analysis, honestly and with a hypothesis stated in advance, and still have a multiple-comparisons problem, because the details of that analysis were chosen after seeing the data.",
+  "practice_context": "A study preregisters its hypothesis but not its outcome measure, exclusion rule or subgroup, and reports one significant test chosen after looking at plots.",
+  "objectives": [
+    "Predict the false-positive rate of a single test whose details were chosen by looking at the data.",
+    "Distinguish forking paths (one data-dependent test) from fishing (many tests, best one reported)."
+  ],
+  "prediction": {
+    "prompt": "Turn off every fork (Contrast). What false-positive rate will the forking-paths researcher get?",
+    "choices": [
+      "About 5%, as with preregistration",
+      "Still around twice the nominal rate",
+      "Zero, since the true effect is zero"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With no forks, the data-dependent researcher has nothing to choose and runs the preregistered test, which is wrong 5% of the time under the null.",
+      "The excess came from choices that followed the data. Remove the choices and the excess goes with them.",
+      "Under a true null, a 5% test is still significant 5% of the time by chance; zero false positives would need a test that never rejects."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (four times the participants)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Three forks, 100 per arm", "values": {"forks": ["Two outcome measures", "Optional outlier exclusion", "Subgroup by sex"], "n": 100, "seed": 44},
+     "note": "The page's defaults: two outcomes, optional outlier exclusion and a subgroup by sex, each chosen by looking at the data."},
+    {"id": "contrast", "label": "No forks", "values": {"forks": [], "n": 100, "seed": 44},
+     "note": "Every choice fixed in advance: the forking-paths researcher runs the preregistered test."},
+    {"id": "stress", "label": "Three forks, 400 per arm", "values": {"forks": ["Two outcome measures", "Optional outlier exclusion", "Subgroup by sex"], "n": 400, "seed": 44},
+     "note": "Four times the participants: more data don't fix the inflation, because the choices still follow the noise."}
+  ],
+  "metrics": [
+    {"id": "pre", "label": "Preregistered test", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of 1,000 null studies where the single fixed test gives p < 0.05."},
+    {"id": "forked", "label": "Forking paths (one test)", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share where the one test chosen by looking at the data gives p < 0.05."},
+    {"id": "fished", "label": "Fishing (best of all tests)", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share where the smallest p-value over every path is below 0.05."},
+    {"id": "paths", "label": "Paths in the garden", "unit": "count", "origin": "User choice",
+     "definition": "Number of distinct analyses the forks allow."}
+  ],
+  "explanation": "Each fork is decided by looking at the data: the outcome whose difference looks larger, the sex where the effect seems to be, the exclusion that makes the difference bigger. Each choice follows the noise, so the one test that gets run is tilted toward significance. Its p-value assumes a fixed analysis and is therefore too small, without any fishing.",
+  "assumptions": [
+    "The true treatment effect is zero for both outcomes and both sexes.",
+    "Outcomes are correlated (0.5) with heavy-ish tails (t with 5 degrees of freedom), so outliers occur.",
+    "The forking-paths researcher follows fixed, reasonable-looking rules based on differences, never on p-values.",
+    "Tests are Welch two-sample tests at the 5% level."
+  ],
+  "boundary": "With every choice fixed in advance (Contrast), the false-positive rate is the nominal 5%. More data don't help (Stress): data-dependent choices inflate the error rate whatever the sample size. Forking paths is about the analysis responding to the data, not about bad intent; a preregistered plan or a hierarchical model of all the comparisons removes it.",
+  "takeaway": "One test isn't enough to guarantee one comparison: if the data chose the test, its p-value overstates the evidence.",
+  "question": {
+    "prompt": "A researcher preregistered the hypothesis but chose the outcome measure and subgroup after looking at plots, then computed a single p-value of 0.03. Which statement is right?",
+    "choices": [
+      "The p-value is valid, because only one test was run.",
+      "The p-value overstates the evidence: other data would have led to a different test.",
+      "The result is fraud, because the analysis wasn't fully prespecified."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The p-value's calculation assumes the same test would have been run whatever the data. Here the data picked the test, so its error rate is higher than 5%.",
+      "Right. The relevant comparison is across all the analyses that could have been run; the reported one was selected by the data, so its p-value is too small.",
+      "Forking paths needs no bad intent; the choices can all be reasonable and made in good faith. The problem is statistical, not ethical."
+    ]
+  },
+  "apply": {
+    "scenario": "You are planning a study with several plausible outcome measures and subgroups.",
+    "action": "Preregister the primary outcome, exclusion rules and subgroups, or, if you will explore, plan to analyze all the comparisons together in a multilevel model and report every one, labeling the exploratory ones as such."
+  },
+  "advanced": {
+    "question": "With one dataset and no true effect, how often does an analyst who makes reasonable data-dependent choices (outcome, subgroup, covariate adjustment) report a significant result?",
+    "design": "2,000 simulated datasets of 200 people with two correlated outcomes, a binary subgroup variable and a covariate; the treatment has no effect.",
+    "estimand": "The treatment effect, which is zero for every outcome and subgroup.",
+    "assumptions": "The analyst reports the best-looking of 12 reasonable analyses (2 outcomes, 3 samples, with or without the covariate); the preregistered analysis is outcome 1 in everyone, unadjusted.",
+    "evaluation": "The preregistered analysis is significant about 5% of the time; the best-looking analysis about 30% of the time, below 1 − 0.95¹² because the analyses are correlated.",
+    "interpretation": "No one needs to run many tests and hide most of them: each dataset suggests its own analysis. Preregister the main analysis, or report every reasonable analysis as a multiverse.",
+    "script": "learning/applications/garden-of-forking-paths.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The preregistered test's rate should be near 5% (Monte Carlo error about 0.7 points with 1,000 studies), which serves as a built-in check.",
+  "data": {
+    "description": "One row per type of researcher (3 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (44).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "researcher": "Preregistered, forking paths or fishing.",
+      "false_positive_rate": "Share of null studies with p < 0.05."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {pre: garden.pre, forked: garden.forked, fished: garden.fished, paths: garden.paths},",
+    "  rows: [{researcher: \"Preregistered\", false_positive_rate: garden.pre}, {researcher: \"Forking paths\", false_positive_rate: garden.forked}, {researcher: \"Fishing\", false_positive_rate: garden.fished}]",
+    "})"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "default-greatest-trick",
+  "entry_order": 38,
+  "mode": "STAT",
+  "limitation": "One invisible default, complete-case analysis, in one setting. The post is about noticing unstated defaults in society and in science generally; the missing-data example is the page's illustration of one such default.",
+  "minutes": 3,
+  "at_a_glance": "Defaults are choices, but because nobody actively makes them, they feel like the absence of a choice. The greatest trick a default pulls is convincing analysts it doesn't exist.",
+  "practice_context": "Your regression software silently drops every row with a missing value, and the write-up never mentions it.",
+  "objectives": [
+    "Predict when the default of dropping missing rows biases an estimate.",
+    "Spot an invisible default in an analysis and state the assumption it makes."
+  ],
+  "prediction": {
+    "prompt": "Make skipping the income question unrelated to income (Contrast). How far will the default drop-missing-rows estimate be from the truth?",
+    "choices": [
+      "Far off, since a sizable share of rows is dropped",
+      "About as far off as in Baseline",
+      "Close: when skipping is unrelated to income, dropping rows only costs precision"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Dropping rows that are missing at random leaves a smaller but still representative sample; the estimate stays close to the truth.",
+      "The bias in Baseline came from low earners skipping more. Remove that link and the complete cases are a random subsample.",
+      "Right. Complete-case analysis assumes the data are missing completely at random; when that is true, it is unbiased and merely less precise."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (strongly income-related skipping)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Low earners skip more", "values": {"missStrength": 1.5, "seed": 38},
+     "note": "The page's defaults: the lower someone's income, the more likely they skip the question."},
+    {"id": "contrast", "label": "Skipping unrelated to income", "values": {"missStrength": 0, "seed": 38},
+     "note": "Everyone is equally likely to skip: dropping the missing rows does no harm beyond the lost precision."},
+    {"id": "stress", "label": "Strongly income-related skipping", "values": {"missStrength": 3, "seed": 38},
+     "note": "Low earners skip much more often: dropping rows is badly biased, and imputing from education can only partly fix it."}
+  ],
+  "metrics": [
+    {"id": "share_missing", "label": "Respondents who skipped", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of the 2,000 respondents with no income recorded."},
+    {"id": "err_drop", "label": "Error, default (drop missing)", "unit": "number", "digits": 1, "suffix": "thousand dollars", "origin": "Monte Carlo",
+     "definition": "Mean income among complete cases minus the true mean."},
+    {"id": "err_imp", "label": "Error, imputed from education", "unit": "number", "digits": 1, "suffix": "thousand dollars", "origin": "Monte Carlo",
+     "definition": "Mean income after filling in missing values from a regression on education, minus the true mean."}
+  ],
+  "explanation": "Low earners skip the question more, so the complete cases over-represent high earners and their mean is too high. Imputing from education uses the fact that education predicts income, and that many of those who skipped have less education, to fill in plausible values and pull the estimate back toward the truth.",
+  "assumptions": [
+    "Income depends on education plus noise; average income is 50 thousand dollars.",
+    "The chance of skipping the income question rises as income falls, by the chosen strength.",
+    "Imputation predicts missing incomes from education with a regression fitted to the complete cases.",
+    "The true mean uses everyone's actual income."
+  ],
+  "boundary": "When skipping is unrelated to income (Contrast), dropping rows costs only precision. When it depends strongly on income itself (Stress), imputing from education helps but can't fully fix it, because nothing observed explains the part of skipping driven by income itself: no default, visible or not, is free of assumptions.",
+  "takeaway": "Every default is an assumption: write it down and check whether it matters.",
+  "question": {
+    "prompt": "Your regression output says n = 1,640, though the dataset has 2,000 rows. What should the write-up say?",
+    "choices": [
+      "Only the final n, as the software reports it.",
+      "That 360 rows were dropped, and whether results change with imputation.",
+      "Nothing more: the software handled the missing values."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Reporting n alone hides the choice. Readers can't judge a default they don't know was applied.",
+      "Right. Make the default visible: how many rows were dropped, why they might be missing, and whether a reasonable alternative changes the result.",
+      "The software made a choice, complete-case analysis, which assumes the data are missing completely at random. That assumption belongs in the write-up."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing an analysis that reports results on all respondents.",
+    "action": "Compare the analysis n with the dataset's n, list every row-dropping step and default setting, state the assumption each one makes, and rerun the key result under a reasonable alternative such as multiple imputation."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the imputation regression uses the shared lm helper, unit-tested against R.",
+  "data": {
+    "description": "One row per respondent (2,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (38).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "respondent": "Respondent number.",
+      "education": "Standardized education.",
+      "income": "True income, thousands of dollars.",
+      "missing": "true if the respondent skipped the income question."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {share_missing: est.share, err_drop: est.dropped - est.truth, err_imp: est.imputed - est.truth},",
+    "  rows: survey.map((d, i) => ({respondent: i + 1, education: lx.round(d.educ, 4), income: lx.round(d.income, 3), missing: d.missing}))",
+    "})"
+  ]
+}

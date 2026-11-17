@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "slug": "chestertonian-principle",
+  "entry_order": 65,
+  "mode": "DECISION",
+  "limitation": "A stylized comparison with invented bias sizes: the survey's bias is known in direction and mostly correctable, and the alternative's is unknown. Real data sources have messier biases, and sometimes a new source really is better.",
+  "minutes": 3,
+  "at_a_glance": "Extreme skepticism is a form of credulity: people who reject one flawed source entirely often trust an alternative whose flaws they haven't examined. Healthy skepticism models each source's biases instead.",
+  "practice_context": "A colleague says that surveys are useless because people lie, and proposes measuring attitudes from search data instead.",
+  "objectives": [
+    "Compare, under stated assumptions, a corrected flawed source with an alternative whose biases are unexamined.",
+    "Decide when switching to an alternative source is justified skepticism and when it is credulity."
+  ],
+  "prediction": {
+    "prompt": "Suppose the survey's bias is large and the alternative source is genuinely precise and well understood (Contrast). Who does best now?",
+    "choices": [
+      "The analyst who corrects the survey, as before",
+      "The skeptic who uses the alternative",
+      "The analyst who trusts the raw survey"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Correction removes the survey's average bias but not its variation; when that variation is large and the alternative is precise, the alternative wins.",
+      "Right. Skepticism is rational when the alternative really is better and its biases are known to be small; the principle warns against assuming that without checking.",
+      "The raw survey carries the full bias and does worst whenever the bias is large."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a badly biased survey)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Correctable survey, unknown alternative", "values": {"surveyBias": 0.08, "altBias": 0.12, "seed": 65},
+     "note": "The page's defaults: the survey is biased by about 8 points in a known direction; the alternative's bias is unknown, with spread 12 points."},
+    {"id": "contrast", "label": "A genuinely better alternative", "values": {"surveyBias": 0.15, "altBias": 0.01, "seed": 65},
+     "note": "The survey's bias is large and varies, while the alternative is precise and well understood: here skepticism of the survey pays."},
+    {"id": "stress", "label": "Badly biased survey", "values": {"surveyBias": 0.2, "altBias": 0.12, "seed": 65},
+     "note": "A survey with a large bias: trusting it raw is terrible, but correcting it still beats switching to the unexamined alternative."}
+  ],
+  "metrics": [
+    {"id": "rmse_raw", "label": "Error, raw survey", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error over 500 questions when the survey is taken at face value."},
+    {"id": "rmse_corrected", "label": "Error, corrected survey", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same after correcting the survey's known average bias."},
+    {"id": "rmse_alt", "label": "Error, extreme skeptic", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same for the analyst who rejects surveys and uses the alternative source as is."}
+  ],
+  "explanation": "The survey's bias is large but known, so a model can remove most of it, leaving only its variation and sampling noise. The alternative's bias is unknown, so nobody corrects it, and its full spread lands in the estimates. Rejecting a flawed but understood source in favor of an unexamined one can trade a fixable error for an unfixable one.",
+  "assumptions": [
+    "500 questions with true shares between 10% and 90%.",
+    "The survey's bias has a known average and varies by 30% around it.",
+    "The alternative's bias is normal around zero with the chosen spread, and nobody models it.",
+    "Both sources add sampling noise with sd 0.03."
+  ],
+  "boundary": "When the alternative really is precise and its biases are known to be small (Contrast), relying on it is good judgment, not credulity. The principle doesn't say every flawed source must be kept; it says rejecting one entirely is only justified after examining the replacement as hard.",
+  "takeaway": "Model the biases of every source, including the alternative; don't trade a known, fixable bias for an unexamined one.",
+  "question": {
+    "prompt": "A colleague says surveys are useless because people lie, and proposes using social-media posts to measure attitudes instead. What is the Chestertonian response?",
+    "choices": [
+      "Ask what biases the posts have, and whether they're better understood than the survey's.",
+      "Agree: any alternative to self-report is better.",
+      "Disagree: surveys are always the best source."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Social-media posts have their own selection and performance biases; switching makes sense only if they are smaller or better understood.",
+      "That is the credulity the principle warns about: rejecting one source entirely while accepting another without examining it.",
+      "Surveys have real, sometimes large biases. The point is to model each source's flaws, not to defend one source unconditionally."
+    ]
+  },
+  "apply": {
+    "scenario": "Your team wants to replace a survey measure with a digital-trace measure because of social-desirability bias.",
+    "action": "List the known biases of both sources, estimate them on questions with a benchmark (such as a known population total), and choose or combine the sources based on that comparison, rather than on which flaws are more familiar."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the errors are direct calculations against simulated truth.",
+  "data": {
+    "description": "Error of each analyst's approach (3 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (65).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "analyst": "Which approach.",
+      "rmse": "Root-mean-square error across 500 questions."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {rmse_raw: analysts[0].rmse, rmse_corrected: analysts[1].rmse, rmse_alt: analysts[2].rmse},",
+    "  rows: analysts.map(d => ({analyst: d.who, rmse: lx.round(d.rmse, 5)}))",
+    "})"
+  ]
+}

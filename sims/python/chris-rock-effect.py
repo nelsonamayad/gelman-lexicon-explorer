@@ -2,6 +2,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+noise = 0.025  # day-to-day noise (sd of log births)
 rng = np.random.default_rng(42)
 
 # Day of year: effect on log births (Halloween is a smaller dip)
@@ -17,7 +18,7 @@ for k in range(5):  # five years; the weekday shifts each year
     weekend = dow >= 5
     births = 10000 * np.exp(np.where(weekend, -0.22, 0)
                             + 0.05 * np.sin(2 * np.pi * (doy - 101) / 365)
-                            + hol + near + rng.normal(0, 0.025, 365))
+                            + hol + near + rng.normal(0, noise, 365))
     series.append(births)
     weekday_sum += np.where(weekend, 0, births)
     weekday_n += ~weekend

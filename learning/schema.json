@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gelman-lexicon-explorer.netlify.app/learning/schema.json",
+  "title": "Lexicon entry lesson",
+  "description": "Teaching metadata for one entry (learning/entries/<slug>.json). Titles, definitions, sources and dates stay in the entry's front matter; this file holds only the lesson. scripts/check_learning.py validates every file against this schema and then checks presets, metrics and answers against learning/inventory.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "slug", "entry_order", "mode", "limitation", "minutes", "at_a_glance",
+               "practice_context", "objectives", "prediction", "presets", "metrics", "explanation",
+               "assumptions", "boundary", "takeaway", "question", "apply", "simulation_type",
+               "validation_status", "validation_note", "outcome"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "slug": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "entry_order": {"type": "integer", "minimum": 1},
+    "mode": {"enum": ["STAT", "DECISION", "TOY"],
+             "description": "STAT: a statistical mechanism with measurable outputs. DECISION: a reasoning, design or reporting choice with consequences. TOY: a hypothetical model of an institutional or social aphorism."},
+    "limitation": {"$ref": "#/$defs/text",
+                   "description": "Why this mode, and what the demonstration cannot show."},
+    "toy_scope": {"$ref": "#/$defs/short",
+                  "description": "TOY only: what the toy model is not evidence about, e.g. 'real peer review'."},
+    "minutes": {"type": "integer", "minimum": 2, "maximum": 10},
+    "at_a_glance": {"$ref": "#/$defs/text", "description": "One or two sentences, in our own words."},
+    "practice_context": {"$ref": "#/$defs/text", "description": "A realistic situation where the idea matters."},
+    "objectives": {"type": "array", "minItems": 1, "maxItems": 2,
+                   "items": {"type": "string", "minLength": 20, "maxLength": 220,
+                             "pattern": "^(Recognize|Predict|Interpret|Diagnose|Apply|Distinguish|Compare|Choose|Estimate|Explain|Identify|Judge|Decide|Weigh|Spot)[ ,]"}},
+    "prediction": {"$ref": "#/$defs/choiceQuestion"},
+    "presets": {
+      "type": "array", "minItems": 3, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "label", "values", "note"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+          "label": {"type": "string", "minLength": 3, "maxLength": 48},
+          "values": {"type": "object", "minProperties": 1},
+          "note": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "metrics": {
+      "type": "array", "minItems": 1, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "label", "definition", "unit", "origin"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "label": {"type": "string", "minLength": 3, "maxLength": 60},
+          "definition": {"$ref": "#/$defs/text"},
+          "unit": {"enum": ["percent", "ratio", "number", "count", "text"]},
+          "suffix": {"type": "string", "maxLength": 24},
+          "digits": {"type": "integer", "minimum": 0, "maximum": 4},
+          "origin": {"enum": ["Analytical", "Monte Carlo", "Toy-model output", "User choice", "Worked example"]},
+          "na": {"type": "string", "minLength": 10, "maxLength": 200,
+                 "description": "Why the metric can be undefined, shown with 'N/A'."}
+        }
+      }
+    },
+    "explanation": {"$ref": "#/$defs/text", "description": "Why the result occurs."},
+    "assumptions": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"$ref": "#/$defs/short"}},
+    "boundary": {"$ref": "#/$defs/text", "description": "A boundary or failure case, tied to a preset where possible."},
+    "takeaway": {"$ref": "#/$defs/text"},
+    "question": {"$ref": "#/$defs/choiceQuestion"},
+    "apply": {
+      "type": "object", "additionalProperties": false, "required": ["scenario", "action"],
+      "properties": {"scenario": {"$ref": "#/$defs/text"}, "action": {"$ref": "#/$defs/text"}}
+    },
+    "advanced": {
+      "type": "object", "additionalProperties": false,
+      "required": ["question", "design", "estimand", "assumptions", "evaluation", "interpretation", "script"],
+      "description": "Optional fully reproducible mini-study (learning/applications/<slug>.R).",
+      "properties": {
+        "question": {"$ref": "#/$defs/text"}, "design": {"$ref": "#/$defs/text"},
+        "estimand": {"$ref": "#/$defs/text"}, "assumptions": {"$ref": "#/$defs/text"},
+        "evaluation": {"$ref": "#/$defs/text"}, "interpretation": {"$ref": "#/$defs/text"},
+        "script": {"type": "string", "pattern": "^learning/applications/[a-z0-9-]+\\.R$"}
+      }
+    },
+    "simulation_type": {"enum": ["monte-carlo", "analytic", "deterministic-model", "toy-model", "worked-example"]},
+    "validation_status": {"enum": ["reference-tested", "runtime-tested"]},
+    "validation_note": {"$ref": "#/$defs/text"},
+    "editorial_note": {"$ref": "#/$defs/text",
+                       "description": "Where the lesson goes beyond the source: an illustrative inference, our own."},
+    "data": {
+      "type": "object", "additionalProperties": false, "required": ["description", "columns"],
+      "properties": {
+        "description": {"$ref": "#/$defs/short"},
+        "columns": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "minLength": 3}}
+      }
+    },
+    "outcome": {
+      "type": "array", "minItems": 1, "items": {"type": "string"},
+      "description": "Lines of an Observable JS expression that reuses the page's own cells and evaluates to {metrics: {id: value}, na?: {id: reason}, rows?: [...]}. build_groups.py writes it into the page as the `learningOutcome` cell. Helpers from js/learning.js are available as M (M.mean, M.share, M.ratio, ...)."
+    },
+    "code_map": {
+      "type": "object",
+      "description": "Optional: control name -> {r: variable, python: variable} when the scripts name a control differently.",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {"r": {"type": "string"}, "python": {"type": "string"}}
+      }
+    },
+    "next": {"type": "string", "pattern": "^[a-z0-9-]+$"}
+  },
+  "allOf": [
+    {"if": {"properties": {"mode": {"const": "TOY"}}}, "then": {"required": ["toy_scope"]}}
+  ],
+  "$defs": {
+    "text": {"type": "string", "minLength": 20, "maxLength": 700},
+    "short": {"type": "string", "minLength": 8, "maxLength": 240},
+    "choiceQuestion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["prompt", "choices", "correct_index", "feedback"],
+      "properties": {
+        "prompt": {"type": "string", "minLength": 20, "maxLength": 400},
+        "choices": {"type": "array", "minItems": 2, "maxItems": 4,
+                    "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+        "correct_index": {"type": "integer", "minimum": 0, "maximum": 3},
+        "feedback": {"type": "array", "minItems": 2, "maxItems": 4,
+                     "items": {"type": "string", "minLength": 20, "maxLength": 500}},
+        "try": {"type": "string", "maxLength": 200,
+                "description": "Prediction only: which scenarios to run before revealing, e.g. 'Run Baseline, then Stress.'"}
+      }
+    }
+  }
+}

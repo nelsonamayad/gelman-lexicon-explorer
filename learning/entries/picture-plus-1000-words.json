@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "slug": "picture-plus-1000-words",
+  "entry_order": 73,
+  "mode": "DECISION",
+  "limitation": "One scatterplot with a planted Simpson's paradox, and a caption written for it. The metrics describe the data and the display; no reader study was run on how people interpret the graph with and without words.",
+  "minutes": 3,
+  "at_a_glance": "A picture plus a thousand words beats two pictures or two thousand words. Graphs show patterns; words say what to look at, what the axes mean and why the pattern matters. Each needs the other.",
+  "practice_context": "A report shows a scatterplot of dose against outcome across three clinics with no caption beyond the axis labels, and readers conclude the drug is harmful.",
+  "objectives": [
+    "Predict how grouping and a caption change what a scatterplot appears to show.",
+    "Choose what the words accompanying a graph should say."
+  ],
+  "prediction": {
+    "prompt": "Look at the bare picture (Baseline). What does the pooled trend suggest about higher doses?",
+    "choices": [
+      "They go with worse outcomes",
+      "They go with better outcomes",
+      "They make no difference"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right, at first sight: the pooled cloud slopes down. Turn on the words and the colors show that within every clinic, higher doses go with better outcomes.",
+      "That is true within each clinic, but the bare picture doesn't show the clinics, and the pooled trend slopes down.",
+      "The pooled slope is clearly negative, about −0.9 per unit, so the bare picture suggests harm, not no effect."
+    ],
+    "try": "Run Baseline, then Contrast (the same picture with words), then Stress (no paradox)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Bare picture",
+      "values": {
+        "words": false,
+        "gap": 3,
+        "seed": 73
+      },
+      "note": "The page's defaults: a cloud of points from three clinics, no grouping, no caption."
+    },
+    {
+      "id": "contrast",
+      "label": "Picture plus words",
+      "values": {
+        "words": true,
+        "gap": 3,
+        "seed": 73
+      },
+      "note": "The same data with clinics colored, within-clinic lines and a caption that says what to see."
+    },
+    {
+      "id": "stress",
+      "label": "No paradox to explain",
+      "values": {
+        "words": true,
+        "gap": 0,
+        "seed": 73
+      },
+      "note": "The high-dose clinics' patients are no sicker: the pooled and within-clinic trends agree, so the words confirm what the picture already shows."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "pooled",
+      "label": "Pooled slope",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Slope of outcome on dose ignoring clinics: the dashed line."
+    },
+    {
+      "id": "within",
+      "label": "Within-clinic slope",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Average of the three clinics' own slopes; the true within-clinic slope is 1.2."
+    },
+    {
+      "id": "story",
+      "label": "What the display supports",
+      "unit": "text",
+      "origin": "User choice",
+      "definition": "The reading the current display invites."
+    }
+  ],
+  "explanation": "Clinics that give higher doses treat sicker patients, so across clinics, dose and outcome move in opposite directions even though within each clinic more dose means a better outcome. The bare picture shows only the pooled cloud; the words, through color, lines and a caption, show the grouping that resolves the paradox.",
+  "assumptions": [
+    "Three clinics, 60 patients each; higher-dose clinics give doses about 2.5 units higher.",
+    "Within each clinic, each unit of dose improves the outcome by 1.2.",
+    "Patients at higher-dose clinics are worse off by the chosen gap per clinic step.",
+    "No reader study: the 'story' metric is what the display shows, not what readers report."
+  ],
+  "boundary": "When there is no paradox (Stress), the words add confirmation and context rather than reversing the reading; they still say what to look at. And words can mislead as easily as clarify: a caption earns its place only if it describes what the data actually show.",
+  "takeaway": "Pair every graph with words that say what to see, and every argument with the graph that shows it.",
+  "question": {
+    "prompt": "You're preparing one figure for a report. Which caption does the most work?",
+    "choices": [
+      "Figure 3: Outcome versus dose for all 180 patients, with a fitted line and 95% confidence band.",
+      "Within each clinic, higher doses go with better outcomes; the pooled trend reverses because high-dose clinics treat sicker patients.",
+      "Figure 3: Scatterplot of patient outcomes against dose; see the methods section for details."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That lists the plot's ingredients and leaves readers to find the pattern, and here they would find the wrong one.",
+      "Right. The caption says what to see and why the pooled trend misleads, which is exactly what the picture alone can't do.",
+      "Pointing to the methods isn't a message; readers still don't know what to look at."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing up a key figure for a paper.",
+    "action": "Write the caption as a sentence stating the finding the figure shows, annotate the features it refers to directly on the graph, and in the text explain why the pattern matters and what alternative explanations you ruled out."
+  },
+  "simulation_type": "worked-example",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the slopes use the shared lm helper, unit-tested against R.",
+  "data": {
+    "description": "One row per patient (180 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (73).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "patient": "Patient number.",
+      "clinic": "Clinic A, B or C.",
+      "dose": "Dose.",
+      "outcome": "Outcome."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const within = lx.mean([\"Clinic A\", \"Clinic B\", \"Clinic C\"].map(g => { const d = simpson.filter(s => s.group === g); return lm(d.map(s => s.x), d.map(s => s.y)).b; }));",
+    "  const story = words ? \"Within clinics, more dose helps\" : overall.b < 0 ? \"Dose looks harmful\" : \"Dose looks helpful\";",
+    "  return {",
+    "    metrics: {pooled: overall.b, within, story},",
+    "    rows: simpson.map((d, i) => ({patient: i + 1, clinic: d.group, dose: lx.round(d.x, 4), outcome: lx.round(d.y, 4)}))",
+    "  };",
+    "}"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "slug": "statistical-chemotherapy",
+  "entry_order": 48,
+  "mode": "STAT",
+  "limitation": "The model treats the chemotherapy as one multiplier on every standard error. Real analytic changes (clustering, controls, estimators) can affect estimates as well as standard errors, and some are genuinely justified; the calculator shows only the arithmetic of the threshold.",
+  "minutes": 3,
+  "at_a_glance": "Jeremy Freese's term for an analytic change that slightly poisons your key result but pushes an inconvenient one, like a failed placebo test, above the 0.05 threshold. The evidence hasn't changed, only how much uncertainty is attributed to it.",
+  "practice_context": "A difference-in-differences study shows a significant pre-trend, and the authors switch to more conservative standard errors until it disappears, while the main effect stays significant.",
+  "objectives": [
+    "Predict how inflating all standard errors moves two p-values relative to the 0.05 threshold.",
+    "Recognize when a diagnostic passed only because the analysis was made noisier."
+  ],
+  "prediction": {
+    "prompt": "Start with no chemo (Contrast, c = 1), then raise the dose to c = 1.3 (Baseline). What happens to the two tests?",
+    "choices": [
+      "Both stay significant",
+      "The placebo test rises above 0.05 while the key result stays below",
+      "Both become non-significant"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "At c = 1.3 the placebo's z of 2.3 becomes 1.77, below 1.96, so it is no longer significant.",
+      "Right. Any c between 2.3/1.96 ≈ 1.17 and 3/1.96 ≈ 1.53 does this: the placebo passes and the key result survives, though nothing about the data has changed.",
+      "The key result's z of 3 becomes 2.31 at c = 1.3, still above 1.96; it takes a dose above about 1.53 to lose it."
+    ],
+    "try": "Run Contrast, then Baseline, then Stress (an overdose)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "A successful dose", "values": {"zKey": 3, "zPlacebo": 2.3, "dose": 1.3},
+     "note": "The page's defaults: standard errors multiplied by 1.3, enough to make the placebo test non-significant while the key result stays significant."},
+    {"id": "contrast", "label": "No treatment", "values": {"zKey": 3, "zPlacebo": 2.3, "dose": 1},
+     "note": "The original analysis: both the key result and the placebo test are significant, and the placebo failure is a warning about the design."},
+    {"id": "stress", "label": "An overdose", "values": {"zKey": 3, "zPlacebo": 2.3, "dose": 1.7},
+     "note": "Standard errors multiplied by 1.7: the placebo problem is gone, and so is the key result."}
+  ],
+  "metrics": [
+    {"id": "p_key", "label": "Key result p-value", "unit": "number", "digits": 4, "origin": "Analytical",
+     "definition": "Two-sided p-value of the key result after multiplying its standard error by c."},
+    {"id": "p_placebo", "label": "Placebo test p-value", "unit": "number", "digits": 4, "origin": "Analytical",
+     "definition": "Two-sided p-value of the placebo test after the same multiplier."},
+    {"id": "window", "label": "Doses that do the trick", "unit": "text", "origin": "Analytical",
+     "definition": "Range of c that makes the placebo non-significant while keeping the key result significant."},
+    {"id": "verdict", "label": "Outcome at this dose", "unit": "text", "origin": "Analytical",
+     "definition": "Which tests are on which side of 0.05."}
+  ],
+  "explanation": "Multiplying every standard error by c divides every z-statistic by c. A dose between z_placebo/1.96 and z_key/1.96 lifts the weaker result above the threshold while leaving the stronger one below it. The data and the estimates are unchanged; only the threshold's verdicts moved.",
+  "assumptions": [
+    "Both tests are two-sided z-tests.",
+    "The analytic change multiplies every standard error by the same factor c and leaves the estimates unchanged.",
+    "The placebo test should be null if the design is sound.",
+    "There is no randomness: the calculator is exact."
+  ],
+  "boundary": "Some standard-error adjustments are genuinely needed, such as clustering when observations are grouped; then the larger standard errors are the honest ones, and a placebo that becomes non-significant is no longer evidence of a problem. The tell-tale sign of chemotherapy is that the adjustment was chosen because of where it put the two p-values.",
+  "takeaway": "A diagnostic that passes only after the analysis was made noisier hasn't passed; judge adjustments on their own justification, not on what they do to the p-values.",
+  "question": {
+    "prompt": "A paper's placebo test became non-significant only after the authors switched to more conservative standard errors, which also weakened the main result. What is the right reading?",
+    "choices": [
+      "The placebo problem is solved, since the test is no longer significant.",
+      "The design is validated by the switch.",
+      "The evidence hasn't changed; the switch needs a justification of its own."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The placebo estimate is just as large as before; it now has a wider interval. Non-significance after added noise is not evidence of a null.",
+      "Validation would come from a placebo estimate near zero, not from an interval made wide enough to include zero.",
+      "Right. Both tests are now noisier; whether the new standard errors are correct has to be argued independently of where they put the p-values."
+    ]
+  },
+  "apply": {
+    "scenario": "Your difference-in-differences analysis shows a pre-trend with p = 0.02.",
+    "action": "Choose the standard-error method on its merits before looking at the placebo, report the pre-trend estimate and its interval rather than only its p-value, and treat a sizable pre-trend as a threat to the design whatever its significance."
+  },
+  "simulation_type": "analytic",
+  "validation_status": "runtime-tested",
+  "validation_note": "Exact p-values from the shared pValue helper, which is unit-tested against R; the browser test runs every scenario.",
+  "editorial_note": "The term is Jeremy Freese's.",
+  "data": {
+    "description": "Both p-values at a grid of doses (no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (48).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic'.",
+      "dose": "Standard-error multiplier c.",
+      "test": "Key result or placebo test.",
+      "p_value": "Two-sided p-value at that dose."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const pk = pValue(zKey, dose), pp = pValue(zPlacebo, dose);",
+    "  const lo = zPlacebo / 1.96, hi = zKey / 1.96;",
+    "  return {",
+    "    metrics: {",
+    "      p_key: pk, p_placebo: pp,",
+    "      window: lo < hi ? `c from ${lo.toFixed(2)} to ${hi.toFixed(2)}` : \"None: the placebo is as strong as the key result\",",
+    "      verdict: pk < 0.05 && pp >= 0.05 ? \"Key significant, placebo not\" : pk < 0.05 ? \"Both significant\" : pp < 0.05 ? \"Only the placebo significant\" : \"Neither significant\"",
+    "    },",
+    "    rows: chemo.map(d => ({dose: d.c, test: d.test, p_value: lx.round(d.p, 6)}))",
+    "  };",
+    "}"
+  ]
+}

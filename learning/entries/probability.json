@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "probability",
+  "entry_order": 113,
+  "mode": "STAT",
+  "limitation": "A single biased coin, where frequency, Bayesian belief and symmetry are easy to compare. The interpretations come apart more seriously in one-off events and when the model is wrong, which a coin can't show.",
+  "minutes": 3,
+  "at_a_glance": "Probability is a mathematical concept with no single correct foundation. Frequency, degree of belief and symmetry are different routes to the same number; they agree in well-behaved problems and come apart in small samples and one-off events.",
+  "practice_context": "Two colleagues argue about whether a 30% forecast means a long-run frequency or a degree of belief, while the forecast itself goes unchecked.",
+  "objectives": [
+    "Predict when the frequency and Bayesian readings of a coin's probability agree and when they differ.",
+    "Choose the interpretation of probability that fits a given problem."
+  ],
+  "prediction": {
+    "prompt": "After only 10 flips of a coin with true probability 0.3 (Contrast), how do the running frequency and the Bayesian posterior mean compare?",
+    "choices": [
+      "They are identical, as after 200 flips",
+      "The posterior is further from 0.5 than the frequency",
+      "They differ: the uniform prior pulls the posterior toward 0.5"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "After 200 flips the prior's influence is negligible; after 10 it isn't, so the two readings differ.",
+      "The uniform prior acts like one extra head and one extra tail, which pulls the posterior toward 0.5, not away from it.",
+      "Right. With 2 heads in 10 flips, the frequency says 0.20 and the posterior mean 0.25; with little data, the prior still matters."
+    ],
+    "try": "Run Baseline, then Contrast (10 flips), then Stress (a coin that lands heads 95% of the time, 10 flips)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "200 flips, p = 0.3", "values": {"p": 0.3, "flips": 200, "seed": 10},
+     "note": "The page's defaults: after 200 flips, frequency and posterior agree closely and exclude 0.5."},
+    {"id": "contrast", "label": "10 flips, p = 0.3", "values": {"p": 0.3, "flips": 10, "seed": 10},
+     "note": "Few flips: the frequency and the posterior differ, and the 90% band is wide."},
+    {"id": "stress", "label": "10 flips, p = 0.95", "values": {"p": 0.95, "flips": 10, "seed": 10},
+     "note": "An extreme coin and few flips: both readings fall short of 0.95, and the uniform prior pulls the posterior further toward 0.5 than the frequency."}
+  ],
+  "metrics": [
+    {"id": "freq", "label": "Running frequency", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Share of heads in all flips so far."},
+    {"id": "post", "label": "Posterior mean", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Mean of the Beta posterior from a uniform prior."},
+    {"id": "band", "label": "90% posterior band", "unit": "text", "origin": "Monte Carlo",
+     "definition": "Posterior mean ± 1.645 posterior sd, clipped to [0, 1]."},
+    {"id": "half", "label": "Band includes 0.5?", "unit": "text", "origin": "Monte Carlo",
+     "definition": "Whether the symmetry argument's value is still plausible after the flips."}
+  ],
+  "explanation": "The running frequency is the long-run reading in miniature; the posterior is the degree-of-belief reading, starting from a uniform prior; and 0.5 is the symmetry reading before any data. With many flips, the data dominate and the first two converge on the truth. With few flips, the prior still matters, the frequency is erratic, and symmetry remains plausible, so the readings genuinely differ.",
+  "assumptions": [
+    "Independent flips with a fixed probability of heads.",
+    "A uniform Beta(1, 1) prior.",
+    "The 90% band is a normal approximation to the Beta posterior."
+  ],
+  "boundary": "For one-off events, such as an election, there's no long run to count, and the frequency reading strains; for physical systems like dice, symmetry is compelling. In practice you mix them: a forecast stated as belief is checked by its frequency calibration.",
+  "takeaway": "Use whichever reading of probability fits the problem, and check it by the others; no single foundation is needed to use probability well.",
+  "question": {
+    "prompt": "A forecaster says a candidate has a 30% chance of winning a one-off election. How can that number be checked?",
+    "choices": [
+      "It can't: there's no long run of identical elections.",
+      "By whether the candidate wins.",
+      "By calibration across many forecasts: events given 30% should happen about 30% of the time."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The single event has no long run, but the forecaster's many forecasts do; that's where a frequency check applies.",
+      "One outcome can't confirm or refute a 30% forecast: 30% events happen often.",
+      "Right. The forecast is a statement of belief, checked by a frequency property of many such statements."
+    ]
+  },
+  "apply": {
+    "scenario": "You're evaluating a model that outputs probabilities, such as risk scores.",
+    "action": "Check calibration (group predictions into bins and compare each bin's average prediction with the observed frequency), whatever interpretation the model's authors had in mind."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the Beta posterior moments are closed-form.",
+  "data": {
+    "description": "Running frequency and posterior after each flip.",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (113).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "flip": "Flip number.",
+      "frequency": "Share of heads so far.",
+      "posterior_mean": "Posterior mean of the probability of heads.",
+      "band_low": "Lower end of the 90% band.",
+      "band_high": "Upper end of the 90% band."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const last = coin.at(-1);",
+    "  return {",
+    "    metrics: {freq: last.freq, post: last.post, band: `${last.lo.toFixed(2)}–${last.hi.toFixed(2)}`, half: last.lo <= 0.5 && last.hi >= 0.5 ? \"Yes\" : \"No\"},",
+    "    rows: coin.map(d => ({flip: d.n, frequency: lx.round(d.freq, 5), posterior_mean: lx.round(d.post, 5), band_low: lx.round(d.lo, 5), band_high: lx.round(d.hi, 5)}))",
+    "  };",
+    "}"
+  ]
+}

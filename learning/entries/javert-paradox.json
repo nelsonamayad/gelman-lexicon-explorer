@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "slug": "javert-paradox",
+  "entry_order": 71,
+  "mode": "TOY",
+  "toy_scope": "real critics, authors or journals",
+  "limitation": "The two curves are invented to express Gelman's argument; they are not estimated from any data on corrections or reputations. The model ignores whether the critique is right, who the critic is and how the journal's correction procedure works, all of which matter in practice.",
+  "minutes": 3,
+  "at_a_glance": "Point out an error in published work once and you'll probably be ignored; keep pushing until it's fixed and you'll be seen as an obsessive Javert. Gelman's paradox is that no level of effort may be both effective and respectable.",
+  "practice_context": "A graduate student finds impossible numbers in a well-known paper and has to decide how hard to push the authors and the journal.",
+  "objectives": [
+    "Predict how, in the toy model, persistence trades the chance of a correction against the risk of being seen as obsessive.",
+    "Identify which institutional change in the model, faster response or more tolerance, opens room for criticism that is both effective and respectable."
+  ],
+  "prediction": {
+    "prompt": "In the Baseline toy model, compare a critic who pushes twice with one who pushes ten times. What happens to the chance of a correction and to the chance the critic is seen as a Javert?",
+    "choices": [
+      "Correction becomes likely and the critic's reputation stays safe",
+      "Correction becomes likely, but the critic is almost certainly seen as a Javert",
+      "Neither changes much: persistence makes little difference"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "In this toy model the obsessive label switches on around four pushes, well before ten. By the time correction is likely, the critic's reputation has already paid.",
+      "After two pushes the model gives about a 6% chance of correction and a 12% chance of the Javert label; after ten, about 78% and nearly 100%. Effectiveness and reputation pull in opposite directions.",
+      "Persistence matters a lot in this model: the correction curve rises steeply after a few pushes and the Javert curve rises even sooner."
+    ],
+    "try": "Read the two curves at 2 and 10 pushes in Baseline, then run Contrast and Stress and look for a green window."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Slow authors", "values": {"responsiveness": 0.06, "tolerance": 4},
+     "note": "The page's defaults: authors respond slowly and the community tolerates about four pushes. No level of persistence is both effective and respectable."},
+    {"id": "contrast", "label": "Tolerant community", "values": {"responsiveness": 0.06, "tolerance": 10},
+     "note": "Authors are just as slow, but the community tolerates about ten pushes before calling the critic obsessive. A narrow window opens."},
+    {"id": "stress", "label": "Responsive journal", "values": {"responsiveness": 0.4, "tolerance": 4},
+     "note": "A correction channel that responds to well-founded criticism: correction becomes likely after about three pushes, before the critic looks obsessive. The paradox goes away."}
+  ],
+  "metrics": [
+    {"id": "corrected_2", "label": "Correction after 2 pushes", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Model probability that the error gets corrected after two pushes."},
+    {"id": "corrected_10", "label": "Correction after 10 pushes", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Model probability that the error gets corrected after ten pushes."},
+    {"id": "javert_10", "label": "Seen as a Javert after 10 pushes", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Model probability that the critic is seen as obsessive after ten pushes."},
+    {"id": "window", "label": "Effective and respectable", "unit": "text", "origin": "Toy-model output",
+     "definition": "Numbers of pushes with more than a 50% chance of correction and less than a 50% chance of the Javert label."}
+  ],
+  "explanation": "In the model, correction needs many pushes because authors ignore criticism until it becomes unavoidable: its probability grows with the square of persistence. The obsessive label switches on once persistence passes the community's tolerance. When that threshold comes before the correction probability has risen, every level of effort is either ineffective or disreputable.",
+  "assumptions": [
+    "Correction probability is 1 − exp(−r·e²/4) after e pushes, so early pushes are mostly ignored.",
+    "The chance of being seen as obsessive follows a logistic curve centered at the community's tolerance.",
+    "Both curves depend only on the number of pushes, not on whether the critique is right.",
+    "Every number is hypothetical; nothing here is estimated from data."
+  ],
+  "boundary": "The paradox depends on the settings. If journals and authors respond to well-founded criticism (Stress), correction becomes likely after about three pushes, before the critic looks obsessive. A more tolerant community (Contrast) opens a window too. In the model the dilemma describes an institutional setting, not an immutable law.",
+  "takeaway": "In this toy model the dilemma comes from slow institutional response, not from critics; making correction responsive to the first well-founded critique removes it.",
+  "question": {
+    "prompt": "In this toy model, which change creates a level of persistence that is both effective and not seen as obsessive?",
+    "choices": [
+      "Critics pushing harder and more often",
+      "Authors and journals responding sooner to each well-founded push",
+      "Nothing: the paradox is built into the model and no setting removes it"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Pushing harder moves the critic along the same two curves; it doesn't change them. More pushes raise the chance of correction and the Javert risk together.",
+      "Right. Higher responsiveness lifts the correction curve, so correction becomes likely before persistence crosses the community's tolerance. That is the Stress scenario.",
+      "The Contrast and Stress scenarios both open a window. The paradox holds for some settings of the model, not all, which is why it says something about institutions rather than about critics."
+    ]
+  },
+  "apply": {
+    "scenario": "You have found a coding error that changes a published paper's main estimate, and your polite email to the authors has gone unanswered for a month.",
+    "action": "Write an escalation ladder before you act: document the evidence with a reproducible check, set a response deadline, then use the journal's formal correction procedure, and go public only after that, keeping every step about the evidence rather than the authors."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "reference-tested",
+  "validation_note": "A deterministic calculator; the reference tests check that the page's curves follow the model's formulas. The curves are our own illustration of the aphorism, so there is nothing external to validate them against.",
+  "data": {
+    "description": "Model output, one row per persistence level from 0 to 20 pushes (21 rows, no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (71).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic': the model has no random numbers.",
+      "pushes": "Number of pushes (persistence).",
+      "p_corrected": "Model probability that the error gets corrected.",
+      "p_javert": "Model probability that the critic is seen as obsessive."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const at = e => javert.find(d => d.e === e);",
+    "  const sweet = javert.filter(d => d.corrected > 0.5 && d.obsessive < 0.5);",
+    "  return {",
+    "    metrics: {",
+    "      corrected_2: at(2).corrected,",
+    "      corrected_10: at(10).corrected,",
+    "      javert_10: at(10).obsessive,",
+    "      window: sweet.length ? (sweet.length === 1 ? `${sweet[0].e} pushes` : `${sweet[0].e} to ${sweet.at(-1).e} pushes`) : \"None\"",
+    "    },",
+    "    rows: javert.map(d => ({pushes: d.e, p_corrected: lx.round(d.corrected, 5), p_javert: lx.round(d.obsessive, 5)}))",
+    "  };",
+    "}"
+  ]
+}

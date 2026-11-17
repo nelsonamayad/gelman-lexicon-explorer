@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "usa-today-fallacy",
+  "entry_order": 15,
+  "mode": "STAT",
+  "limitation": "The outcome is simulated so that it depends on state size by a chosen amount; real outcomes may relate to size more weakly or not at all. The populations are real, approximately.",
+  "minutes": 3,
+  "at_a_glance": "Counting every state equally answers a question about states, not people. When the outcome is related to population size, an average over states can be far from the average over people.",
+  "practice_context": "A news graphic reports that 30 of 50 states saw rising unemployment, and readers take it to mean that most Americans did.",
+  "objectives": [
+    "Predict how the average over states and the average over people diverge when an outcome is related to state size.",
+    "Choose the weighting that matches the question: places or people."
+  ],
+  "prediction": {
+    "prompt": "Make the outcome fall with population (Stress). How will the average across states compare with the average across people?",
+    "choices": [
+      "The state average will still be below the people average",
+      "The state average will now be above the people average",
+      "They will be equal, since the outcome no longer rises with size"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The direction of the gap follows the direction of the relationship. When small states have higher values, the unweighted average, which over-counts small states, is pulled up.",
+      "Right. Small states now have higher values, and counting each state equally gives them most of the weight, so the state average sits above the people average.",
+      "The averages agree only when the outcome is unrelated to size. A negative relationship is still a relationship; the gap just flips sign."
+    ],
+    "try": "Run Baseline, then Contrast (no relationship), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Outcome rises with size", "values": {"sizeCorr": 6, "seed": 15},
+     "note": "The page's defaults: the outcome rises with log population, as many urban outcomes do."},
+    {"id": "contrast", "label": "Unrelated to size", "values": {"sizeCorr": 0, "seed": 15},
+     "note": "The outcome has nothing to do with state size: the two averages agree up to noise."},
+    {"id": "stress", "label": "Outcome falls with size", "values": {"sizeCorr": -6, "seed": 15},
+     "note": "Small states have higher values: the gap between the averages reverses."}
+  ],
+  "metrics": [
+    {"id": "avg_states", "label": "Average across states", "unit": "number", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Unweighted mean of the 50 state values: every state counts once."},
+    {"id": "avg_people", "label": "Average across people", "unit": "number", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Population-weighted mean: every person counts once."},
+    {"id": "gap", "label": "States minus people", "unit": "number", "digits": 1, "origin": "Monte Carlo",
+     "definition": "How far the state average is from the people average."},
+    {"id": "big4", "label": "Population in the 4 largest states", "unit": "percent", "origin": "Analytical",
+     "definition": "Share of the population living in California, Texas, Florida and New York, which get 4 of 50 votes in a state average."}
+  ],
+  "explanation": "An unweighted average gives Wyoming the same weight as California. When the outcome is related to population size, as many urban–rural outcomes are, the average over states tilts toward the many small states and away from where most people live.",
+  "assumptions": [
+    "Populations are approximate 2020 census figures.",
+    "The outcome is simulated as 50 plus the chosen slope times log population, plus noise with sd 4.",
+    "The question of interest is about people unless stated otherwise.",
+    "Each state's value is known exactly; there is no sampling error."
+  ],
+  "boundary": "If the outcome is unrelated to state size (Contrast), the two averages agree up to noise. And if the question really is about states as units, such as how many states have passed a law, the unweighted count is the right answer; the fallacy is answering a people question with a states average.",
+  "takeaway": "Before averaging over places, ask whether the question is about places or people, and weight accordingly.",
+  "question": {
+    "prompt": "A report says that the average state saw unemployment rise by 2 points. Which question does that number answer?",
+    "choices": [
+      "How much unemployment rose for the typical American.",
+      "How much unemployment rose nationally.",
+      "What happened in a typical state, counting Wyoming and California equally."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The typical American lives in a large state, which gets the same weight as a small one in a state average. For people, weight by population.",
+      "The national rate weights each state by its labor force. The unweighted state average can differ from it by a lot.",
+      "Right. An unweighted average across states describes states. It answers a question about people only if the outcome is unrelated to state size."
+    ]
+  },
+  "apply": {
+    "scenario": "You're summarizing a county-level public-health indicator for a national report.",
+    "action": "Decide first whether the question is about counties or people. If people, weight by population, size map symbols by population rather than area, and report both averages when readers might confuse them."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. Both averages are direct weighted sums.",
+  "data": {
+    "description": "One row per state (50 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (15).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "state": "State name.",
+      "population_millions": "Approximate 2020 population, in millions.",
+      "value": "Simulated outcome."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const total = lx.sum(usa.map(d => d.pop));",
+    "  const big4 = lx.sum(usa.slice().sort((a, b) => b.pop - a.pop).slice(0, 4).map(d => d.pop)) / total;",
+    "  return {",
+    "    metrics: {avg_states: summary.states, avg_people: summary.people, gap: summary.states - summary.people, big4},",
+    "    rows: usa.map(d => ({state: d.state, population_millions: d.pop, value: lx.round(d.value, 3)}))",
+    "  };",
+    "}"
+  ]
+}

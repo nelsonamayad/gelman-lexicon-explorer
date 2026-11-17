@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "slug": "pinocchio-principle",
+  "entry_order": 31,
+  "mode": "STAT",
+  "limitation": "The simulation shows only the prior that parameter expansion induces, not the improvement in the Gibbs sampler that motivated it; that part is described, not demonstrated.",
+  "minutes": 4,
+  "at_a_glance": "A model feature added purely for computation can take on a life of its own. Gelman's example: a redundant parameter added to fix a Gibbs sampler implies a half-t prior on the group-level scale, which became a recommended default.",
+  "practice_context": "You reparameterize a hierarchical model to help the sampler, and notice that the new parameterization implies a different prior on the group-level standard deviation.",
+  "objectives": [
+    "Interpret the prior on τ that a computational reparameterization implies.",
+    "Predict how the implied prior's tail changes with its degrees of freedom."
+  ],
+  "prediction": {
+    "prompt": "Raise ν from 1 to 30 (Contrast), keeping A = 2.5. What happens to the implied prior's upper tail?",
+    "choices": [
+      "It gets heavier, putting more weight on very large τ",
+      "It stays the same, since the scale A hasn't changed",
+      "It gets much lighter, approaching a half-normal"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "More degrees of freedom make a t distribution more normal, which means lighter tails, not heavier ones.",
+      "ν controls the tail: the half-Cauchy (ν = 1) has a very heavy one, and it thins quickly as ν grows.",
+      "Right. With ν = 30, σ_η is close to 1, so τ is close to |α|, a half-normal with scale A. The 95th percentile falls from about 32 to about 5."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress, and compare the histogram's tail with the red curve."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Half-Cauchy",
+      "values": {
+        "A": 2.5,
+        "nu": 1,
+        "seed": 31
+      },
+      "note": "The page's defaults: ν = 1 and scale 2.5, so the implied prior on τ is a half-Cauchy with a very heavy tail."
+    },
+    {
+      "id": "contrast",
+      "label": "Nearly half-normal",
+      "values": {
+        "A": 2.5,
+        "nu": 30,
+        "seed": 31
+      },
+      "note": "ν = 30: the implied prior is close to a half-normal with scale 2.5, with a light tail."
+    },
+    {
+      "id": "stress",
+      "label": "Narrow half-Cauchy",
+      "values": {
+        "A": 0.5,
+        "nu": 1,
+        "seed": 31
+      },
+      "note": "Scale 0.5: the same heavy-tailed shape, concentrated near zero, a prior that says group-level variation is probably small but could be large."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "median_sim",
+      "label": "Median τ, simulated",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Median of the 20,000 draws of τ = |α|·σ_η."
+    },
+    {
+      "id": "median_theory",
+      "label": "Median τ, half-t theory",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Analytical",
+      "definition": "Median of a half-t distribution with ν degrees of freedom and scale A: A times the 75th percentile of a t distribution."
+    },
+    {
+      "id": "q95",
+      "label": "95th percentile of τ",
+      "unit": "number",
+      "digits": 1,
+      "origin": "Monte Carlo",
+      "definition": "The value below which 95% of the simulated τ fall: a measure of the tail."
+    },
+    {
+      "id": "tail10",
+      "label": "Prior chance τ > 10",
+      "unit": "percent",
+      "digits": 1,
+      "origin": "Monte Carlo",
+      "definition": "Share of simulated τ above 10."
+    }
+  ],
+  "explanation": "Writing θ_j = μ + α η_j splits the group-level scale into two pieces that the sampler can move separately, which helps it escape the region near τ = 0. The price is a prior on each piece; their product gives a prior on τ, and that product happens to be a half-t distribution, a heavy-tailed family that turned out to be a good default.",
+  "assumptions": [
+    "α ~ N(0, A²), and σ_η² is scaled inverse-χ² with ν degrees of freedom and scale 1.",
+    "τ = |α|·σ_η.",
+    "20,000 draws; the red curve is the half-t density with ν degrees of freedom and scale A.",
+    "Only the prior is simulated: no data and no sampler are involved."
+  ],
+  "boundary": "The computational parameters themselves, α and σ_η, are not separately identified and mean nothing on their own: only their product τ does. Reading α as a scientific quantity would be the Pinocchio story gone wrong. And as ν grows (Contrast), the family loses the heavy tail that made the half-Cauchy attractive as a default.",
+  "takeaway": "Check what a computational device implies about the model: sometimes it is a better model.",
+  "question": {
+    "prompt": "Parameter expansion adds a redundant multiplier α to speed up a Gibbs sampler. Why does Gelman count it as an example of the Pinocchio principle?",
+    "choices": [
+      "The trick implied a half-t family of priors for τ that is useful in its own right.",
+      "It shows that computational tricks never change what a model means.",
+      "It means α should be interpreted and reported as a scientific parameter."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The device was meant only to help computation, but the prior it induces on τ became a recommended family for hierarchical scale parameters.",
+      "The reparameterization leaves the likelihood unchanged, but in a Bayesian model it changes the natural family of priors, which is the point.",
+      "α is not identified on its own; only τ = |α|·σ_η is. What comes to life is the implied prior on τ, not α as a quantity."
+    ]
+  },
+  "apply": {
+    "scenario": "You switch your Stan model to a non-centered parameterization to get rid of divergences.",
+    "action": "Simulate from the priors alone to see what prior the new parameterization implies on the scale parameters, compare it with the prior you meant to use, and state the implied prior in the paper."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The simulated median is compared on the page with the half-t median computed from the Student-t distribution function; the browser test runs every scenario.",
+  "data": {
+    "description": "The first 2,000 of the 20,000 simulated draws of τ.",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (31).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "draw": "Draw number.",
+      "tau": "Simulated τ = |α|·σ_η."
+    }
+  },
+  "outcome": [
+    "{",
+    "  let lo = 0, hi = 50;",
+    "  for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (lx.pt(m, nu) < 0.75) lo = m; else hi = m; }",
+    "  return {",
+    "    metrics: {median_sim: lx.median(taus), median_theory: A * (lo + hi) / 2, q95: cap, tail10: lx.share(taus, t => t > 10)},",
+    "    rows: taus.slice(0, 2000).map((t, i) => ({draw: i + 1, tau: lx.round(t, 5)}))",
+    "  };",
+    "}"
+  ]
+}

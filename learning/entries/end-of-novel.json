@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "end-of-novel",
+  "entry_order": 131,
+  "mode": "TOY",
+  "toy_scope": "how long any real project should take or how real insight accumulates",
+  "limitation": "A toy model, our own: the analysis's value grows with diminishing returns and delay costs a fixed amount per week. It shows why there is a best time to stop exploring, not when that time is for any project.",
+  "minutes": 3,
+  "at_a_glance": "End of novel, beginning of job (John Clute): the point at which you decide to stop thinking and start finishing. Every project has it; exploring too long means it never ships, and stopping too soon means polishing an analysis that wasn't thought through.",
+  "practice_context": "Six months into an analysis, a researcher keeps adding models and robustness checks, and the paper that a policy decision is waiting on still isn't written.",
+  "objectives": [
+    "Predict, in the toy model, how the cost of delay and the pace of insight move the best time to switch from exploring to finishing.",
+    "Decide when to stop exploring and start finishing a project."
+  ],
+  "prediction": {
+    "prompt": "Quadruple the cost of delay, from 2 to 8 per week (Contrast). When should you switch to finishing?",
+    "choices": [
+      "At the same time: cost doesn't change the value of thinking",
+      "Much sooner: after about 4 weeks instead of about 13",
+      "Later: higher stakes justify more thinking"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The value of thinking is the same, but each week now costs four times as much, so it stops paying off much earlier.",
+      "Right. t* = τ ln(100/(cτ)) falls from about 12.7 to about 4.4 weeks; you stop at about half the analysis's potential, because the rest isn't worth the wait.",
+      "Costlier delay makes each extra week of thinking harder to justify, not easier."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (slow insight and costly delay)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Moderate pace, cheap delay", "values": {"tau": 6, "cost": 2},
+     "note": "The page's defaults: insight accumulates on a 6-week scale, and delay costs 2 a week."},
+    {"id": "contrast", "label": "Expensive delay", "values": {"tau": 6, "cost": 8},
+     "note": "A decision is waiting: delay costs 8 a week, so finishing starts much sooner."},
+    {"id": "stress", "label": "Slow insight, costly delay", "values": {"tau": 20, "cost": 6},
+     "note": "Insight comes slowly and delay is expensive: no amount of thinking repays its cost, so in this model the project isn't worth starting."}
+  ],
+  "metrics": [
+    {"id": "t_star", "label": "When to switch", "unit": "number", "digits": 1, "suffix": "weeks", "origin": "Toy-model output",
+     "definition": "t* = τ ln(100/(cτ)), or 0 when that is negative: the thinking time that maximizes net value."},
+    {"id": "reached", "label": "Potential reached at the switch", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of the analysis's maximum value reached by the switch."},
+    {"id": "net", "label": "Net value at the switch", "unit": "number", "digits": 1, "origin": "Toy-model output",
+     "definition": "Value of the analysis minus the cost of delay, at the switch (maximum value 100)."}
+  ],
+  "explanation": "Each extra week of thinking adds less value than the last, since insight has diminishing returns, while each week costs the same. The best time to switch is when the value of one more week of thinking falls to the cost of a week, at t* = τ ln(100/(cτ)). Expensive delay brings that point sooner. Slow insight means stopping further short of the analysis's potential and, unless delay is costly, thinking longer first.",
+  "assumptions": [
+    "Value grows as 100(1 − e^(−t/τ)) with thinking time t.",
+    "Delay costs c per week.",
+    "There is no randomness; every number is hypothetical."
+  ],
+  "boundary": "When insight is slow and delay costly (Stress), the model says don't start, which in practice means rethinking the project rather than abandoning thought. Real projects aren't smooth: a single new idea can change the value curve, which is one reason to set the switch point explicitly and revisit it.",
+  "takeaway": "Decide in advance when you'll stop exploring: the last few improvements rarely justify the delay, especially when someone is waiting.",
+  "question": {
+    "prompt": "Your analysis has been improving more and more slowly for weeks, and a decision depends on it. What does the entry suggest?",
+    "choices": [
+      "Keep exploring until no further improvement is possible.",
+      "Stop thinking and start finishing: write up what you have, tie up loose ends and ship it.",
+      "Start over with a new approach."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With diminishing returns and a waiting decision, the last improvements cost more in delay than they add.",
+      "Right. When further thinking pays off slowly and delay is costly, it's the end of the novel and the beginning of the job.",
+      "Starting over resets the value to zero and adds more delay."
+    ]
+  },
+  "apply": {
+    "scenario": "You're planning an analysis project.",
+    "action": "Set a date to switch from exploring to finishing, based on when the results are needed and how quickly the analysis is improving, and keep a list of further ideas for a follow-up rather than adding them now."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "reference-tested",
+  "validation_note": "The browser reference test checks the stopping time against its closed form at two settings.",
+  "outcome": [
+    "{",
+    "  const V = 100 * (1 - Math.exp(-tStar / tau));",
+    "  return {metrics: {t_star: tStar, reached: V / 100, net: V - cost * tStar}};",
+    "}"
+  ]
+}

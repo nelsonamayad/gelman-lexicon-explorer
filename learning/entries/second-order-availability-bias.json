@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "slug": "second-order-availability-bias",
+  "entry_order": 16,
+  "mode": "STAT",
+  "limitation": "A stylized nation in which slopes vary smoothly with state wealth, loosely modeled on Gelman's income-and-voting findings; the numbers are not estimates for any real state.",
+  "minutes": 3,
+  "at_a_glance": "The ordinary availability bias misjudges how common something is from what comes to mind. The second-order version assumes that a correlation seen among the people around you holds in the whole population, when your circle is a selected slice of it.",
+  "practice_context": "A journalist in a wealthy coastal city notices that rich acquaintances vote Democratic and writes that rich Americans vote Democratic.",
+  "objectives": [
+    "Predict how the correlation in one local context differs from the population correlation when relationships vary by context.",
+    "Identify when local experience is a reasonable guide to a population relationship."
+  ],
+  "prediction": {
+    "prompt": "Move from a rich state (Baseline, state 38) to a poor one (Contrast, state 3). How will the income slope among your acquaintances compare with the national slope?",
+    "choices": [
+      "Flatter than the national slope",
+      "About the same as the national slope",
+      "Steeper than the national slope"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That was Baseline: in a rich state income barely matters locally. In a poor state the local slope is the steepest in the country.",
+      "Local and national slopes agree only in a few states. Poor states have the steepest income gradient in the model, much steeper than the national average.",
+      "Right. In the model, slopes are steep in poor states and nearly flat in rich ones, and the national slope also mixes in the between-state pattern. Someone in a poor state sees a steeper gradient than the nation's."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a state whose slope happens to match)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "You live in a rich state",
+      "values": {
+        "myState": 38,
+        "seed": 16
+      },
+      "note": "The page's defaults: your 200 acquaintances live in the third-richest state, where income barely predicts the vote."
+    },
+    {
+      "id": "contrast",
+      "label": "You live in a poor state",
+      "values": {
+        "myState": 3,
+        "seed": 16
+      },
+      "note": "Your acquaintances live in one of the poorest states, where income strongly predicts voting Republican."
+    },
+    {
+      "id": "stress",
+      "label": "A state that happens to match",
+      "values": {
+        "myState": 27,
+        "seed": 16
+      },
+      "note": "State 27, a little richer than average, where the local slope happens to land near the national one: here your experience would not mislead much."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "slope_mine",
+      "label": "Slope among your acquaintances",
+      "unit": "number",
+      "digits": 3,
+      "origin": "Monte Carlo",
+      "definition": "Change in the share voting Republican per standard deviation of income, fitted to your 200 acquaintances."
+    },
+    {
+      "id": "slope_nation",
+      "label": "Slope in the whole country",
+      "unit": "number",
+      "digits": 3,
+      "origin": "Monte Carlo",
+      "definition": "The same slope fitted to all 16,000 simulated voters."
+    },
+    {
+      "id": "gap",
+      "label": "Yours minus the nation's",
+      "unit": "number",
+      "digits": 3,
+      "origin": "Monte Carlo",
+      "definition": "How far your local slope is from the national one."
+    }
+  ],
+  "explanation": "Your acquaintances come from one context, so you learn that context's slope. The national relationship averages slopes that differ from state to state and also mixes in the differences between states, so it can be steeper, flatter or even reversed compared with what you see locally.",
+  "assumptions": [
+    "Forty states, each with its own slope of voting Republican on income: steep in poor states, nearly flat in rich ones.",
+    "Richer states lean Democratic overall.",
+    "Your acquaintances are 200 people sampled at random within your own state.",
+    "The national slope is fitted to all 16,000 simulated voters."
+  ],
+  "boundary": "In a few states the local slope happens to match the national one (Stress), so the bias comes from relying on one context, not from every context being misleading. Note that the national slope is flatter than most states' own slopes, because richer states lean Democratic: the between-state pattern pulls against the within-state one. A sample drawn across contexts removes the problem.",
+  "takeaway": "A correlation in your own circle is a fact about your circle; a population mixes contexts with different relationships.",
+  "question": {
+    "prompt": "Your colleagues, all urban professionals, find that education and support for a policy are unrelated among themselves. What can you conclude about the national relationship?",
+    "choices": [
+      "Little: your circle's slope may differ from the nation's.",
+      "It's probably near zero too, since colleagues are a decent sample.",
+      "It must be negative, since local and national patterns reverse."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Your colleagues are selected on education, place and occupation, the kinds of variables that change how other variables relate. The national relationship has to be measured across contexts.",
+      "Colleagues are a convenience sample from one context. Within a narrow slice of education and place, a relationship that is strong nationally can look flat.",
+      "Reversal is possible but not guaranteed; in the Stress scenario local and national slopes nearly agree. The point is that one context can't tell you which."
+    ]
+  },
+  "apply": {
+    "scenario": "Your lab's pilot data, all from one university's students, show no link between sleep and test scores.",
+    "action": "Treat the result as a statement about that context, list how your participants differ from the target population, and before generalizing, collect or borrow data from other contexts and check whether the relationship varies."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the slopes use the shared lm helper, which is unit-tested against R in tests/stats.test.mjs.",
+  "data": {
+    "description": "One row per acquaintance in your state (200 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (16).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "person": "Acquaintance number.",
+      "state": "Your state (1 = poorest, 40 = richest).",
+      "income": "Standardized income.",
+      "votes_republican": "1 if the person votes Republican, 0 otherwise."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {slope_mine: fits.mine, slope_nation: fits.nation, gap: fits.mine - fits.nation},",
+    "  rows: mine.map((d, i) => ({person: i + 1, state: d.state, income: lx.round(d.inc, 4), votes_republican: d.vote}))",
+    "})"
+  ]
+}

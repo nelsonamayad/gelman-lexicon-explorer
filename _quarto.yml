@@ -6,10 +6,17 @@ project:
     - "**/*.qmd"
   resources:
     - js/stats.js
+    # The guided-lesson controller (imported by every entry page) and the
+    # entry inventory that the "Your progress" page lists.
+    - js/learning.js
+    - learning/inventory.json
     - assets/
     # The R and Python scripts, fetched by the "Run in your browser" buttons
     # (_sim-tools.html).
     - sims/
+    # The advanced applications: reproducible base-R mini-studies linked
+    # from some entries' "Try it in research" section.
+    - learning/applications/
   # Removes the ES6 polyfill script Quarto adds next to MathJax.
   post-render: scripts/post_render.py
 
@@ -57,6 +64,9 @@ website:
       - href: index.qmd
         text: Browse all
         icon: grid-3x3-gap
+      - href: problems.qmd
+        text: Problems
+        icon: question-circle
       - text: Themes
         icon: collection
         menu:
@@ -100,6 +110,10 @@ website:
           - href: tours/bayesian-beginners.qmd
             text: For Bayesian beginners
             icon: diagram-3
+          - text: "---"
+          - href: progress.qmd
+            text: Your progress
+            icon: check2-circle
       - href: random.qmd
         text: Random entry
         icon: shuffle
@@ -152,11 +166,16 @@ format:
     html-math-method:
       method: mathjax
       url: "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"
-    include-in-header: _analytics.html
+    include-in-header:
+      # An in-memory localStorage stand-in when the browser blocks storage.
+      - _storage.html
+      - _analytics.html
     include-after-body:
       - _a11y.html
       # Reset, CSV download and run-in-browser buttons for each simulation.
       - _sim-tools.html
+      # Learning progress on tour pages, the progress page and the home page.
+      - _learning.html
     toc: true
     toc-title: "On this page"
     code-fold: true

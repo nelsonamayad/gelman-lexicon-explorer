@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "slug": "alabama-first",
+  "entry_order": 14,
+  "mode": "DECISION",
+  "limitation": "The metrics describe the layout (how often neighbouring rows change region, how big the steps between neighbours are, where the top state sits), not how fast or accurately people read it; no perceptual study was run. Which order is best depends on the reader's question.",
+  "minutes": 3,
+  "at_a_glance": "Alphabetical order is the software default for tables and charts, and it is almost never the order that shows a pattern. Sort by the value or by a meaningful grouping, and the comparison the reader cares about appears.",
+  "practice_context": "A report shows 50 states' test scores in an alphabetical bar chart, and the committee reading it wants to know which regions are falling behind.",
+  "objectives": [
+    "Choose a sort order that serves the comparison a reader needs to make, using the same data.",
+    "Recognize when alphabetical order is the right choice: when the reader's task is to look up one named item."
+  ],
+  "prediction": {
+    "prompt": "Same 50 values, same colors. Which order makes it easiest to see that Northeastern states score higher than Southern ones?",
+    "choices": [
+      "Alphabetical",
+      "By value",
+      "By region, then value"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Alphabetical order interleaves the regions: here the region changes between 35 of the 49 pairs of neighbouring rows, so the regional difference has to be assembled in your head.",
+      "Sorting by value shows the ranking, and the colors start to cluster, but the regions are still mixed together; you'd have to count colors at the top and bottom to compare them.",
+      "Grouping by region puts each region's states in one block, so a regional difference becomes a visible shift between blocks, and sorting within blocks shows the spread inside each region."
+    ],
+    "try": "Run Baseline, then Contrast and By value, and watch how often the region changes between neighbouring rows."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Alphabetical (the default)",
+      "values": {
+        "order": "Alphabetical",
+        "regionGap": 6,
+        "seed": 14
+      },
+      "note": "The page's defaults: the regional pattern is in the data, but alphabetical order scatters it."
+    },
+    {
+      "id": "contrast",
+      "label": "Grouped by region",
+      "values": {
+        "order": "By region, then value",
+        "regionGap": 6,
+        "seed": 14
+      },
+      "note": "The same values sorted by region and then by value: each region becomes a block and the gap between regions shows."
+    },
+    {
+      "id": "ranking",
+      "label": "Ranked by value",
+      "values": {
+        "order": "By value",
+        "regionGap": 6,
+        "seed": 14
+      },
+      "note": "The same values ranked from highest to lowest: the ranking and the extremes jump out; the regions partly cluster."
+    },
+    {
+      "id": "stress",
+      "label": "Lookup, no regional pattern",
+      "values": {
+        "order": "Alphabetical",
+        "regionGap": 0,
+        "seed": 14
+      },
+      "note": "No regional differences, and readers who want to find their own state's number. Here alphabetical order serves the task."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "switches",
+      "label": "Region changes between neighbours",
+      "unit": "count",
+      "origin": "Worked example",
+      "definition": "How many of the 49 pairs of neighbouring rows switch from one region to another. Fewer switches mean regions sit together."
+    },
+    {
+      "id": "mean_step",
+      "label": "Average step between neighbours",
+      "unit": "number",
+      "digits": 1,
+      "suffix": "points",
+      "origin": "Worked example",
+      "definition": "Average absolute difference in the outcome between neighbouring rows. Small steps mean similar values sit together."
+    },
+    {
+      "id": "top_row",
+      "label": "Row of the highest state",
+      "unit": "count",
+      "origin": "Worked example",
+      "definition": "Where the state with the highest value appears, counting from the top: how far a reader scans to find the maximum."
+    },
+    {
+      "id": "lookup",
+      "label": "Finding a state by name",
+      "unit": "text",
+      "origin": "User choice",
+      "definition": "Whether a reader can jump to a named state (alphabetical order) or has to scan the list."
+    }
+  ],
+  "explanation": "Readers compare neighbours. Alphabetical order puts states next to each other for reasons unrelated to the data, so similar values are scattered and the region color changes between most neighbouring rows. Sorting by value lines up the ranking; grouping by region puts each region's states together, so a regional difference becomes a visible shift between blocks.",
+  "assumptions": [
+    "The values and colors are identical in every order; only the arrangement changes.",
+    "The reader's task is a comparison (regions or ranking), except in the lookup scenario.",
+    "The simulated outcome is region plus noise: Northeast +1, West +0.4, Midwest 0 and South −1, times the gap, plus noise with sd 3.",
+    "No perceptual experiment was run: the metrics describe the display, not measured reading speed."
+  ],
+  "boundary": "Alphabetical order is right when the reader's job is to find one named item, as in a directory or a reference table (Stress). And grouping by region shows nothing when regions don't differ: a display can only reveal structure that the data have.",
+  "takeaway": "Order a display by the comparison the reader needs to make; keep alphabetical order for lookup.",
+  "question": {
+    "prompt": "A newspaper prints a table of all 50 states' unemployment rates so that readers can find their own state's number. Which order is defensible?",
+    "choices": [
+      "Alphabetical, because the reader's task is lookup",
+      "By value, because alphabetical order is never the right choice",
+      "Random, to avoid implying a ranking"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Wainer's complaint is about alphabetical order used for comparison. When the task is to find one named item, alphabetical order is the efficient choice; a ranked chart can sit alongside it for comparisons.",
+      "Alphabetical order is wrong for comparison, not for everything. For a lookup table it is the fastest way to find a state; sorting by value would make readers scan.",
+      "A random order serves neither lookup nor comparison. If you want to avoid implying a ranking, order by something meaningful, such as region, or alphabetically for lookup."
+    ]
+  },
+  "apply": {
+    "scenario": "You are preparing a dot plot of readmission rates for 40 hospitals for a quality-improvement committee that wants to know which kinds of hospital do worse.",
+    "action": "Sort the hospitals by type, then by rate within type, and label the groups. Put an alphabetical table in an appendix for people looking up their own hospital."
+  },
+  "simulation_type": "worked-example",
+  "validation_status": "runtime-tested",
+  "validation_note": "The layout metrics are direct counts and averages over the displayed rows; the browser test runs every scenario. There is no perceptual claim to validate.",
+  "data": {
+    "description": "One row per state, in display order (50 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (14).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "row": "Position in the display, from the top.",
+      "state": "State name.",
+      "region": "Census region.",
+      "value": "Simulated outcome."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const regions = sorted.map(d => d.region);",
+    "  const switches = regions.slice(1).filter((r, i) => r !== regions[i]).length;",
+    "  const steps = sorted.slice(1).map((d, i) => Math.abs(d.value - sorted[i].value));",
+    "  const top = sorted.reduce((b, d, i) => d.value > sorted[b].value ? i : b, 0) + 1;",
+    "  return {",
+    "    metrics: {",
+    "      switches,",
+    "      mean_step: lx.mean(steps),",
+    "      top_row: top,",
+    "      lookup: order === \"Alphabetical\" ? \"Jump to it by name\" : \"Scan the list\"",
+    "    },",
+    "    rows: sorted.map((d, i) => ({row: i + 1, state: d.state, region: d.region, value: lx.round(d.value, 3)}))",
+    "  };",
+    "}"
+  ]
+}

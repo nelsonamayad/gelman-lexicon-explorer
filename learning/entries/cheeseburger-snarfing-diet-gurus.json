@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "cheeseburger-snarfing-diet-gurus",
+  "entry_order": 91,
+  "mode": "TOY",
+  "toy_scope": "real teaching innovations, real instructors or real student ratings",
+  "limitation": "A toy model, our own: twenty sections, a fixed enthusiasm effect on ratings and a separate true effect on learning. It shows how satisfaction ratings and measured learning can disagree, not how real teaching innovations perform.",
+  "minutes": 3,
+  "at_a_glance": "When we teach, we don't practice what we preach. Statisticians teach randomization and skepticism of anecdotes, then evaluate their own teaching with satisfaction surveys and gut feelings: diet gurus snarfing cheeseburgers.",
+  "practice_context": "A department adopts a new teaching method for its statistics course because student ratings went up the semester it was introduced.",
+  "objectives": [
+    "Predict, in the toy model, how ratings and measured learning can point in different directions for the same innovation.",
+    "Choose an evaluation of teaching that meets the standards we'd demand of any other study."
+  ],
+  "prediction": {
+    "prompt": "Make the new method harmful to learning (Stress: −0.2 sd), with the same enthusiasm. What do the satisfaction ratings show?",
+    "choices": [
+      "They still go up",
+      "They go down, reflecting the worse learning",
+      "They don't change"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. In the model ratings respond to novelty and enthusiasm, not learning, so a method that hurts learning still looks like a success to the guru.",
+      "Ratings don't measure learning in the model; the enthusiasm boost keeps them up while learning falls.",
+      "The enthusiasm boost raises ratings whatever the method does to learning."
+    ],
+    "try": "Run Baseline, then Contrast (no enthusiasm boost), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Small real effect, lots of enthusiasm", "values": {"learnEffect": 0.05, "enthusiasm": 0.8, "seed": 91},
+     "note": "The page's defaults: the new method barely improves learning, but the instructors' enthusiasm boosts ratings."},
+    {"id": "contrast", "label": "No enthusiasm boost", "values": {"learnEffect": 0.05, "enthusiasm": 0, "seed": 91},
+     "note": "Ratings respond only to instructor differences: the guru's evidence shows nothing either way."},
+    {"id": "stress", "label": "The method hurts learning", "values": {"learnEffect": -0.2, "enthusiasm": 0.8, "seed": 91},
+     "note": "The new method lowers learning, yet the ratings still say students love it."}
+  ],
+  "metrics": [
+    {"id": "rating_diff", "label": "Rating difference (new − old)", "unit": "number", "digits": 2, "suffix": "points", "origin": "Toy-model output",
+     "definition": "Average satisfaction rating of sections taught with the new method minus the old, on a 5-point scale."},
+    {"id": "learn_diff", "label": "Learning difference (new − old)", "unit": "number", "digits": 2, "suffix": "sd", "origin": "Toy-model output",
+     "definition": "Difference in average pre-test-adjusted learning gains, from randomized sections."},
+    {"id": "learn_se", "label": "Its standard error", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Standard error of the learning difference across 10 sections per arm."}
+  ],
+  "explanation": "In the model, student ratings rise with the novelty and the instructor's enthusiasm, which has nothing to do with how much students learn. A before-and-after comparison of ratings measures the enthusiasm; only randomizing sections and measuring learning on a common test measures the method.",
+  "assumptions": [
+    "Twenty sections of 40 students, half randomly assigned to the new method.",
+    "Learning depends on the pre-test, the instructor and the method's true effect.",
+    "Ratings depend on the instructor and an enthusiasm boost for the new method, not on learning.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "If enthusiasm doesn't affect ratings (Contrast), ratings show nothing either way; they never measured learning. A randomized evaluation can be noisy too: with ten sections per arm, small true effects are hard to detect, which is a reason to evaluate teaching carefully, not to fall back on ratings.",
+  "takeaway": "Hold teaching evaluations to the standards we teach: randomize, measure learning, and don't trust satisfaction as a proxy.",
+  "question": {
+    "prompt": "You've redesigned your course, and student ratings rose. What evidence would convince a skeptical statistician that students learn more?",
+    "choices": [
+      "Higher ratings again next semester.",
+      "Positive written comments from students.",
+      "Learning on a common test, compared across randomly assigned sections."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Ratings measure satisfaction, which can rise with novelty and enthusiasm whatever happens to learning.",
+      "Comments are anecdotes about liking the course; they don't measure what students learned.",
+      "Right. Random assignment removes instructor and cohort differences, and a common test measures the outcome you care about."
+    ]
+  },
+  "apply": {
+    "scenario": "Your department wants to evaluate a new active-learning format.",
+    "action": "Randomize sections (or students) to old and new formats, give a common pre-test and post-test written by someone not invested in the outcome, and report the learning difference with its uncertainty alongside, not instead of, satisfaction."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per section (20 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (91).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "section": "Section number.",
+      "method": "New method or old method.",
+      "learning_gain": "Average pre-test-adjusted learning gain.",
+      "rating": "Average satisfaction rating."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {rating_diff: teaching.ratingDiff, learn_diff: teaching.learnDiff, learn_se: teaching.learnSe},",
+    "  rows: teaching.sections.map((s, i) => ({section: i + 1, method: s.treated ? \"New method\" : \"Old method\", learning_gain: lx.round(s.gain, 4), rating: lx.round(s.rating, 4)}))",
+    "})"
+  ]
+}

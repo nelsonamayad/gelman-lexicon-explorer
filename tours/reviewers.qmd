@@ -8,6 +8,11 @@ sidebar: false
 
 You have a manuscript in front of you and a finding that looks striking. These twelve entries are the questions worth asking before you believe it, and the ways the publication system makes those questions easy to skip. Each stop takes a few minutes; move the sliders before you move on.
 
+```{=html}
+<div class="lx-tour-progress" aria-live="polite"></div>
+```
+
+
 ## Part 1: Is the estimate any good?
 
 1. **[The Statistical Significance Filter](../concepts/statistical-significance-filter.qmd).** A significant estimate from a noisy study is probably an overestimate, sometimes with the wrong sign.

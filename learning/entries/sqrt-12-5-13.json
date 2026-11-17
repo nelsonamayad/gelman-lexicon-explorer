@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "sqrt-12-5-13",
+  "entry_order": 101,
+  "mode": "STAT",
+  "limitation": "Two independent, normally distributed error sources. Correlated errors don't add in quadrature, and the formula says nothing about which source is cheapest to reduce.",
+  "minutes": 3,
+  "at_a_glance": "√(12² + 5²) = 13: independent sources of variation add in quadrature, so when one is much larger, only the larger one matters. Eliminating the small one entirely cuts the total from 13 to 12.",
+  "practice_context": "A survey team plans to spend its budget on a better instrument to reduce measurement error, while sampling error, which is more than twice as large, goes untouched.",
+  "objectives": [
+    "Predict how much eliminating or halving each of two independent error sources reduces the total.",
+    "Decide which source of error to work on first."
+  ],
+  "prediction": {
+    "prompt": "Sources of 12 and 5 give a total of 13 (Baseline). Eliminate the smaller source completely. What is the total now?",
+    "choices": [
+      "About 8",
+      "About 10",
+      "12: barely less than 13"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Errors don't add like lengths laid end to end; they add in quadrature, so removing the 5 takes only 1 off the 13.",
+      "Removing the smaller source leaves exactly the larger one, 12.",
+      "Right. √(12² + 0²) = 12. Halving the larger source instead brings the total to about 7.8."
+    ],
+    "try": "Run Baseline, then Contrast (two equal sources), then Stress (one dominant source)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "12 and 5", "values": {"s1": 12, "s2": 5, "seed": 101},
+     "note": "Gelman's example: the total is 13, barely more than the larger source."},
+    {"id": "contrast", "label": "Two equal sources", "values": {"s1": 8, "s2": 8, "seed": 101},
+     "note": "When the sources are equal, each matters as much as the other, and eliminating either one helps a lot."},
+    {"id": "stress", "label": "One dominant source", "values": {"s1": 20, "s2": 1, "seed": 101},
+     "note": "A source twenty times larger than the other: eliminating the small one changes nothing visible."}
+  ],
+  "metrics": [
+    {"id": "total", "label": "Total error", "unit": "number", "digits": 2, "suffix": "sd", "origin": "Analytical",
+     "definition": "√(σ₁² + σ₂²), the standard deviation of the sum of the two errors."},
+    {"id": "halve1", "label": "After halving source 1", "unit": "number", "digits": 2, "suffix": "sd", "origin": "Analytical",
+     "definition": "The total when source 1's standard deviation is halved."},
+    {"id": "drop2", "label": "After eliminating source 2", "unit": "number", "digits": 2, "suffix": "sd", "origin": "Analytical",
+     "definition": "The total when source 2 is removed entirely."},
+    {"id": "mc_total", "label": "Monte Carlo check of the total", "unit": "number", "digits": 2, "suffix": "sd", "origin": "Monte Carlo",
+     "definition": "Standard deviation of 20,000 simulated sums, which should match the formula."}
+  ],
+  "explanation": "Variances, not standard deviations, add for independent errors. Squaring makes the larger source dominate: 12² is 144 and 5² is only 25, so the smaller source contributes about 15% of the variance and only 1 unit of the 13. At the margin, reducing a source helps in proportion to its share of the total.",
+  "assumptions": [
+    "Two independent error sources with the chosen standard deviations.",
+    "Monte Carlo check from 20,000 draws of each."
+  ],
+  "boundary": "When the sources are comparable (Contrast), both matter; the rule applies when one clearly dominates. If the errors are correlated, the total can be larger or smaller than the quadrature sum. And a small source can still be worth reducing if it is cheap to fix or if it is a bias rather than a variance.",
+  "takeaway": "Find the biggest source of error and work on it; shrinking a small one barely changes the total.",
+  "question": {
+    "prompt": "Sampling error in your survey has sd 4 points and measurement error has sd 1.5 points. Which plan reduces total error more?",
+    "choices": [
+      "Doubling the sample size, which cuts sampling error to about 2.8.",
+      "A new instrument that eliminates measurement error entirely.",
+      "Both reduce it about equally."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The total goes from √(16 + 2.25) ≈ 4.27 to √(8 + 2.25) ≈ 3.2; eliminating measurement error would only bring it to 4.",
+      "Eliminating the smaller source leaves the larger one: the total falls from about 4.27 to 4, much less than doubling the sample achieves.",
+      "Doubling the sample cuts the total to about 3.2; the new instrument only to 4."
+    ]
+  },
+  "apply": {
+    "scenario": "You're deciding where to spend effort to make an estimate more precise.",
+    "action": "List the independent sources of error with rough standard deviations, square them to see each one's share of the variance, and target the largest one first, unless a smaller one is nearly free to fix."
+  },
+  "simulation_type": "analytic",
+  "validation_status": "reference-tested",
+  "validation_note": "The browser reference test checks the formula against R and the Monte Carlo total against 13 over 20 seeds.",
+  "data": {
+    "description": "Total error under each scenario, from the formula and by simulation (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (101).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "case": "As is, halve source 1, halve source 2, or eliminate source 2.",
+      "formula": "Total error from the formula.",
+      "simulated": "Total error from 20,000 draws."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {total: quad[0].formula, halve1: quad[1].formula, drop2: quad[3].formula, mc_total: quad[0].sim},",
+    "  rows: quad.map(d => ({case: d.scenario, formula: lx.round(d.formula, 4), simulated: lx.round(d.sim, 4)}))",
+    "})"
+  ]
+}

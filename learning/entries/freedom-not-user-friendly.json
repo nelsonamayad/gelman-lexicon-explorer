@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "slug": "freedom-not-user-friendly",
+  "entry_order": 102,
+  "mode": "TOY",
+  "toy_scope": "real software, real analysts or how often flexible tools lead to bad analyses",
+  "limitation": "A toy model, our own: a constrained tool gives consistent, moderate quality, and a free tool's quality depends on skill. It illustrates the trade-off Margossian's line describes, not how any real software performs.",
+  "minutes": 3,
+  "at_a_glance": "Freedom: it's not user friendly (Charles Margossian). Flexible tools let experts build the right model and novices build elaborate nonsense; constrained tools protect novices but cap what experts can do.",
+  "practice_context": "Your team is choosing between a point-and-click modeling package with a few built-in models and a probabilistic programming language that can fit almost anything.",
+  "objectives": [
+    "Predict, in the toy model, how the median and the worst cases of analysis quality differ between a constrained and a free tool.",
+    "Choose a tool, and the support around it, for analysts of a given skill."
+  ],
+  "prediction": {
+    "prompt": "With analysts of average skill (Baseline), how do the two tools compare?",
+    "choices": [
+      "The free tool is better on both the median and the worst 10%",
+      "The free tool has the better median, the constrained tool the better worst 10%",
+      "The constrained tool is better on both"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The free tool's ceiling lifts its median, but its floor depends on skill: the worst 10% of free-tool analyses fall below anything the constrained tool produces.",
+      "Right. Freedom raises the typical analysis and widens the spread: the median goes up, and the worst cases get worse.",
+      "At average skill, most analysts using the free tool do better than the constrained tool's ceiling allows; the cost shows up in the tail."
+    ],
+    "try": "Run Baseline, then Contrast (experts), then Stress (novices)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Average skill", "values": {"skill": 0.5, "seed": 102},
+     "note": "The page's defaults: analysts of middling skill."},
+    {"id": "contrast", "label": "Experts", "values": {"skill": 1, "seed": 102},
+     "note": "Skilled analysts: freedom pays off on both the median and the worst cases."},
+    {"id": "stress", "label": "Novices", "values": {"skill": 0, "seed": 102},
+     "note": "Unskilled analysts: the user-friendly tool wins."}
+  ],
+  "metrics": [
+    {"id": "med_con", "label": "Median quality, constrained tool", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Median analysis quality with the constrained tool (1 = best possible), over 2,000 analysts."},
+    {"id": "med_free", "label": "Median quality, free tool", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Median analysis quality with the free tool."},
+    {"id": "p10_con", "label": "Worst 10%, constrained tool", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "10th percentile of quality with the constrained tool."},
+    {"id": "p10_free", "label": "Worst 10%, free tool", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "10th percentile of quality with the free tool."}
+  ],
+  "explanation": "The constrained tool offers a few good default models, so quality clusters around a moderate value whoever uses it. The free tool lets analysts specify any model: the best possible analysis is within reach, but how close they get depends on skill. Skilled analysts land near the top; unskilled ones scatter widely, sometimes far below the constrained tool's floor.",
+  "assumptions": [
+    "2,000 analysts whose skill is normal around the chosen average with sd 0.2, clipped to [0, 1].",
+    "Constrained-tool quality is 0.65 plus small noise.",
+    "Free-tool quality is 0.95 minus (1 − skill) times a half-normal error.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Gelman turns the line around: a hierarchical model can give more freedom by regularizing away the worst fits, like a trapeze artist with a net. Defaults, checks and workflow guidance can raise a flexible tool's floor without lowering its ceiling, which is what the model leaves out.",
+  "takeaway": "Freedom raises the ceiling and lowers the floor; pair flexible tools with defaults and checks that act as a net.",
+  "question": {
+    "prompt": "A team of mostly novice analysts is adopting a flexible probabilistic programming language. What does the trade-off suggest?",
+    "choices": [
+      "Ban the flexible tool, since novices will misuse it.",
+      "Nothing: tool choice doesn't affect analysis quality.",
+      "Pair it with defaults, templates and model checks that catch the worst analyses."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That gives up the ceiling for everyone, including novices who grow into experts; a net is better than a cage.",
+      "In the model, the tool changes both the typical analysis and the spread, and the effect depends on skill.",
+      "Right. Supports such as defaults, templates and checks raise the floor of a free tool, which is the part that hurts novices."
+    ]
+  },
+  "apply": {
+    "scenario": "You maintain an internal modeling library used by analysts of mixed experience.",
+    "action": "Keep the flexible interface, but add well-chosen defaults, worked templates for common models and automatic checks (prior and posterior predictive plots, convergence warnings) that make bad analyses visible."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "{",
+    "  const q = (t, p) => lx.quantile(freedom.filter(d => d.tool === t).map(d => d.q), p);",
+    "  const C = \"Constrained, user-friendly\", F = \"Free, flexible\";",
+    "  return {metrics: {med_con: q(C, 0.5), med_free: q(F, 0.5), p10_con: q(C, 0.1), p10_free: q(F, 0.1)}};",
+    "}"
+  ]
+}

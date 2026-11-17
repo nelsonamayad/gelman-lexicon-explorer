@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "bunch-of-hoops",
+  "entry_order": 93,
+  "mode": "TOY",
+  "toy_scope": "how informative any real check, journal requirement or reporting standard is",
+  "limitation": "A toy model, our own: three hoops with invented pass rates and one substantive check. It shows why a check is worth something only if false findings can fail it, not how many real requirements are hoops.",
+  "minutes": 3,
+  "at_a_glance": "To many researchers, statistics is a bunch of hoops to jump through before publication: get p < 0.05, add a robustness table, report a power calculation. Hoops that any study can clear don't tell true findings from false ones.",
+  "practice_context": "A journal's checklist requires a power analysis, a robustness table and a significance test, and every submitted paper ticks every box.",
+  "objectives": [
+    "Predict, in the toy model, how much passing a set of checks raises the chance that a finding is true.",
+    "Identify which checks discriminate between true and false findings and which are rituals."
+  ],
+  "prediction": {
+    "prompt": "Let false findings clear the hoops every time (Stress: gaming 1). Among findings that pass the hoops, what share are true?",
+    "choices": [
+      "Much more than the 40% base rate",
+      "None of them",
+      "About the base rate: the hoops no longer tell true from false"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "If every false finding passes, passing carries no information; the share true among passers is the base rate, or slightly below.",
+      "True findings pass the hoops too, most of the time; passing just doesn't distinguish them.",
+      "Right. A check that every false finding clears can't raise the share of true findings; here it comes out a little under 40%, because true findings occasionally fail a hoop."
+    ],
+    "try": "Run Baseline, then Contrast (discriminating hoops), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Easily gamed hoops", "values": {"pi": 0.4, "gaming": 0.85, "seed": 93},
+     "note": "The page's defaults: 40% of findings are true, and false ones clear each hoop 85% of the time."},
+    {"id": "contrast", "label": "Hoops that bite", "values": {"pi": 0.4, "gaming": 0.2, "seed": 93},
+     "note": "False findings clear each hoop only 20% of the time: the same checklist becomes informative."},
+    {"id": "stress", "label": "Hoops anyone clears", "values": {"pi": 0.4, "gaming": 1, "seed": 93},
+     "note": "False findings always clear the hoops: passing them says nothing."}
+  ],
+  "metrics": [
+    {"id": "ppv_hoops", "label": "True among findings passing the hoops", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of findings that clear all three hoops and are actually true."},
+    {"id": "ppv_subst", "label": "True among findings passing replication", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same for a substantive check that passes 80% of true and 15% of false findings."},
+    {"id": "false_pass", "label": "False findings clearing the hoops", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of false findings that pass all three hoops."}
+  ],
+  "explanation": "A check is informative only to the extent that true findings pass it more often than false ones. When false findings can be massaged through each hoop almost as easily as true ones pass, the hoops change the odds only modestly (here from 40% to about 50%), however many there are. A substantive check, like an independent replication, is informative because false findings usually fail it.",
+  "assumptions": [
+    "2,000 findings, with the chosen share true.",
+    "True findings clear each of three hoops 95% of the time; false findings with the gaming probability.",
+    "The substantive check passes 80% of true and 15% of false findings.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Checks aren't hoops by nature: when false findings genuinely struggle to clear them (Contrast), the same checklist is informative. What turns a method into a hoop is treating it as a ritual to satisfy rather than a test that could fail.",
+  "takeaway": "A check is worth something only if a false finding could fail it; treat methods as tests, not hoops.",
+  "question": {
+    "prompt": "Which of these checks is most informative about whether a finding is true?",
+    "choices": [
+      "A robustness table built by the same authors.",
+      "An independent replication with a prespecified analysis.",
+      "A power calculation based on the study's own estimate."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Authors choose which robustness checks to show, so the table tends to agree with the main result whether or not it's true.",
+      "Right. A false finding usually fails an independent, prespecified replication; that discrimination is what makes a check informative.",
+      "A power calculation using the study's own, possibly inflated estimate will look fine whether or not the finding is real."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing a paper that ticks every box on the journal's checklist.",
+    "action": "For each check, ask whether a false finding could have failed it as presented; focus your review on the ones it couldn't, and ask for tests that could (an out-of-sample prediction, a placebo outcome, the prespecified analysis)."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Pass rates by check and by truth (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (93).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "check": "Three hoops or the substantive check.",
+      "findings": "True findings or false findings.",
+      "pass_rate": "Share that pass."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const ppv = k => lx.ratio(lx.count(hoops, d => d[k] && d.real), lx.count(hoops, d => d[k]));",
+    "  return {",
+    "    metrics: {ppv_hoops: ppv(\"hoops\"), ppv_subst: ppv(\"substantive\"), false_pass: lx.share(hoops.filter(d => !d.real), d => d.hoops)},",
+    "    rows: rates.map(d => ({check: d.check, findings: d.truth, pass_rate: lx.round(d.pass, 4)}))",
+    "  };",
+    "}"
+  ]
+}

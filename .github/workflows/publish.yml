@@ -69,10 +69,18 @@ jobs:
       - name: Check entries
         run: python3 scripts/check_entries.py
 
+      # Every entry has a valid, unique guided lesson (learning/entries/*.json
+      # against learning/schema.json), its generated blocks are up to date,
+      # and VERSION, index.qmd and CHANGELOG.md agree.
+      - name: Check the guided lessons
+        run: |
+          python3 -m pip install --quiet jsonschema
+          python3 scripts/check_learning.py
+
       # js/stats.js against reference values from R (node is preinstalled on
       # GitHub's Ubuntu runners).
-      - name: Unit-test the simulation helpers
-        run: node --test tests/stats.test.mjs
+      - name: Unit-test the simulation and lesson helpers
+        run: node --test tests/stats.test.mjs tests/learning.test.mjs tests/learning-reference.test.mjs
 
       # Every entry's code tabs show R and Python versions of its simulation
       # (sims/r/*.R, base R only; sims/python/*.py, NumPy and Matplotlib).
@@ -100,6 +108,26 @@ jobs:
       - name: Check every page in a browser
         run: python3 scripts/check_pages.py _site
 
+      # The guided lesson on every entry, end to end: scenarios, prediction,
+      # comparison, reset, quiz, completion and a shared link that restores
+      # the same state. Then reference values on selected pages, horizontal
+      # overflow at 360, 390, 768 and 1280 px, and axe-core, keyboard,
+      # failure-handling and privacy checks.
+      - name: Install browser-test dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Test every guided lesson in a browser
+        run: node tests/browser/lessons.mjs --jobs 4
+
+      - name: Check reference values in the browser
+        run: node tests/browser/reference.mjs
+
+      - name: Check responsive layouts
+        run: node tests/browser/responsive.mjs
+
+      - name: Check accessibility, failure handling and privacy
+        run: node tests/browser/a11y.mjs
+
       # Publishes the _site/ checked above (--no-render) to the site recorded
       # in _publish.yml.
       - name: Publish to Netlify
@@ -107,6 +135,10 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
+          if grep -q "RELEASE-DATE" index.qmd; then
+            echo "::error::index.qmd still says RELEASE-DATE. Set the release date with scripts/set_release_date.py before publishing."
+            exit 1
+          fi
           if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
             echo "::warning::NETLIFY_AUTH_TOKEN is not set, so the site was checked but not published. See the setup notes at the top of .github/workflows/publish.yml."
             exit 0

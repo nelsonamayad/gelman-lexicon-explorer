@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "slug": "chris-rock-effect",
+  "entry_order": 42,
+  "mode": "DECISION",
+  "limitation": "Gelman's example was a map of telephone calls; the births example and its simulated data are ours. The metrics describe the plotted series (how big the swings are, how deep the Christmas dip looks), not how readers react to a graph; no perceptual study was run.",
+  "minutes": 3,
+  "at_a_glance": "Some graphs show what we already knew, but so well that we get a shock of recognition and start asking new questions. Confirming the familiar is valuable: it builds trust in the data and sets the frame for the surprises.",
+  "practice_context": "A colleague dismisses a new map of commuting flows as uninformative because it only shows what everyone already knows about the region.",
+  "objectives": [
+    "Predict how a display that separates the weekly cycle from the seasonal one changes what stands out.",
+    "Recognize when a graph that shows nothing familiar points to a problem with the data or the display."
+  ],
+  "prediction": {
+    "prompt": "Switch to the day-of-year display (Contrast). How clearly will the Christmas dip stand out against the typical swing between neighbouring points?",
+    "choices": [
+      "Less clearly than in the raw series",
+      "Far more clearly: averaging over weekdays removes the weekly zigzag",
+      "No differently, since the data haven't changed"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The raw series swings up and down every weekend, so a single dip is lost among the zigzags. Averaging weekdays removes that cycle.",
+      "Right. The typical swing between neighbouring points drops sharply once weekends are averaged out, so the Christmas dip stands out several times more clearly.",
+      "The data are the same, but the display decides which variation sits next to which. Removing the weekly cycle changes what the eye can compare."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (much noisier data)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Raw daily series", "values": {"view": "Raw daily series", "noise": 0.025, "seed": 42},
+     "note": "The page's defaults: five years of daily births plotted in order, a blur of weekly zigzags."},
+    {"id": "contrast", "label": "Averaged by day of year", "values": {"view": "Day of year, averaged over weekdays", "noise": 0.025, "seed": 42},
+     "note": "The same data, each day of the year averaged over weekdays: the holiday dips and the seasonal wave appear."},
+    {"id": "stress", "label": "Good display, noisy data", "values": {"view": "Day of year, averaged over weekdays", "noise": 0.3, "seed": 42},
+     "note": "The same display with twelve times the day-to-day noise: the familiar patterns are much harder to see, because the data no longer show them clearly."}
+  ],
+  "metrics": [
+    {"id": "swing", "label": "Typical swing between neighbours", "unit": "percent", "digits": 1, "origin": "Worked example",
+     "definition": "Average absolute change between consecutive plotted points, as a share of the average level."},
+    {"id": "xmas_dip", "label": "Christmas dip", "unit": "percent", "origin": "Worked example",
+     "definition": "How far the plotted value on Christmas falls below the average of the three plotted points on each side."},
+    {"id": "standout", "label": "Dip ÷ typical swing", "unit": "ratio", "digits": 1, "origin": "Worked example",
+     "definition": "How many typical swings deep the Christmas dip is: a rough measure of how much it stands out."}
+  ],
+  "explanation": "In the raw series, every weekend drops births by about a fifth, so neighbouring points swing up and down all year and a holiday dip is one bump among hundreds. Averaging each day of the year over weekdays removes the weekly cycle, so the slow seasonal wave and the holiday dips become the largest features, and the eye finds them at once.",
+  "assumptions": [
+    "Simulated births: a weekend drop, a seasonal wave, holiday dips and log-normal day-to-day noise.",
+    "Five years of data; the weekday of each date shifts from year to year.",
+    "Some holidays are placed on a fixed day for simplicity.",
+    "The metrics describe the plotted series, not measured reading behavior."
+  ],
+  "boundary": "A good display can only show what the data contain: with much noisier data (Stress), even the day-of-year average shows the familiar patterns only faintly. And a graph that shows nothing you already knew is a warning sign: the data or the display may be wrong.",
+  "takeaway": "Value graphs that show the familiar clearly: they earn trust in the data and frame the surprises.",
+  "question": {
+    "prompt": "You plot a familiar dataset in a new way and see none of the patterns you know, such as no weekly cycle in daily births. What should you suspect first?",
+    "choices": [
+      "A surprising discovery worth publishing.",
+      "That the old patterns have disappeared.",
+      "A problem with the data or with the display."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Possible, but well-established patterns rarely vanish. Check the data and the display before claiming a discovery.",
+      "Patterns like the weekly cycle in births are very stable; their absence more likely reflects a processing or plotting error.",
+      "Right. Familiar patterns are a check on the pipeline: if they don't show up, something upstream, such as a date conversion or a grouping, is probably wrong."
+    ]
+  },
+  "apply": {
+    "scenario": "You've built a new dashboard of daily emergency-room visits.",
+    "action": "Before looking for surprises, check that it shows the patterns you already know (weekly cycles, holiday dips, seasonal flu peaks); if they're missing, debug the data pipeline first."
+  },
+  "simulation_type": "worked-example",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the metrics are direct calculations on the plotted series.",
+  "editorial_note": "Gelman's example is a map of telephone calls; the births example and the noise control are ours.",
+  "data": {
+    "description": "One row per plotted point in the current display.",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (42).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "point": "Position in the plotted series.",
+      "day_of_year": "Day of the year.",
+      "births": "Plotted births (raw, or the weekday average)."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const pts = (view === \"Raw daily series\" ? births : avgDoy).map((d, i) => ({i, doy: d.doy, v: d.births}));",
+    "  const level = lx.mean(pts.map(p => p.v));",
+    "  const swing = lx.mean(pts.slice(1).map((p, i) => Math.abs(p.v - pts[i].v))) / level;",
+    "  const dips = pts.filter(p => p.doy === 359).map(p => 1 - p.v / lx.mean(pts.filter(q => q.i !== p.i && Math.abs(q.i - p.i) <= 3).map(q => q.v)));",
+    "  const dip = lx.mean(dips);",
+    "  return {",
+    "    metrics: {swing, xmas_dip: dip, standout: lx.ratio(dip, swing)},",
+    "    rows: pts.map(p => ({point: p.i + 1, day_of_year: p.doy, births: lx.round(p.v, 1)}))",
+    "  };",
+    "}"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "guarantee-is-assumption",
+  "entry_order": 115,
+  "mode": "STAT",
+  "editorial_note": "Filed by Gelman as an aphorism, but the simulation shows a real statistical fact (the coverage of a t-interval under skewed data), so the lesson treats it as a statistical mechanism.",
+  "limitation": "One guarantee (95% coverage of the t-interval) under one violation (log-normal data). Other guarantees rest on other assumptions, such as independence or a fixed sample size, which this simulation doesn't vary.",
+  "minutes": 4,
+  "at_a_glance": "When researchers say guarantee, they're really talking about an assumption. A method's guarantee is a theorem, and theorems have hypotheses: the t-interval's 95% coverage holds for normal data, and can fail badly for skewed data in small samples.",
+  "practice_context": "A report gives a 95% t-interval for average income from 15 households and describes the interval as guaranteed to contain the true mean 95% of the time.",
+  "objectives": [
+    "Predict how the coverage of a nominal 95% t-interval changes with skewness and sample size.",
+    "Identify the assumptions a method's guarantee depends on, and check them."
+  ],
+  "prediction": {
+    "prompt": "Keep the skewness at 1.2 but raise the sample size from 15 to 200 (Stress). Is coverage back to 95%?",
+    "choices": [
+      "Yes, exactly: large samples restore the guarantee",
+      "No: it gets worse with more data",
+      "Closer, but still short: the central limit theorem rescues it only partly"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The central limit theorem helps, but with heavy skew it works slowly; at n = 200 coverage is still below 95%.",
+      "More data bring the sample mean's distribution closer to normal, so coverage improves.",
+      "Right. A larger sample brings the sample mean closer to normal, so coverage rises, but with this much skew it still falls short of the guarantee."
+    ],
+    "try": "Run Baseline, then Contrast (nearly normal data), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Skewed data, n = 15", "values": {"skew": 1.2, "n": 15, "seed": 115},
+     "note": "The page's defaults: log-normal data with σ = 1.2 and 15 observations."},
+    {"id": "contrast", "label": "Nearly normal data", "values": {"skew": 0.01, "n": 15, "seed": 115},
+     "note": "The assumption holds: coverage is back at about 95%."},
+    {"id": "stress", "label": "Skewed data, n = 200", "values": {"skew": 1.2, "n": 200, "seed": 115},
+     "note": "Thirteen times the data: the central limit theorem helps, but only partly."}
+  ],
+  "metrics": [
+    {"id": "coverage", "label": "Actual coverage", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of 3,000 replications whose interval contains the true mean. The guarantee says 95%."},
+    {"id": "too_low", "label": "Interval entirely below the mean", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of intervals that miss by sitting below the true mean."},
+    {"id": "too_high", "label": "Interval entirely above the mean", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of intervals that miss by sitting above it."}
+  ],
+  "explanation": "The t-interval's coverage is exact when the data are normal. Skewed data produce samples that usually miss the long right tail, so the sample mean tends to be too low and the standard deviation too small, and the interval misses low far more often than high. A larger sample makes the sample mean closer to normal, but with heavy skew that happens slowly.",
+  "assumptions": [
+    "Data are log-normal with the chosen σ; the true mean is exp(σ²/2).",
+    "The interval uses the sample mean, the sample sd and a t critical value.",
+    "3,000 replications."
+  ],
+  "boundary": "With nearly normal data (Contrast) the guarantee holds, and for mild skew a moderate sample is enough. The point isn't that guarantees are worthless, but that each one is conditional: find the assumption, and check it against the data and the design.",
+  "takeaway": "When you hear guarantee, ask which assumption it rests on, and whether that assumption holds here.",
+  "question": {
+    "prompt": "An A/B testing tool says it guarantees a 5% false-positive rate. What should you ask first?",
+    "choices": [
+      "Whether 5% is a low enough false-positive rate for your purposes.",
+      "Under what assumptions, such as no peeking at results, and whether your use meets them.",
+      "How many companies already use the tool and trust its results."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The level matters less than whether it holds at all: if the tool's assumptions are violated, the real rate can be much higher.",
+      "Right. The guarantee is a theorem with hypotheses; checking results repeatedly and stopping when significant, for example, breaks it.",
+      "Popularity says nothing about whether the guarantee's assumptions hold in your use."
+    ]
+  },
+  "apply": {
+    "scenario": "You're relying on a method's stated guarantee in an analysis.",
+    "action": "Write down the assumptions behind the guarantee, check each against your data and design, and where one is doubtful, check the guarantee directly by simulating data like yours and measuring the method's actual performance."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; with nearly normal data, coverage is close to the nominal 95%.",
+  "outcome": [
+    "{",
+    "  const r = guarantee.reps;",
+    "  return {metrics: {coverage: lx.share(r, d => d.miss === \"Covers\"), too_low: lx.share(r, d => d.miss === \"Interval too low\"), too_high: lx.share(r, d => d.miss === \"Interval too high\")}};",
+    "}"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "paradox-of-philosophizing",
+  "entry_order": 36,
+  "mode": "STAT",
+  "limitation": "Hypotheses here are either exactly true or exactly null, a framing Gelman himself argues against; the simulation shows that a decision rule depends on unstated assumptions, not the false discovery rate of any real field. The DiNardo exchange that prompted the post is about Bayesian philosophy more broadly.",
+  "minutes": 4,
+  "at_a_glance": "Leaving philosophy out doesn't remove it: every analysis carries commitments about evidence and probability. If philosophy is outlawed, only outlaws will do philosophy, and the commitments go unexamined.",
+  "practice_context": "A lab adopts p < 0.05 as its discovery rule because it seems to need no assumptions about which hypotheses are likely to be true.",
+  "objectives": [
+    "Predict how a fixed p < 0.05 rule's share of false discoveries changes with the base rate of true effects and with power.",
+    "Identify the implicit assumption inside a supposedly philosophy-free rule."
+  ],
+  "prediction": {
+    "prompt": "Make true effects common (Contrast: half of tested hypotheses are true), with the same power. What share of discoveries will be false?",
+    "choices": [
+      "Much lower than in Baseline",
+      "The same as in Baseline, since the p < 0.05 rule hasn't changed",
+      "Higher than in Baseline"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With half the hypotheses true, most discoveries come from real effects; the false share drops from about half to about a tenth, under the same rule.",
+      "The rule fixes the false-positive rate among nulls, not the share of discoveries that are false. That share depends on how many nulls are tested.",
+      "More true hypotheses means fewer nulls to produce false positives and more real effects to detect, so the false share falls."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (rare effects, high power)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Rare effects, modest power", "values": {"pi": 0.1, "power": 0.4, "seed": 36},
+     "note": "The page's defaults: 10% of tested hypotheses are true, and studies have 40% power."},
+    {"id": "contrast", "label": "Common effects", "values": {"pi": 0.5, "power": 0.4, "seed": 36},
+     "note": "Half the hypotheses are true: the same rule now produces mostly true discoveries."},
+    {"id": "stress", "label": "Very rare effects, high power", "values": {"pi": 0.02, "power": 0.95, "seed": 36},
+     "note": "Only 2% of hypotheses are true: even with 95% power, most discoveries are false."}
+  ],
+  "metrics": [
+    {"id": "n_disc", "label": "Declared discoveries", "unit": "count", "origin": "Monte Carlo",
+     "definition": "Studies with p < 0.05, out of 5,000."},
+    {"id": "fdr_sim", "label": "False discoveries", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of declared discoveries where the hypothesis was actually null."},
+    {"id": "fdr_theory", "label": "Expected false share", "unit": "percent", "origin": "Analytical",
+     "definition": "α(1 − π) / (α(1 − π) + power × π), with α = 0.05."}
+  ],
+  "explanation": "The p < 0.05 rule fixes the false-positive rate among null hypotheses at 5%, but the share of discoveries that are false depends on how many nulls are tested and how much power the studies have. A rule chosen without stating a base rate still depends on one.",
+  "assumptions": [
+    "A share π of tested hypotheses are true; the rest are exactly null.",
+    "Every study has the same power against true effects.",
+    "A discovery means a two-sided p < 0.05.",
+    "Treating hypotheses as true or false is a simplification Gelman doesn't favor; see type S and type M errors."
+  ],
+  "boundary": "When true effects are common, the same rule produces mostly true discoveries (Contrast); even high power doesn't rescue it when true effects are rare (Stress). And treating hypotheses as exactly true or false is itself a simplification; the point survives in Gelman's preferred framing of sign and magnitude errors.",
+  "takeaway": "Every rule embeds a philosophy; state it, so its consequences can be checked.",
+  "question": {
+    "prompt": "An analyst says: I don't use priors, I just report p < 0.05. In a field where few tested hypotheses are true, what has the analyst implicitly accepted?",
+    "choices": [
+      "Nothing: the rule controls the error rate at 5%.",
+      "That most of the discoveries will be true.",
+      "A high share of false discoveries, set by a base rate they never stated."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The 5% is the false-positive rate among nulls. When nulls dominate, 5% of many nulls can outnumber the true discoveries.",
+      "In a field with rare true effects, the opposite: most discoveries can be false, as in Baseline and Stress.",
+      "Right. The rule's meaning depends on the base rate of true effects, an assumption the analyst made by not making it."
+    ]
+  },
+  "apply": {
+    "scenario": "Your group screens 500 candidate genes and calls p < 0.05 a discovery.",
+    "action": "State a plausible range for the share of truly associated genes and the study's power, compute the implied share of false discoveries, and choose the threshold, or a hierarchical model, with those assumptions written down."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The simulated false share can be compared on the page with the closed form; the browser test runs every scenario.",
+  "data": {
+    "description": "One row per simulated study (5,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (36).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "study": "Study number.",
+      "true_effect": "true if the tested hypothesis is true.",
+      "significant": "true if p < 0.05."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {n_disc: counts.sig, fdr_sim: lx.ratio(counts.falseDisc, counts.sig), fdr_theory: 0.05 * (1 - pi) / (0.05 * (1 - pi) + power * pi)},",
+    "  na: {fdr_sim: counts.sig === 0 ? \"No study was significant.\" : undefined},",
+    "  rows: field.map((d, i) => ({study: i + 1, true_effect: d.real, significant: d.sig}))",
+    "})"
+  ]
+}

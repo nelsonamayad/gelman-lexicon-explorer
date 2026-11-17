@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "slug": "evidence-and-truth",
+  "entry_order": 85,
+  "mode": "STAT",
+  "limitation": "Claims are exactly true or false, and evidence is a normal z-statistic; real claims are matters of degree and real evidence comes in many forms. The distinction between the two questions survives the simplification.",
+  "minutes": 3,
+  "at_a_glance": "Is this claim true? and Does this study provide good evidence for it? are different questions. A claim can be true while the study supporting it is worthless, and strong-looking evidence can support a false claim.",
+  "practice_context": "A critic says a study is too noisy to show anything, and the authors reply that the effect is obviously real.",
+  "objectives": [
+    "Predict how often strong evidence goes with false claims, and weak evidence with true ones, as base rates and study strength change.",
+    "Distinguish criticizing the evidence from denying the claim."
+  ],
+  "prediction": {
+    "prompt": "Make true claims rare (Stress: 5% of claims true). Among claims with strong evidence (z > 1.96), what share are false?",
+    "choices": [
+      "A small minority, as in Baseline",
+      "None, since strong evidence means a true claim",
+      "More than half"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "In Baseline, true claims are common enough that they dominate the strong evidence. When they're rare, the 2.5% of false claims that look strong outnumber them.",
+      "Strong evidence happens for false claims too, by chance, and when false claims are common, those chance cases add up.",
+      "Right. About 150 true claims produce strong evidence a third of the time; 2,850 false claims produce it 2.5% of the time, which is more."
+    ],
+    "try": "Run Baseline, then Contrast (strong studies), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Common true claims, modest studies", "values": {"pi": 0.3, "signal": 1.5, "seed": 85},
+     "note": "The page's defaults: 30% of claims are true, and studies of true claims have a typical z of 1.5."},
+    {"id": "contrast", "label": "Strong studies", "values": {"pi": 0.3, "signal": 4, "seed": 85},
+     "note": "Studies of true claims are strong (typical z of 4): evidence and truth line up much better."},
+    {"id": "stress", "label": "Rare true claims", "values": {"pi": 0.05, "signal": 1.5, "seed": 85},
+     "note": "Only 5% of claims are true: most of the strong-looking evidence is for false claims."}
+  ],
+  "metrics": [
+    {"id": "false_among_strong", "label": "False among strong evidence", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of claims with z > 1.96 that are actually false."},
+    {"id": "weak_among_true", "label": "Weak evidence among true claims", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of true claims whose supporting study has z ≤ 1.96."},
+    {"id": "share_strong", "label": "Claims with strong evidence", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of all 3,000 claims with z > 1.96."}
+  ],
+  "explanation": "Truth is a property of the world; evidence is a property of a study. True claims studied with modest power often produce weak evidence, and false claims sometimes produce strong evidence by chance. How often each happens depends on the base rate of true claims and the strength of studies, so neither the claim's plausibility nor the evidence alone settles what to believe.",
+  "assumptions": [
+    "Each claim is either true or false; a share π are true.",
+    "Each claim's study gives a z-statistic: normal around the signal strength if true, around 0 if false.",
+    "Strong evidence means z > 1.96.",
+    "3,000 claims."
+  ],
+  "boundary": "With strong studies (Contrast), evidence and truth line up well, which is the goal of good design. Even then, evidence is about the study and truth about the world: a critique of the evidence leaves the claim's truth open, and a true claim doesn't redeem weak evidence.",
+  "takeaway": "Keep the questions apart: the claim might be true even though this study doesn't show it.",
+  "question": {
+    "prompt": "A critic says a study is too noisy to show anything. The authors reply that their hypothesis is plausible. What's wrong with the reply?",
+    "choices": [
+      "It answers whether the claim is true, not whether this study is evidence for it.",
+      "Plausibility should never matter in science.",
+      "Nothing: plausible claims don't need strong evidence."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The critic questioned the evidence; the reply defends the claim. Both can be right: the claim may be true, and the study may still not show it.",
+      "Plausibility matters for what to believe; it just doesn't make a noisy study informative.",
+      "Plausible claims need less evidence to be believed, but that doesn't make a particular noisy study good evidence."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing a critique of a published study whose conclusion you think is probably correct.",
+    "action": "Say explicitly that your criticism concerns the evidence, not the claim: state what the study can and can't show, and what kind of study would provide good evidence for the claim."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the shares are direct counts over simulated claims.",
+  "data": {
+    "description": "One row per claim (3,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (85).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "claim": "Claim number.",
+      "truth": "True claim or False claim.",
+      "evidence_z": "z-statistic of the supporting study."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const strong = claims.filter(d => d.z > 1.96), tr = claims.filter(d => d.truth === \"True claim\");",
+    "  return {",
+    "    metrics: {false_among_strong: lx.share(strong, d => d.truth === \"False claim\"), weak_among_true: lx.share(tr, d => d.z <= 1.96), share_strong: strong.length / claims.length},",
+    "    rows: claims.map((d, i) => ({claim: i + 1, truth: d.truth, evidence_z: lx.round(d.z, 4)}))",
+    "  };",
+    "}"
+  ]
+}

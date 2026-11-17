@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "before-you-had-any-data",
+  "entry_order": 56,
+  "mode": "STAT",
+  "limitation": "The linked post quotes only Rubin's first question, so this reading of the second, and its prior predictive check, are ours. The check shown is for one model (logistic regression with independent normal priors); the same idea applies to any model.",
+  "minutes": 4,
+  "at_a_glance": "Rubin's second question asks what you knew and did before the data arrived: the design and the prior. A practical version is the prior predictive check, which shows whether an innocent-looking prior makes claims you would never believe.",
+  "practice_context": "You set N(0, 10²) priors on the coefficients of a logistic regression with five predictors, calling them uninformative, and haven't looked at what they imply.",
+  "objectives": [
+    "Predict how the prior sd and the number of predictors shape a logistic regression's prior predictive probabilities.",
+    "Diagnose a supposedly uninformative prior by simulating what it says before any data are seen."
+  ],
+  "prediction": {
+    "prompt": "Keep s = 1 but use 20 predictors instead of 5 (Stress). Will the prior still imply a reasonable spread of probabilities?",
+    "choices": [
+      "Yes: s = 1 is weakly informative whatever the number of predictors",
+      "No: the linear predictor's prior sd grows like √K, so extreme probabilities return",
+      "It becomes more concentrated near 50%"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Each coefficient's prior is reasonable on its own, but their contributions add up. With 20 predictors the linear predictor's sd is about √21 ≈ 4.6 on the log-odds scale.",
+      "Right. The prior sd of the linear predictor is about √(1 + K s²), so the per-coefficient scale has to shrink as predictors are added to keep the overall prior sensible.",
+      "More predictors add more variance to the linear predictor, which pushes probabilities toward 0 and 1, not toward 50%."
+    ],
+    "try": "Run Baseline, then Contrast (s = 1), then Stress (s = 1 with 20 predictors)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Uninformative-sounding prior", "values": {"s": 10, "K": 5, "seed": 56},
+     "note": "The page's defaults: N(0, 10²) on each of 5 coefficients, which implies that nearly every predicted probability is close to 0 or 1."},
+    {"id": "contrast", "label": "Weakly informative prior", "values": {"s": 1, "K": 5, "seed": 56},
+     "note": "N(0, 1) on each coefficient: predicted probabilities spread over the whole range, as most people would expect before seeing data."},
+    {"id": "stress", "label": "Same scale, many predictors", "values": {"s": 1, "K": 20, "seed": 56},
+     "note": "N(0, 1) on each of 20 coefficients: together they again imply mostly extreme probabilities."}
+  ],
+  "metrics": [
+    {"id": "extreme", "label": "Probabilities below 1% or above 99%", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of 4,000 prior predictive draws whose predicted probability is extreme."},
+    {"id": "middle", "label": "Probabilities between 25% and 75%", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of draws in the middle of the range."},
+    {"id": "sd_eta", "label": "Prior sd of the linear predictor", "unit": "number", "digits": 1, "origin": "Analytical",
+     "definition": "√(1 + K s²), on the log-odds scale: the intercept's sd of 1 plus K coefficients times standardized predictors."}
+  ],
+  "explanation": "With standardized predictors, the linear predictor is a sum of K terms, each with prior sd s, plus an intercept. Its prior sd is about √(1 + K s²). A log-odds sd of 20 means predicted probabilities are almost always near 0 or 1; that is a strong, usually absurd claim, made by a prior that sounded uninformative.",
+  "assumptions": [
+    "K standardized predictors, each drawn as a standard normal for each prior draw.",
+    "Independent N(0, s²) priors on the coefficients and N(0, 1) on the intercept.",
+    "Predicted probability is the inverse logit of the linear predictor.",
+    "4,000 draws from the prior; no data are involved."
+  ],
+  "boundary": "A per-coefficient scale that is sensible for a few predictors (Contrast) stops being sensible for many (Stress): the prior on the whole linear predictor is what matters. And a prior predictive check tests the prior's implications, not whether it is right; strong prior knowledge can justify extreme predictions in some problems.",
+  "takeaway": "Before fitting, simulate from your priors: an uninformative-sounding prior can make claims you would never believe.",
+  "question": {
+    "prompt": "You plan a logistic regression with 8 standardized predictors and N(0, 10²) priors you call uninformative. What should you do before fitting?",
+    "choices": [
+      "Simulate predicted probabilities from the priors alone and check that they look plausible.",
+      "Nothing: wide priors let the data speak.",
+      "Narrow the priors until the posterior looks reasonable."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A prior predictive check shows what the priors claim about outcomes; here they would claim nearly every probability is 0 or 1.",
+      "Wide priors on coefficients are not wide on probabilities: they pile the prior predictive distribution at 0 and 1, a strong claim.",
+      "Tuning the prior to make the posterior look right uses the data twice; choose the prior from what you knew before the data."
+    ]
+  },
+  "apply": {
+    "scenario": "You are specifying priors for a new model with several predictors.",
+    "action": "Draw parameters from the priors, simulate outcomes from the model, and plot the prior predictive distribution of a quantity you understand (a probability, a mean outcome); if it includes absurd values, rescale the priors, and report the check."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The prior sd of the linear predictor has a closed form shown next to the simulated draws; the browser test runs every scenario.",
+  "editorial_note": "The linked post quotes only Rubin's first question; the reading of the second, and the prior predictive check, are ours, as the page says.",
+  "data": {
+    "description": "One row per prior predictive draw (4,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (56).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "draw": "Draw number.",
+      "predicted_probability": "Predicted probability from parameters drawn from the prior."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {extreme: lx.share(priorPred, d => d.p < 0.01 || d.p > 0.99), middle: lx.share(priorPred, d => d.p > 0.25 && d.p < 0.75), sd_eta: Math.sqrt(1 + K * s * s)},",
+    "  rows: priorPred.map((d, i) => ({draw: i + 1, predicted_probability: lx.round(d.p, 6)}))",
+    "})"
+  ]
+}

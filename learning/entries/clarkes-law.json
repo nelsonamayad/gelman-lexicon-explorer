@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "clarkes-law",
+  "entry_order": 59,
+  "mode": "STAT",
+  "limitation": "One forensic check, the GRIM test, applied to simulated Likert means with simple models of sloppiness and fabrication. Real forensic work combines many checks, and failing GRIM shows only that reported numbers can't all be right, not why.",
+  "minutes": 3,
+  "at_a_glance": "Any sufficiently crappy research is indistinguishable from fraud. When reporting is sloppy enough, an outside reader can't tell it from fabrication, and for whether the results can be trusted, intent doesn't matter.",
+  "practice_context": "A paper's reported means turn out to be mathematically impossible for its sample sizes, and its authors insist the errors were honest.",
+  "objectives": [
+    "Predict how a forensic check's failure rate for sloppy reporting approaches that for fabrication.",
+    "Judge a paper's trustworthiness from the evidence in its numbers, separately from the authors' intent."
+  ],
+  "prediction": {
+    "prompt": "Turn sloppiness up to 1 (Stress), so every reported mean has a transcription error. How will the sloppy failure rate compare with fabrication's?",
+    "choices": [
+      "Far below it",
+      "About the same",
+      "Well above it"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With every mean perturbed by a small error, most become impossible for their sample sizes, just as invented means do.",
+      "Right. Once errors are frequent enough, sloppy and fabricated numbers fail GRIM at similar rates: the check can't tell them apart, and neither can a reader.",
+      "Sloppy errors can't fail more often than numbers that are entirely made up; at best they match."
+    ],
+    "try": "Run Baseline, then Contrast (careful reporting), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Fairly sloppy", "values": {"errorRate": 0.4, "seed": 59},
+     "note": "The page's defaults: 40% of reported means carry a small transcription error."},
+    {"id": "contrast", "label": "Careful reporting", "values": {"errorRate": 0, "seed": 59},
+     "note": "No errors: sloppy reporting passes the check as often as honest reporting."},
+    {"id": "stress", "label": "Every mean garbled", "values": {"errorRate": 1, "seed": 59},
+     "note": "Every reported mean has an error: the sloppy bar reaches the fraud bar."}
+  ],
+  "metrics": [
+    {"id": "fail_honest", "label": "GRIM failures, honest", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of 2,000 correctly computed and rounded means that are inconsistent with their sample size; should be 0%."},
+    {"id": "fail_sloppy", "label": "GRIM failures, sloppy", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "The same share when means carry errors at the chosen rate."},
+    {"id": "fail_fraud", "label": "GRIM failures, fabricated", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "The same share for means invented without data."},
+    {"id": "gap", "label": "Fraud minus sloppy", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "How far apart the two failure rates are, in percentage points."}
+  ],
+  "explanation": "With n people answering an integer item, a correct mean must be a multiple of 1/n, rounded. Invented means ignore this and are often impossible. Transcription errors move a correct mean by a few hundredths, which usually makes it impossible too. The more errors, the closer sloppy reporting gets to fabrication on this check.",
+  "assumptions": [
+    "Means of 1-to-7 Likert items with sample sizes between 10 and 40.",
+    "Honest means are computed and rounded correctly to two decimals.",
+    "A sloppy error shifts a mean by 0.01 to 0.09 in either direction.",
+    "Fabricated means are drawn uniformly between 2 and 6."
+  ],
+  "boundary": "With careful reporting (Contrast), sloppy and honest reporting are indistinguishable from each other, and both pass. The law is about what the data can show: intent matters for responsibility, but impossible numbers mean the results can't be trusted either way, and a failed check alone can't prove fraud.",
+  "takeaway": "Judge results by whether the numbers can be right; whether errors were honest is a separate question.",
+  "question": {
+    "prompt": "A paper's reported means fail the GRIM test in 8 of 20 cases, and the authors say they were honest mistakes. Under Clarke's law, what follows?",
+    "choices": [
+      "The results can't be trusted, whatever the intent.",
+      "The authors committed fraud.",
+      "Nothing, as long as the errors were honest."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Impossible numbers mean the reported results are wrong in ways nobody can reconstruct; honest or not, they don't support the conclusions until the data are checked.",
+      "The check can't distinguish sloppiness from fabrication; that is the point of the law. Intent requires other evidence.",
+      "Honest errors still mean the numbers are wrong. The conclusions rest on numbers that can't all be right."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing a paper with many summary statistics from small samples.",
+    "action": "Run quick consistency checks (GRIM for means of integer data, whether standard deviations are possible, whether percentages match counts), and if numbers fail, ask for the raw data before evaluating the conclusions, without speculating about intent."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The honest failure rate should be exactly 0%, a built-in check of the GRIM implementation; the browser test runs every scenario.",
+  "data": {
+    "description": "Failure rate by type of reporting (3 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (59).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "reporting": "Honest, Sloppy or Fabricated.",
+      "grim_failure_rate": "Share of reported means that fail the GRIM test."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {fail_honest: grim[0].fail, fail_sloppy: grim[1].fail, fail_fraud: grim[2].fail, gap: grim[2].fail - grim[1].fail},",
+    "  rows: grim.map(d => ({reporting: d.type, grim_failure_rate: d.fail}))",
+    "})"
+  ]
+}

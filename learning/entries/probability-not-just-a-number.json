@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "slug": "probability-not-just-a-number",
+  "entry_order": 114,
+  "mode": "STAT",
+  "limitation": "Two states with equal win probabilities and a latent normal correlation. Real election models have dozens of states and richer dependence, but the same marginals-versus-conditionals logic applies.",
+  "minutes": 4,
+  "at_a_glance": "A probability isn't just a number; it's part of a network of conditional statements. Two forecasts can agree on every headline probability and imply completely different worlds, which show up in what happens if one state goes the other way.",
+  "practice_context": "Two election forecasts both give a candidate a 70% chance in each of two neighboring states; one of them implies that losing one state makes winning the other more likely.",
+  "objectives": [
+    "Predict how the correlation between two outcomes changes the conditional probabilities while the marginals stay fixed.",
+    "Judge a probabilistic forecast by the conditional statements it implies."
+  ],
+  "prediction": {
+    "prompt": "Make the correlation between the two neighboring states negative (Stress: −0.5). If the candidate loses state A, what happens to the chance of winning state B?",
+    "choices": [
+      "It falls below 70%",
+      "It rises above 70%",
+      "It stays at 70%"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That's what positive correlation implies; with a negative correlation, losing A makes B more likely.",
+      "Right. A negative correlation implies that bad news in one state is good news in its neighbor, the kind of absurd conditional Gelman found in some election models.",
+      "That's the independent case (Contrast); a negative correlation moves it up."
+    ],
+    "try": "Run Baseline, then Contrast (independent states), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Positively correlated states", "values": {"pA": 0.7, "rho": 0.7, "seed": 114},
+     "note": "The page's defaults: 70% in each state, with outcomes correlated 0.7 as neighboring states usually are."},
+    {"id": "contrast", "label": "Independent states", "values": {"pA": 0.7, "rho": 0, "seed": 114},
+     "note": "No correlation: the result in A says nothing about B, which is implausible for neighbors."},
+    {"id": "stress", "label": "Negatively correlated states", "values": {"pA": 0.7, "rho": -0.5, "seed": 114},
+     "note": "The same headline numbers, but losing A makes winning B more likely."}
+  ],
+  "metrics": [
+    {"id": "pa", "label": "P(win A)", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Simulated marginal probability of winning state A (the headline number)."},
+    {"id": "pab", "label": "P(win both)", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Probability of winning both states."},
+    {"id": "b_won", "label": "P(win B | won A)", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Probability of winning B given that A was won."},
+    {"id": "b_lost", "label": "P(win B | lost A)", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Probability of winning B given that A was lost."}
+  ],
+  "explanation": "The headline probability of each state fixes only the margins of a two-by-two table. The correlation fills in the rest: how often the states go together. With a strong positive correlation, losing A is a sign that the candidate is doing badly everywhere, so B becomes much less likely; with a negative one, the forecast implies the opposite. Neither is visible in the headline numbers.",
+  "assumptions": [
+    "Each state's outcome is a latent normal crossing a threshold set to give the chosen probability.",
+    "The latent variables have the chosen correlation.",
+    "40,000 simulated elections."
+  ],
+  "boundary": "With independent outcomes (Contrast) the conditionals equal the marginals; that's rarely plausible for related events. The check generalizes beyond elections: any joint forecast implies conditionals, and implausible conditionals expose a model's assumptions even when every marginal looks fine.",
+  "takeaway": "Judge a probabilistic forecast by the conditional statements it implies, not just its headline numbers.",
+  "question": {
+    "prompt": "Two forecasts give identical probabilities for every state. How can you tell which is better before the election?",
+    "choices": [
+      "You can't: identical marginals make the forecasts equivalent.",
+      "Compare their conditional implications, such as a state's chance given a loss next door.",
+      "Prefer the one that ran more simulations."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Identical marginals can come from very different joint distributions, which make different predictions about combinations of outcomes.",
+      "Right. The conditionals show how each model links the states; implausible ones reveal a flawed model.",
+      "More simulations reduce Monte Carlo error in the same model; they don't make its assumptions more plausible."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing a forecasting model that outputs probabilities for many related events.",
+    "action": "Draw joint simulations from the model and tabulate conditional probabilities for scenarios a domain expert can judge (if this happens, how likely is that?); flag any that move in an implausible direction."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; qnorm is unit-tested against R.",
+  "outcome": [
+    "({metrics: {pa: net[0].p, pab: net[2].p, b_won: net[3].p, b_lost: net[4].p}})"
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "slug": "superplot",
+  "entry_order": 3,
+  "mode": "DECISION",
+  "limitation": "The groups are three stylized kinds of state with 3,000 simulated voters each, and the within-state lines are the true model curves rather than fitted ones. The display choice is the lesson; the numbers are not estimates of American voting.",
+  "minutes": 4,
+  "at_a_glance": "The superplot puts within-group lines, group sizes and the line through the group averages on one graph. It shows at a glance when the pattern inside groups and the pattern between groups point in opposite directions.",
+  "practice_context": "A newspaper map shows that richer states vote Democratic, and a columnist concludes that rich people vote Democratic.",
+  "objectives": [
+    "Predict how the line through group averages can slope the opposite way from every within-group line.",
+    "Choose which display supports a claim about individuals and which supports a claim about groups."
+  ],
+  "prediction": {
+    "prompt": "In Baseline, within every kind of state, richer people are more likely to vote Republican. Which way will the dashed line through the three state averages slope?",
+    "choices": [
+      "Upward, like the lines within each kind of state",
+      "Downward: richer states are more Democratic",
+      "Flat: the two effects cancel exactly"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The within-state lines all slope up, but rich states as a whole are shifted toward the Democrats. The averages combine both, and here the state shift wins.",
+      "The rich states are shifted toward the Democrats strongly enough that their average is more Democratic than the poor states' average, even though inside each state income goes with voting Republican.",
+      "Exact cancellation would need a precise balance between the state shift and the within-state slope. With these settings the shift dominates and the line slopes down."
+    ],
+    "try": "Run Baseline, then Contrast (no state effect) and Stress (no income effect within states)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Opposite directions",
+      "values": {
+        "stateShift": 0.9,
+        "within": 0.35,
+        "seed": 3
+      },
+      "note": "The page's defaults: within states income goes with voting Republican, while richer states lean Democratic."
+    },
+    {
+      "id": "contrast",
+      "label": "No state effect",
+      "values": {
+        "stateShift": 0,
+        "within": 0.35,
+        "seed": 3
+      },
+      "note": "State wealth has no effect of its own, so the line through the averages slopes the same way as the within-state lines."
+    },
+    {
+      "id": "stress",
+      "label": "No income effect within states",
+      "values": {
+        "stateShift": 1.5,
+        "within": 0,
+        "seed": 3
+      },
+      "note": "Individual income makes no difference inside any state, yet the averages slope steeply down: the aggregate line describes states, not people."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "within_change",
+      "label": "Within-state change, poorest to richest",
+      "unit": "number",
+      "digits": 0,
+      "suffix": "points",
+      "origin": "Analytical",
+      "definition": "Average change in the probability of voting Republican from income category 1 to 5 inside a kind of state, in percentage points, from the model's true curves."
+    },
+    {
+      "id": "between_slope",
+      "label": "Slope through the state averages",
+      "unit": "number",
+      "digits": 1,
+      "suffix": "points per category",
+      "origin": "Monte Carlo",
+      "definition": "Regression slope of the three states' Republican vote share on their average income category, in percentage points per category."
+    },
+    {
+      "id": "same_sign",
+      "label": "Do the two patterns agree?",
+      "unit": "text",
+      "origin": "Monte Carlo",
+      "definition": "Whether the within-state lines and the line through the averages slope the same way."
+    }
+  ],
+  "explanation": "The average for a kind of state mixes two things: where its people sit on the income scale and how its whole curve is shifted. Rich states have more rich people, which pushes their average toward the Republicans, but their curve is shifted toward the Democrats. When the shift is large enough, the averages slope down even though every within-state line slopes up.",
+  "assumptions": [
+    "Three kinds of state with the same number of voters and different income distributions.",
+    "Within a state, the chance of voting Republican is logistic in income with the same slope everywhere.",
+    "State wealth shifts the whole curve toward the Democrats by the chosen amount.",
+    "Circle areas show how many simulated voters sit at each income level."
+  ],
+  "boundary": "When state wealth has no effect of its own (Contrast), the two patterns agree and the aggregate line is a fair summary. When income doesn't matter within states (Stress), the aggregate line still slopes steeply, so reading it as a fact about individual voters would be the ecological fallacy in its purest form.",
+  "takeaway": "A pattern across group averages is a fact about groups. To say anything about individuals, show the within-group relationship too, and show how many people each point represents.",
+  "question": {
+    "prompt": "In Stress, the within-state lines are flat but the line through the state averages slopes steeply down. What does the aggregate line alone tell you about individual voters?",
+    "choices": [
+      "Nothing directly: its slope comes from differences between states",
+      "That richer individuals vote more Democratic",
+      "That richer individuals vote more Republican"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The averages differ because the states differ, not because income changes how individuals vote. Only the within-state lines speak to individuals.",
+      "Inside every state in this scenario, income makes no difference to how a person votes. The downward slope comes entirely from rich states being shifted toward the Democrats.",
+      "Within states the lines are flat here, so there is no individual income effect in either direction. In Baseline it was positive, which the aggregate line also didn't show."
+    ]
+  },
+  "apply": {
+    "scenario": "You are writing up an analysis showing that counties with more college graduates have higher rates of a health behavior.",
+    "action": "Before claiming that college graduates have the behavior, fit or plot the individual-level relationship within counties, show both on one superplot with circles for group sizes, and state clearly which claims are about counties and which are about people."
+  },
+  "advanced": {
+    "question": "Within states richer voters are more conservative, while richer states vote less conservatively. Which regression answers which question, and how can one graph show both?",
+    "design": "10 simulated states differing in average income, size and baseline conservatism, with a positive income slope inside every state.",
+    "estimand": "The within-state income slope, the slope across state averages, and the pooled slope that ignores states.",
+    "assumptions": "A linear probability model is adequate for illustration, and the within-state slope is the same in every state.",
+    "evaluation": "Within-state slope about +0.11, slope across state averages about −0.25, pooled slope about −0.08: the pooled regression mixes two relationships of opposite sign.",
+    "interpretation": "Each slope answers a different question. The superplot draws within-state lines, state averages sized by population and the line through them, so readers can't mistake one for another.",
+    "script": "learning/applications/superplot.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the within-state curves are the model's true curves and the aggregate line is fitted to simulated voters.",
+  "data": {
+    "description": "One row per kind of state and income category (15 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (3).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "group": "Kind of state.",
+      "income_category": "Income category, 1 (poorest) to 5 (richest).",
+      "voters": "Number of simulated voters in the cell.",
+      "p_republican": "The model's probability of voting Republican in the cell."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const groups = [\"Poor states\", \"Middle states\", \"Rich states\"];",
+    "  const at = (g, inc) => superSim.cells.find(d => d.g === g && d.inc === inc).fit;",
+    "  const within_change = 100 * lx.mean(groups.map(g => at(g, 5) - at(g, 1)));",
+    "  const between_slope = 100 * superSim.between.b;",
+    "  const sameSign = Math.abs(within_change) < 0.5 ? \"No within-state slope\" : Math.sign(within_change) === Math.sign(between_slope) ? \"Yes\" : \"No: opposite directions\";",
+    "  return {",
+    "    metrics: {within_change, between_slope, same_sign: sameSign},",
+    "    rows: superSim.cells.map(d => ({group: d.g, income_category: d.inc, voters: d.n, p_republican: lx.round(d.fit, 4)}))",
+    "  };",
+    "}"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "slug": "foxhole-fallacy",
+  "entry_order": 30,
+  "mode": "DECISION",
+  "limitation": "A toy model, our own, of how anecdotal evidence for a foxhole claim can mislead; it doesn't estimate how practitioners actually switch methods. Gelman's own counterexample to no Bayesians in foxholes was a Bayesian model in a hard applied problem.",
+  "minutes": 3,
+  "at_a_glance": "There are no X's in foxholes: the claim that, when it really matters, everyone comes around to my way. It usually rests on remembered conversions toward one side and forgotten ones going the other way.",
+  "practice_context": "A senior statistician says there are no Bayesians in foxholes: when real, tough problems need solving, everyone drops Bayesian methods.",
+  "objectives": [
+    "Predict how selective memory distorts the observed flow of people between methods.",
+    "Identify the evidence that would actually test a foxhole claim."
+  ],
+  "prediction": {
+    "prompt": "Make the real flow run away from my side (Stress: 4% switch to it, 8% away) and the memory a little more selective. What will the remembered net flow show?",
+    "choices": [
+      "Still a flow toward my side",
+      "A flow away from my side, as it really is",
+      "No flow either way"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. About 20 switch toward my side and 19 of them are remembered; about 40 switch away and only 2 are remembered. The remembered evidence points my way although the real flow points the other way.",
+      "The memory keeps 95% of switches toward my side and 5% of those away, enough to reverse a twofold flow the other way.",
+      "Selective memory doesn't cancel the flows; it drops one side, which pushes the remembered balance toward my side."
+    ],
+    "try": "Run Baseline, then Contrast (an even-handed memory), then Stress."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Balanced flow, selective memory",
+      "values": {
+        "toMine": 0.05,
+        "fromMine": 0.05,
+        "memoryBias": 0.8,
+        "seed": 30
+      },
+      "note": "The page's defaults: switches happen at the same rate both ways, but switches toward my side are remembered far more often."
+    },
+    {
+      "id": "contrast",
+      "label": "Even-handed memory",
+      "values": {
+        "toMine": 0.05,
+        "fromMine": 0.05,
+        "memoryBias": 0,
+        "seed": 30
+      },
+      "note": "Switches in both directions are remembered half the time: the remembered flow is balanced, like the real one."
+    },
+    {
+      "id": "stress",
+      "label": "Real flow goes the other way",
+      "values": {
+        "toMine": 0.04,
+        "fromMine": 0.08,
+        "memoryBias": 0.9,
+        "seed": 30
+      },
+      "note": "Twice as many people switch away from my side, yet a strongly selective memory still reports traffic toward it."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "true_net",
+      "label": "True net flow to my side",
+      "unit": "count",
+      "origin": "Toy-model output",
+      "definition": "Switches toward my side minus switches away, among 1,000 practitioners."
+    },
+    {
+      "id": "remembered_net",
+      "label": "Remembered net flow",
+      "unit": "count",
+      "origin": "Toy-model output",
+      "definition": "The same difference among the switches the arguer remembers."
+    },
+    {
+      "id": "remembered_share",
+      "label": "Remembered switches toward my side",
+      "unit": "percent",
+      "origin": "Toy-model output",
+      "definition": "Share of remembered switches that went toward my side.",
+      "na": "Undefined when no switch is remembered."
+    }
+  ],
+  "explanation": "Switches happen in both directions, but a selective memory keeps most switches toward my side and drops most of those away. The remembered evidence shows one-way traffic even when the real flow is balanced, or reversed.",
+  "assumptions": [
+    "1,000 practitioners, half using my method and half another.",
+    "Under pressure, some switch each way at the chosen rates.",
+    "Switches toward my side are remembered with probability 0.5 + selectivity/2, switches away with 0.5 − selectivity/2.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "With an even-handed memory (Contrast), remembered traffic matches the real traffic in both directions. The fallacy needs both anecdote and selective noticing; a systematic count of switches both ways, in a defined group, removes it.",
+  "takeaway": "When it really matters, everyone does it my way is usually an anecdote filtered by memory: count both directions.",
+  "question": {
+    "prompt": "Someone says that no serious data scientist uses Bayesian methods under real deadlines, citing three colleagues who switched away. What would test the claim?",
+    "choices": [
+      "Collecting more stories from colleagues about who switched.",
+      "Counting switches both ways in a defined group, recorded before the debate.",
+      "Accepting it, since the speaker has long experience."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "More stories filtered the same way only repeat the bias. Remembered anecdotes are what the toy model shows to be misleading.",
+      "Right. A count in both directions, in a group defined in advance, is immune to the selective memory that produces foxhole claims.",
+      "Experience is exactly what selective memory shapes. Long experience gives more remembered anecdotes, not a fair count."
+    ]
+  },
+  "apply": {
+    "scenario": "A colleague claims that every serious team abandons a particular method under deadline pressure.",
+    "action": "Ask for a defined population and a count in both directions, look for documented counterexamples (for Bayesian methods, Gelman's 90-parameter toxicology model was one), and treat remembered anecdotes as hypotheses to check."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Counts of switches, actual and remembered, in each direction (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (30).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "source": "Actually happened, or what I remember.",
+      "direction": "Switched to my side, or switched away.",
+      "count": "Number of practitioners."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const g = (w, d) => foxhole.find(x => x.what === w && x.dir === d).n;",
+    "  const tr = g(\"What I remember\", \"Switched to my side\"), fr = g(\"What I remember\", \"Switched away\");",
+    "  return {",
+    "    metrics: {true_net: g(\"Actually happened\", \"Switched to my side\") - g(\"Actually happened\", \"Switched away\"), remembered_net: tr - fr, remembered_share: lx.ratio(tr, tr + fr)},",
+    "    rows: foxhole.map(d => ({source: d.what, direction: d.dir, count: d.n}))",
+    "  };",
+    "}"
+  ]
+}

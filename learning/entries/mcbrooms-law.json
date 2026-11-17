@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "slug": "mcbrooms-law",
+  "entry_order": 95,
+  "mode": "TOY",
+  "toy_scope": "any real person, outlet or institution",
+  "limitation": "A toy model, our own: two kinds of source with invented error and correction rates, updated by Bayes' rule. It shows why a refusal to correct is evidence about a source, not how reliable any real source is.",
+  "minutes": 3,
+  "at_a_glance": "Sources must lose credibility when shown to promote falsehoods, and more when they never take accountability for them. Everyone errs; how a source responds to its errors is strong evidence about everything else it says.",
+  "practice_context": "Two outlets published the same false statistic; one issued a prominent correction within a day, the other never acknowledged it.",
+  "objectives": [
+    "Predict, in the toy model, how correcting or not correcting errors changes a reader's belief in a source's reliability.",
+    "Judge when a source's response to its errors is informative and when it isn't."
+  ],
+  "prediction": {
+    "prompt": "Make reliable and unreliable sources correct errors at nearly the same rate (Contrast: 55% and 50%). How different are the two sources' final credibility?",
+    "choices": [
+      "Very different, as in Baseline",
+      "Nearly the same: when everyone corrects at similar rates, correcting says little",
+      "The source that never corrects ends up more credible"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The difference in Baseline came from reliable sources correcting far more often. Make the rates similar and a correction no longer separates them.",
+      "Right. Evidence is about the difference between kinds of source; if both kinds correct about equally often, correcting or not tells a reader almost nothing.",
+      "A source that never corrects is never more credible in the model; at best the two end up close."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a single error)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Four errors, corrections informative", "values": {"nErrors": 4, "pCorrectReliable": 0.8, "pCorrectUnreliable": 0.3},
+     "note": "The page's defaults: four falsehoods exposed; reliable sources correct 80% of errors, unreliable ones 30%."},
+    {"id": "contrast", "label": "Everyone corrects about equally", "values": {"nErrors": 4, "pCorrectReliable": 0.55, "pCorrectUnreliable": 0.5},
+     "note": "Correction rates barely differ between kinds of source: accountability says little, and both sources lose credibility at about the same rate."},
+    {"id": "stress", "label": "A single error", "values": {"nErrors": 1, "pCorrectReliable": 0.8, "pCorrectUnreliable": 0.3},
+     "note": "Only one falsehood: both sources lose some credibility, and the response already matters."}
+  ],
+  "metrics": [
+    {"id": "accountable", "label": "Credibility, corrects its errors", "unit": "percent", "origin": "Toy-model output",
+     "definition": "A reader's belief that the source which corrects is reliable, starting from 80%."},
+    {"id": "unaccountable", "label": "Credibility, never corrects", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same belief for the source that never takes accountability."},
+    {"id": "gap", "label": "Difference", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Credibility of the correcting source minus that of the non-correcting one, in percentage points."}
+  ],
+  "explanation": "Each exposed falsehood is evidence against reliability, since unreliable sources err more often. The response is further evidence: reliable sources usually correct, unreliable ones usually don't. A correction partly offsets the error; a refusal adds to it. The gap between the two sources grows with every error, in proportion to how differently the two kinds of source behave.",
+  "assumptions": [
+    "A source is either reliable (exposed errors are rare, corrections common) or unreliable.",
+    "Errors are three times as likely from an unreliable source.",
+    "The reader starts 80% sure the source is reliable and updates by Bayes' rule.",
+    "There is no randomness; every number is hypothetical."
+  ],
+  "boundary": "If reliable and unreliable sources correct at similar rates (Contrast), accountability carries little information. The law also assumes errors are exposed and responses visible; a source whose errors are never exposed keeps its credibility whatever it deserves, which is a reason for active checking.",
+  "takeaway": "Count a source's response to its errors as evidence: a refusal to correct says more than the error itself.",
+  "question": {
+    "prompt": "Two outlets published the same three false claims; one issued prompt corrections, the other never acknowledged them. Under McBroom's law, how should your trust differ?",
+    "choices": [
+      "Trust the correcting outlet more: its response is evidence of reliability.",
+      "Trust both equally, since they made the same errors.",
+      "Trust the non-correcting outlet more, since it is consistent."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Both lose credibility for the errors, but reliable sources tend to correct, so the corrections are evidence in its favor and the silence is evidence against the other.",
+      "The errors are the same, but the responses differ, and the responses are informative.",
+      "Consistency in not correcting is exactly the behavior that marks an unreliable source."
+    ]
+  },
+  "apply": {
+    "scenario": "You rely on a data source that turned out to have published an incorrect figure.",
+    "action": "Check how the source responded (a correction notice, an updated dataset, an explanation), weigh its other figures accordingly, and record the episode so you can see whether it's an isolated error or a pattern."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "A deterministic Bayesian update; the browser test runs every scenario.",
+  "data": {
+    "description": "Credibility of each source after each exposed falsehood (no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (95).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic'.",
+      "falsehoods": "Falsehoods exposed so far.",
+      "source": "Takes accountability, or never does.",
+      "credibility": "Reader's belief that the source is reliable."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = w => mcbroom.filter(d => d.who === w).at(-1).p;",
+    "  const a = end(\"Takes accountability\"), b = end(\"Never takes accountability\");",
+    "  return {",
+    "    metrics: {accountable: a, unaccountable: b, gap: a - b},",
+    "    rows: mcbroom.map(d => ({falsehoods: d.k, source: d.who, credibility: lx.round(d.p, 5)}))",
+    "  };",
+    "}"
+  ]
+}

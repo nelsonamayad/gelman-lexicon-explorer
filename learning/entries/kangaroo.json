@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "slug": "kangaroo",
+  "entry_order": 52,
+  "mode": "STAT",
+  "limitation": "A two-group comparison with normal noise and a fixed tiny effect, the cleanest version of the image. Real noisy studies have additional problems, such as forking paths and measurement error, which usually make things worse.",
+  "minutes": 3,
+  "at_a_glance": "Don't use a bathroom scale to weigh a feather in the pouch of a jumping kangaroo. When the effect is tiny and the measurement noisy, a study learns nothing, and any significant result it reports is mostly noise.",
+  "practice_context": "A study tests whether a two-minute writing exercise changes a mood score that varies hugely from person to person, with 30 participants per group.",
+  "objectives": [
+    "Predict whether more data or better measurement rescues a study whose noise dwarfs the effect.",
+    "Interpret a significant result from such a study: likely exaggerated, possibly the wrong sign."
+  ],
+  "prediction": {
+    "prompt": "Keep the kangaroo bouncing but take 500 readings instead of 30 (Stress). Will the experiment learn the feather's weight?",
+    "choices": [
+      "Yes: 500 readings is a lot of data",
+      "Somewhat: its power roughly doubles",
+      "No: the standard error is still about 40 times the feather's weight"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Five hundred readings shrink the standard error by about 4, from 0.77 kg to 0.19 kg, but the feather weighs 0.005 kg.",
+      "Power stays at about 5%, the rate of pure chance: the effect is far too small relative to the noise for more of the same data to help.",
+      "Right. Precision grows only with the square root of the sample size; to see the feather you need a calmer kangaroo or a better scale, not more bouncing readings."
+    ],
+    "try": "Run Baseline, then Contrast (a calm kangaroo), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Bouncing kangaroo, 30 readings", "values": {"bounce": 3, "n": 30, "seed": 52},
+     "note": "The page's defaults: each reading varies by 3 kg, the feather weighs 5 grams, and there are 30 readings with and without it."},
+    {"id": "contrast", "label": "Calm kangaroo", "values": {"bounce": 0.01, "n": 30, "seed": 52},
+     "note": "Readings vary by only 10 grams: better measurement makes the feather detectable about half the time."},
+    {"id": "stress", "label": "Bouncing kangaroo, 500 readings", "values": {"bounce": 3, "n": 500, "seed": 52},
+     "note": "Seventeen times as many readings with the same bouncing: still hopeless."}
+  ],
+  "metrics": [
+    {"id": "power", "label": "Power", "unit": "percent", "origin": "Analytical",
+     "definition": "Chance that one experiment is significant, from the normal distribution."},
+    {"id": "n_sig", "label": "Significant experiments", "unit": "count", "origin": "Monte Carlo",
+     "definition": "Experiments, out of 1,000, whose estimate is more than 1.96 standard errors from zero."},
+    {"id": "exaggeration", "label": "Significant estimates ÷ truth", "unit": "ratio", "digits": 0, "origin": "Monte Carlo",
+     "definition": "Average |estimate| among significant experiments divided by the feather's true weight.",
+     "na": "Undefined when no experiment is significant."},
+    {"id": "wrong_sign", "label": "Wrong sign among significant", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of significant experiments that report a negative weight.",
+     "na": "Undefined when no experiment is significant."}
+  ],
+  "explanation": "The estimate's standard error is the bounce times √(2/n). When that is hundreds of times the feather's weight, the estimate is almost pure noise: significance happens about 5% of the time by chance, the significant estimates are hundreds of times too large, and about half point the wrong way. Only reducing the noise per reading changes that.",
+  "assumptions": [
+    "The feather weighs 0.005 kg; the kangaroo weighs 40 kg.",
+    "Each reading has normal noise with the chosen sd.",
+    "The estimate is the difference in mean readings with and without the feather.",
+    "1,000 repetitions of the whole experiment."
+  ],
+  "boundary": "Better measurement (Contrast) turns the kangaroo problem into an ordinary study with about 50% power. The principle is about the ratio of effect to noise; a design that measures each kangaroo with and without the feather, or a precise scale, can rescue it where more noisy data can't.",
+  "takeaway": "When the noise dwarfs the effect, the study can't learn anything; fix the measurement before collecting more data.",
+  "question": {
+    "prompt": "A study of a two-minute intervention on a very noisy mood score, with 40 participants per group, reports a significant effect. What does the kangaroo principle suggest?",
+    "choices": [
+      "The effect is real, since it reached significance.",
+      "The estimate is likely wildly exaggerated and may even have the wrong sign.",
+      "A replication with 80 per group will settle the question."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Significance in a hopelessly noisy design happens by chance about 5% of the time; it says little about whether the effect is real.",
+      "Right. In such a design, the only way to clear the significance bar is a huge, noise-driven estimate, which may point either way.",
+      "Doubling the sample shrinks the standard error by only about 30%; if the effect is tiny relative to the noise, the replication is just as uninformative."
+    ]
+  },
+  "apply": {
+    "scenario": "You're designing a study of a subtle intervention on an outcome that varies a lot between people.",
+    "action": "Before recruiting, estimate the plausible effect size and the measurement's noise, and if the effect is a small fraction of the standard error, change the design: measure each person before and after, use a more precise outcome, or study a larger plausible effect."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The power is a closed-form normal calculation and the significant share should match it within Monte Carlo error; the browser test runs every scenario.",
+  "data": {
+    "description": "One row per repeated experiment (1,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (52).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "experiment": "Experiment number.",
+      "estimate_kg": "Estimated feather weight, kg.",
+      "significant": "true if the estimate is more than 1.96 standard errors from zero."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const se = bounce * Math.sqrt(2 / n), sig = weighings.filter(d => d.sig);",
+    "  return {",
+    "    metrics: {",
+    "      power: 1 - lx.pnorm(1.96 - 0.005 / se) + lx.pnorm(-1.96 - 0.005 / se),",
+    "      n_sig: sig.length,",
+    "      exaggeration: lx.ratio(lx.mean(sig.map(d => Math.abs(d.est))), 0.005),",
+    "      wrong_sign: lx.share(sig, d => d.est < 0)",
+    "    },",
+    "    rows: weighings.map((d, i) => ({experiment: i + 1, estimate_kg: lx.round(d.est, 6), significant: d.sig}))",
+    "  };",
+    "}"
+  ]
+}

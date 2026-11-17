@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "slug": "australia-principle",
+  "entry_order": 75,
+  "mode": "STAT",
+  "limitation": "Two questions with normal approximations and stated priors chosen to illustrate the point. Which prior is right for a real question depends on substantive knowledge, which the simulation takes as given.",
+  "minutes": 4,
+  "at_a_glance": "Australia doesn't really exist; they build the parts you need when you visit. Gelman applies the joke to priors: where the likelihood is strong for your question, a vague prior will do; where it's weak, you have to build the scenery yourself.",
+  "practice_context": "The same survey of 3,000 people is used to estimate a candidate's support and to compare the sex ratio of babies born to more and less attractive parents.",
+  "objectives": [
+    "Predict when the choice of prior matters, given the standard error relative to plausible effect sizes.",
+    "Explain why the same data can need a careful prior for one question and not another."
+  ],
+  "prediction": {
+    "prompt": "Raise the survey to 100,000 people (Stress). Can a vague prior now answer the sex-ratio question?",
+    "choices": [
+      "Yes: 100,000 respondents is plenty",
+      "No: the standard error is still larger than any plausible effect",
+      "Only for the opinion question"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "It's plenty for opinion, where effects are several points. For the sex ratio the standard error is about 0.3 points, against plausible effects of a few tenths of a point.",
+      "Right. Even with 100,000 people the vague-prior interval spans plausible effects in both directions, so the prior still has to do most of the work.",
+      "The opinion question was already fine at 3,000; the point is that the sex-ratio question stays out of reach of the data alone."
+    ],
+    "try": "Run Baseline, then Contrast (500 people), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Survey of 3,000", "values": {"n": 3000, "seed": 75},
+     "note": "The page's defaults: Gelman's example of a random-sample survey of 3,000 people."},
+    {"id": "contrast", "label": "Survey of 500", "values": {"n": 500, "seed": 75},
+     "note": "A smaller survey: the opinion estimate is noisier, but a vague prior still does fine for it."},
+    {"id": "stress", "label": "Survey of 100,000", "values": {"n": 100000, "seed": 75},
+     "note": "A huge survey: the opinion question is settled, and the sex-ratio question still isn't without a careful prior."}
+  ],
+  "metrics": [
+    {"id": "q1_gap", "label": "Opinion: vague minus informative", "unit": "number", "digits": 2, "suffix": "points", "origin": "Monte Carlo",
+     "definition": "Difference between the two priors' posterior means for the opinion proportion, in percentage points."},
+    {"id": "q2_se", "label": "Sex ratio: standard error", "unit": "number", "digits": 2, "suffix": "points", "origin": "Analytical",
+     "definition": "Standard error of the difference in the share of girls between the two groups, in percentage points. The true difference is 0.2 points."},
+    {"id": "q2_vague_width", "label": "Sex ratio: vague-prior interval width", "unit": "number", "digits": 2, "suffix": "points", "origin": "Monte Carlo",
+     "definition": "Width of the 95% posterior interval under a vague prior."},
+    {"id": "q2_info_width", "label": "Sex ratio: informative-prior interval width", "unit": "number", "digits": 2, "suffix": "points", "origin": "Monte Carlo",
+     "definition": "Width under a prior that puts plausible differences within a few tenths of a point."}
+  ],
+  "explanation": "The posterior mean weights the prior and the estimate by their precisions. For opinion, the standard error (about 1 point with 3,000 people) is small compared with effects of interest, so the likelihood dominates and the prior hardly matters. For the sex ratio, the standard error (about 1.8 points) dwarfs plausible effects of a few tenths of a point, so the prior dominates and has to be built from what is known about sex ratios.",
+  "assumptions": [
+    "Normal approximations for both estimates.",
+    "Q1: true support 52%, informative prior N(50%, 5 points).",
+    "Q2: true difference 0.2 points between two halves of the sample, informative prior N(0, 0.3 points).",
+    "Vague priors have sd 1 (100 points) on both."
+  ],
+  "boundary": "The prior's importance depends on the question, not on the data alone: the same survey needs no careful prior for one question and a lot for another, and even a very large survey (Stress) can't free a question about tiny effects from its prior. When the likelihood is strong for your question, worrying about the prior is wasted effort.",
+  "takeaway": "Build the prior where the likelihood is weak for your question; elsewhere a vague one will do.",
+  "question": {
+    "prompt": "In the same survey of 3,000 people, why does the opinion question need no careful prior while the sex-ratio question does?",
+    "choices": [
+      "The sex-ratio data are of lower quality than the opinion data.",
+      "Bayesian methods only work well for proportions, and sex ratio is one.",
+      "Relative to plausible effects, the standard error is small for opinion and huge for sex ratio."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The data are equally good; the sex-ratio question asks about effects far smaller than the survey can measure.",
+      "Both questions are about proportions; the difference is the size of the effects relative to the noise.",
+      "Right. What matters is the standard error compared with plausible effects: about 1 point against several for opinion, about 1.8 points against a few tenths for sex ratio."
+    ]
+  },
+  "apply": {
+    "scenario": "You're asked to estimate a subtle difference between two groups from an existing survey.",
+    "action": "Compute the standard error for that comparison and compare it with the range of plausible effect sizes from prior research; if it is larger, build an informative prior from that research and report how much the conclusion depends on it."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The standard errors are closed-form; normalPosterior is unit-tested in tests/stats.test.mjs. The browser test runs every scenario.",
+  "data": {
+    "description": "Posterior summaries for each question and prior (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (75).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "question": "Q1 (opinion) or Q2 (sex ratio).",
+      "prior": "Vague or informative.",
+      "posterior_mean": "Posterior mean.",
+      "low": "Lower end of the 95% interval.",
+      "high": "Upper end."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const g = (q, p) => australia.find(d => d.q.startsWith(q) && d.prior === p);",
+    "  return {",
+    "    metrics: {",
+    "      q1_gap: 100 * (g(\"Q1\", \"Vague prior\").mean - g(\"Q1\", \"Informative prior\").mean),",
+    "      q2_se: 100 * g(\"Q2\", \"Vague prior\").se,",
+    "      q2_vague_width: 100 * (g(\"Q2\", \"Vague prior\").hi - g(\"Q2\", \"Vague prior\").lo),",
+    "      q2_info_width: 100 * (g(\"Q2\", \"Informative prior\").hi - g(\"Q2\", \"Informative prior\").lo)",
+    "    },",
+    "    rows: australia.map(d => ({question: d.q, prior: d.prior, posterior_mean: lx.round(d.mean, 6), low: lx.round(d.lo, 6), high: lx.round(d.hi, 6)}))",
+    "  };",
+    "}"
+  ]
+}

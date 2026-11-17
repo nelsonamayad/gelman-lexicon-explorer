@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "analysts-paradox",
+  "entry_order": 127,
+  "mode": "STAT",
+  "limitation": "29 teams, four analytic choices with three options each, and choice effects drawn once from a normal distribution. Real many-analysts studies involve more choices and teams of differing skill; the model shows how judgment produces spread.",
+  "minutes": 3,
+  "at_a_glance": "The analyst's paradox: we value analysts for their judgment, yet are surprised when different analysts, given the same data, reach different conclusions. If analysis needs judgment, analysts will disagree; the spread measures uncertainty a single analysis leaves out.",
+  "practice_context": "A many-analysts study gives the same dataset to 29 teams, and their estimates range from clearly positive to slightly negative; commentators call it a crisis.",
+  "objectives": [
+    "Predict how the spread of estimates across teams compares with a single team's standard error.",
+    "Interpret disagreement across analysts as a measure of analytic uncertainty."
+  ],
+  "prediction": {
+    "prompt": "Suppose analytic choices didn't move the estimate at all (Contrast). How much do the 29 teams disagree?",
+    "choices": [
+      "As much as in Baseline",
+      "Hardly at all",
+      "More than in Baseline"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Baseline's spread comes from the choices; remove their effect and only tiny differences remain.",
+      "Right. Without judgment calls that matter, every team gets essentially the same answer, and the analyst's skill adds nothing either.",
+      "Less, not more: choice effects are the only source of disagreement here besides tiny noise."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (choices with big effects)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Choices that matter", "values": {"choiceImpact": 0.12, "seed": 127},
+     "note": "The page's defaults: each choice moves the estimate by about 0.12, comparable to the standard error of 0.1."},
+    {"id": "contrast", "label": "Choices that don't matter", "values": {"choiceImpact": 0, "seed": 127},
+     "note": "Every reasonable path gives the same answer: the teams agree."},
+    {"id": "stress", "label": "Choices that matter a lot", "values": {"choiceImpact": 0.3, "seed": 127},
+     "note": "Each choice moves the estimate by about 0.3: the teams' answers span far more than any one team's interval."}
+  ],
+  "metrics": [
+    {"id": "spread", "label": "Spread across teams (sd)", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Standard deviation of the 29 teams' estimates; each team's own standard error is 0.10."},
+    {"id": "range", "label": "Range of estimates", "unit": "text", "origin": "Monte Carlo",
+     "definition": "Lowest and highest team estimate."},
+    {"id": "sig", "label": "Teams finding a significant positive effect", "unit": "count", "suffix": "of 29", "origin": "Monte Carlo",
+     "definition": "Teams whose 95% interval lies above zero."}
+  ],
+  "explanation": "Each team makes four reasonable choices, each of which shifts the estimate. Teams that choose differently get different answers from the same data, and each reports an interval reflecting only sampling uncertainty. When the choices' effects are comparable to the standard error, the spread across teams is as large as or larger than any team's interval suggests, so a single analysis understates the real uncertainty.",
+  "assumptions": [
+    "Four analytic choices, each with three reasonable options whose effects are drawn once from N(0, impact²).",
+    "Each team picks one option per choice at random.",
+    "Every team's standard error is 0.10; the base estimate is 0.3."
+  ],
+  "boundary": "When choices barely matter (Contrast), teams agree and a single analysis is enough. The paradox dissolves once disagreement is seen as information: report it with a multiverse analysis or specification curve, or average over reasonable choices.",
+  "takeaway": "Disagreement among analysts is a measure of analytic uncertainty; report it rather than treating one path as the only one.",
+  "question": {
+    "prompt": "Ten teams analyzing the same data get estimates ranging from −0.1 to 0.5. What's the best interpretation?",
+    "choices": [
+      "Some teams must have made errors, or they would all have agreed.",
+      "The data can't be analyzed, since no answer is stable across teams.",
+      "The answer depends on reasonable choices, so its real uncertainty is larger than one team's interval."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Errors are possible, but reasonable, defensible choices alone can produce this spread.",
+      "The data can be analyzed; the spread shows how much the answer depends on how.",
+      "Right. The spread across teams is a measure of uncertainty that a single analysis leaves out."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reporting an analysis that involved several judgment calls.",
+    "action": "List the judgment calls, rerun the analysis under the reasonable alternatives for each, and report the range of estimates (a multiverse or specification curve) alongside your preferred one."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario.",
+  "data": {
+    "description": "One row per team, sorted by estimate (29 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (127).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "team": "Team number.",
+      "estimate": "The team's estimate.",
+      "ci_low": "Lower end of its 95% interval.",
+      "ci_high": "Upper end."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {spread: lx.sd(teams.map(d => d.est)), range: `${teams[0].est.toFixed(2)} to ${teams.at(-1).est.toFixed(2)}`, sig: lx.count(teams, d => d.lo > 0)},",
+    "  rows: teams.map(d => ({team: d.team, estimate: lx.round(d.est, 5), ci_low: lx.round(d.lo, 5), ci_high: lx.round(d.hi, 5)}))",
+    "})"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "edgelords-dilemma",
+  "entry_order": 148,
+  "mode": "TOY",
+  "toy_scope": "any real person, position or debate",
+  "limitation": "A toy model, our own: careful thinkers spread normally around consensus and bad-faith actors clustered at about 3 sd on either side. It shows why company thins out to cranks in the tails, not where any real position stands.",
+  "minutes": 3,
+  "at_a_glance": "The edgelord's dilemma: it's not so much fun being a contrarian when you suddenly share a platform with prominent stupid and dangerous people. The further a position is from consensus, the larger the share of its holders who got there by bad reasoning or bad faith.",
+  "practice_context": "A researcher who has questioned a mainstream finding on careful methodological grounds finds their work cited approvingly by people promoting conspiracy theories.",
+  "objectives": [
+    "Predict, in the toy model, how the share of bad-faith company changes with distance from consensus.",
+    "Distinguish the merits of a contrarian argument from the company it attracts."
+  ],
+  "prediction": {
+    "prompt": "Move your position close to consensus (Contrast: 0.5 sd). What share of the people near you are bad-faith actors?",
+    "choices": [
+      "Almost none",
+      "About the same as at 2.2 sd",
+      "Most of them"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Near the consensus, careful thinkers vastly outnumber the bad-faith actors, who cluster out in the tails.",
+      "Careful thinkers are dense near consensus and sparse at 2.2 sd, so the mix changes sharply.",
+      "That's what happens far out; near the mainstream they're a tiny minority."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (bad-faith actors only 1% of everyone)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "A contrarian at 2.2 sd", "values": {"myPos": 2.2, "badShare": 0.05, "seed": 148},
+     "note": "The page's defaults: a clearly contrarian position, with bad-faith actors 5% of everyone."},
+    {"id": "contrast", "label": "Close to consensus", "values": {"myPos": 0.5, "badShare": 0.05, "seed": 148},
+     "note": "A mild dissent: your neighbors are almost all careful thinkers."},
+    {"id": "stress", "label": "Rare bad-faith actors", "values": {"myPos": 2.2, "badShare": 0.01, "seed": 148},
+     "note": "The same contrarian position when bad-faith actors are only 1% of everyone: your neighbors are mostly careful thinkers. The dilemma depends on how many bad-faith actors there are, not only on how far out you stand."}
+  ],
+  "metrics": [
+    {"id": "bad_near", "label": "Bad-faith share of your neighbors", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of people within 0.25 sd of your position who are bad-faith actors.",
+     "na": "Undefined if no one is near your position."},
+    {"id": "n_near", "label": "People near you", "unit": "count", "origin": "Toy-model output",
+     "definition": "People within 0.25 sd of your position."},
+    {"id": "bad_count", "label": "Bad-faith actors near you", "unit": "count", "origin": "Toy-model output",
+     "definition": "Bad-faith actors within 0.25 sd of your position."}
+  ],
+  "explanation": "Careful thinkers are spread around the evidence-based consensus, so their density falls off quickly with distance. Bad-faith actors cluster at the extremes. Far from consensus, the few careful thinkers are outnumbered by the cluster, so the share of bad company rises steeply even if bad-faith actors are a small minority overall.",
+  "assumptions": [
+    "10,000 people; careful thinkers' positions are N(0, 1).",
+    "Bad-faith actors make up the chosen share, at ±N(3, 0.7²).",
+    "Neighbors are people within 0.25 sd of your position.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Close to consensus (Contrast), the dilemma barely arises, and when bad-faith actors are rare (Stress), even a contrarian keeps mostly careful company. The company a position keeps is evidence about the typical holder, not about the argument itself: a careful contrarian can be right in bad company, which is why arguments still have to be judged on their merits.",
+  "takeaway": "Judge a contrarian argument on its merits, and if you're the contrarian, expect to work against the inference people draw from your company.",
+  "question": {
+    "prompt": "A careful critique of a mainstream finding is being promoted by cranks. How should you evaluate the critique?",
+    "choices": [
+      "Dismiss it, given who is promoting it and why.",
+      "Accept it, since mainstream findings are often wrong.",
+      "Judge its argument and evidence directly; its company says little about its merits."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The company a position keeps says something about typical holders, not about this argument.",
+      "Being contrarian isn't evidence of being right either.",
+      "Right. In the tails, bad company is expected even for careful work; the argument still has to be judged on its content."
+    ]
+  },
+  "apply": {
+    "scenario": "Your careful critique of a consensus is being used by bad-faith actors.",
+    "action": "State your position and its limits precisely and publicly, say plainly where you disagree with those citing you, and keep the methodological argument separate from the uses others make of it."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "{",
+    "  const near = edge.filter(d => Math.abs(d.pos - myPos) < 0.25);",
+    "  const bad = lx.count(near, d => d.who === \"Bad-faith actors\");",
+    "  return {metrics: {bad_near: lx.ratio(bad, near.length), n_near: near.length, bad_count: bad}};",
+    "}"
+  ]
+}

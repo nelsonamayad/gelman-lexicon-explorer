@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "slug": "premature-collapse",
+  "entry_order": 152,
+  "mode": "DECISION",
+  "limitation": "Normal effects with a known population distribution, so the posterior is exact; a linear payoff of effect minus cost. Real decisions have uncertain priors and nonlinear payoffs, but the cost of dichotomizing early is general.",
+  "minutes": 4,
+  "at_a_glance": "Avoid premature collapsing of the wave function, but do collapse it when the decision finally comes. Turning evidence into significant or not too early throws away information; carry the uncertainty forward and choose an action only at decision time, using costs and benefits.",
+  "practice_context": "A policy team adopts only interventions whose evaluations were statistically significant, treating every non-significant result as no effect.",
+  "objectives": [
+    "Predict how much net benefit is lost by deciding from significance verdicts rather than from the full posterior.",
+    "Decide by comparing expected benefit with cost at decision time, not by a significance threshold."
+  ],
+  "prediction": {
+    "prompt": "Suppose each study is precise (Contrast: se = 0.1). How much does collapsing early cost compared with carrying the uncertainty forward?",
+    "choices": [
+      "Much more than in Baseline",
+      "About the same as in Baseline",
+      "Very little"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Precise studies make the significance verdict and the posterior agree more often, so less is lost.",
+      "Baseline's loss comes from noisy studies, where significance throws away a lot; precise studies leave less to throw away.",
+      "Right. When evidence is precise, most good interventions are significant and estimates aren't exaggerated much, so the shortcut costs little."
+    ],
+    "try": "Run Baseline, then Contrast (precise studies), then Stress (free interventions, very noisy studies)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Moderate cost, noisy studies", "values": {"cost": 0.2, "se": 0.4, "seed": 152},
+     "note": "The page's defaults: interventions cost 0.2, and studies have standard error 0.4."},
+    {"id": "contrast", "label": "Precise studies", "values": {"cost": 0.2, "se": 0.1, "seed": 152},
+     "note": "With precise evidence, the shortcut loses little."},
+    {"id": "stress", "label": "Free interventions, very noisy studies", "values": {"cost": 0, "se": 1, "seed": 152},
+     "note": "Nothing is lost by acting on a likely-positive effect, but significance rarely says so."}
+  ],
+  "metrics": [
+    {"id": "v_collapse", "label": "Net benefit, collapse early", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Average net benefit per candidate when acting only on significant estimates larger than the cost."},
+    {"id": "v_post", "label": "Net benefit, use the posterior", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Average net benefit when acting whenever the posterior mean exceeds the cost."},
+    {"id": "v_oracle", "label": "Net benefit, oracle", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Average net benefit if the true effects were known."},
+    {"id": "captured", "label": "Share of the oracle's benefit, posterior rule", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Posterior rule's net benefit as a share of the oracle's.",
+     "na": "Undefined when the oracle's benefit is zero."}
+  ],
+  "explanation": "The significance rule first turns each estimate into either itself or zero, then decides. It skips interventions whose evidence was suggestive but not significant, and when it does act, it acts on estimates inflated by the significance filter. The posterior rule weighs every estimate by its precision and compares the expected effect with the cost, which is the decision-theoretically right comparison when the payoff is linear.",
+  "assumptions": [
+    "5,000 interventions with true effects from N(0.1, 0.4²).",
+    "Each study estimates the effect with the chosen standard error.",
+    "Net benefit of acting is effect minus cost; the posterior uses the true population distribution as prior."
+  ],
+  "boundary": "With precise evidence (Contrast), the shortcut costs little. When acting is cheap and evidence noisy (Stress), significance throws away the most. And collapse must happen eventually: refusing to decide until evidence is certain is also a choice, usually a costly one.",
+  "takeaway": "Carry uncertainty all the way to the decision, then decide by expected costs and benefits, not by whether p < 0.05.",
+  "question": {
+    "prompt": "An intervention's estimated benefit is 0.3 ± 0.2 (not significant), and it costs 0.1 to implement. What does the entry suggest?",
+    "choices": [
+      "Don't implement it, since the effect isn't statistically significant.",
+      "Wait for a significant study before deciding anything.",
+      "Consider implementing it: the expected benefit likely exceeds the cost."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That's premature collapse: treating not significant as zero discards evidence that the benefit likely exceeds the cost.",
+      "Waiting is itself a decision, with its own costs; the current evidence already favors acting.",
+      "Right. With a reasonable prior, the expected benefit is likely above 0.1; the decision should use that, not a 5% threshold."
+    ]
+  },
+  "apply": {
+    "scenario": "You're advising on which of several interventions to fund.",
+    "action": "Report each intervention's posterior distribution of benefits (with partial pooling across studies), compare expected benefit with cost for each, and state how the decision would change under different costs or priors."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; normalPosterior is unit-tested in tests/stats.test.mjs.",
+  "outcome": [
+    "({metrics: {v_collapse: collapse[0].value, v_post: collapse[1].value, v_oracle: collapse[2].value, captured: lx.ratio(collapse[1].value, collapse[2].value)}})"
+  ]
+}

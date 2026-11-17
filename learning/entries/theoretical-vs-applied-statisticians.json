@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "theoretical-vs-applied-statisticians",
+  "entry_order": 12,
+  "mode": "STAT",
+  "limitation": "The joke is about notation, not a claim about how theoretical and applied statisticians actually work. The simulation shows the practical point behind it, poststratification in miniature, under a correctly specified linear model.",
+  "minutes": 3,
+  "at_a_glance": "The joke: theoreticians call their data x, applied statisticians call it y because x is reserved for predictors. Behind it is a real shift from summarizing one variable to modeling an outcome given predictors, which lets you carry results to a population with a different mix.",
+  "practice_context": "An online survey over-represents young, highly educated respondents, and you need the average opinion in the adult population.",
+  "objectives": [
+    "Predict when a sample mean misstates a target population's mean, and when it doesn't.",
+    "Apply model-then-average (poststratification in miniature) to carry an estimate to a population with a different covariate mix."
+  ],
+  "prediction": {
+    "prompt": "In Stress the slope of y on x is 0, but the sample still over-represents high x. Which estimate of the target population's mean will be off?",
+    "choices": [
+      "The sample mean of y",
+      "The regression-and-average estimate",
+      "Neither: if y doesn't depend on x, the sample's mix of x doesn't matter"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The sample mean is biased only if over-represented units have different y. With a slope of 0, high-x units have the same average y as everyone else.",
+      "The regression finds a flat line, so averaging it over the target's x gives the same answer as the sample mean. Both are fine.",
+      "Right. Over-sampling on x biases the sample mean only when y depends on x. With no relationship, both estimates are close to the true mean of 2."
+    ],
+    "try": "Run Baseline, then Contrast (heavier over-sampling), then Stress (no slope)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Over-sampled high x", "values": {"skew": 1, "slope": 1, "seed": 12},
+     "note": "The page's defaults: the sample's x is shifted up by 1 standard deviation, and y rises with x."},
+    {"id": "contrast", "label": "Heavy over-sampling", "values": {"skew": 2, "slope": 1, "seed": 12},
+     "note": "The sample's x is shifted up by 2 standard deviations: the sample mean drifts further, while the regression must reach down to low x, where the sample is thin."},
+    {"id": "stress", "label": "y doesn't depend on x", "values": {"skew": 1, "slope": 0, "seed": 12},
+     "note": "The same skewed sample, but y has no relationship with x. The sample mean is fine."}
+  ],
+  "metrics": [
+    {"id": "err_x", "label": "Error, sample mean of y", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The x statistician's estimate, the sample mean of y, minus the true target mean of 2."},
+    {"id": "err_y", "label": "Error, model then average", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The y statistician's estimate, the fitted regression averaged over the target population's x, minus 2."},
+    {"id": "sample_x", "label": "Average x in the sample", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Mean of x in the sample; the target population's mean x is 0."}
+  ],
+  "explanation": "The sample over-represents high x, and y rises with x, so the sample mean of y is too high. Modeling y as a function of x captures how y changes with x, and averaging the model's predictions over the target population's x distribution corrects for the sample's wrong mix.",
+  "assumptions": [
+    "y depends on x linearly, and the regression is correctly specified.",
+    "The target population's x is normal(0, 1); the sample's x is shifted by the over-sampling amount.",
+    "The sample has 300 units and the target 5,000.",
+    "Selection depends only on x, not on y given x."
+  ],
+  "boundary": "When y doesn't depend on x (Stress), the sample mean is fine however skewed the sample: modeling y given x matters only when x is related to y and the sample's mix differs from the target's. And the model-then-average estimate is only as good as the model: if the relationship curved where the sample is thin, averaging the fitted line over the target would carry that error.",
+  "takeaway": "To carry a result to a population with a different mix, model the outcome given the covariates, then average over the population you care about.",
+  "question": {
+    "prompt": "A survey over-represents older people, and the outcome rises with age. Which estimate of the population mean is most defensible?",
+    "choices": [
+      "Model the outcome given age, then average over the population's ages.",
+      "The sample mean, because it needs no modeling assumptions.",
+      "Drop older respondents at random until the sample's ages match."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. This is poststratification in miniature: it uses everyone's data to learn how the outcome depends on age, then weights by the population's ages.",
+      "The sample mean assumes the sample's age mix is the population's. Here it isn't, so the 'assumption-free' estimate carries a bias.",
+      "Throwing away data can fix the mix, but it wastes information and makes the estimate noisier. Modeling and reweighting uses every respondent."
+    ]
+  },
+  "apply": {
+    "scenario": "Your clinical trial enrolled mostly patients under 60, and a health agency wants the expected benefit for its whole patient population, which is older.",
+    "action": "Model the outcome as a function of age and its interaction with treatment, check that the trial covers the relevant ages, then average the predicted benefit over the agency's age distribution and flag the ages where the estimate relies on extrapolation."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the regression uses the shared lm helper, which is unit-tested against R in tests/stats.test.mjs.",
+  "editorial_note": "Reading the joke as pointing to the habit of modeling y given x, and the poststratification example, are ours.",
+  "data": {
+    "description": "One row per sampled unit (300 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (12).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "unit": "Unit number in the sample.",
+      "x": "The covariate.",
+      "y": "The outcome."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {err_x: xy.xAnalyst - xy.trueMean, err_y: xy.yAnalyst - xy.trueMean, sample_x: lx.mean(xy.sample.map(d => d.x))},",
+    "  rows: xy.sample.map((d, i) => ({unit: i + 1, x: lx.round(d.x, 4), y: lx.round(d.y, 4)}))",
+    "})"
+  ]
+}

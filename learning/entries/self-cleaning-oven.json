@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "slug": "self-cleaning-oven",
+  "entry_order": 18,
+  "mode": "STAT",
+  "limitation": "One simple estimator with one planted bug. Real self-tests need to cover many parameter settings, and simulation-based calibration of Bayesian samplers is more involved than this interval check.",
+  "minutes": 4,
+  "at_a_glance": "Statistical software should come with a way to test itself: simulate fake data from known parameters, fit the model, and check that the answers come back. Bugs that produce plausible-looking numbers are otherwise invisible.",
+  "practice_context": "You've written a function that computes standard errors for a new estimator, and its output looks reasonable on your real data.",
+  "objectives": [
+    "Diagnose a silent bug from the coverage that a fake-data check reports.",
+    "Judge how many fake datasets a self-test needs before its verdict can be trusted."
+  ],
+  "prediction": {
+    "prompt": "Turn the bug off (Contrast). What coverage will the fake-data check report for the nominal 95% intervals?",
+    "choices": [
+      "About 83%, the same as with the bug",
+      "100%, because the intervals are now correct",
+      "Close to 95%: with the right standard error the intervals are calibrated"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The bug is what made the intervals too narrow. Without it, the standard error includes both groups' variances and the intervals have the width they claim.",
+      "Correct 95% intervals miss the truth 5% of the time by design. A coverage of 100% would mean they are too wide, another kind of bug.",
+      "Right. With the correct standard error, about 95% of intervals cover the true effect of 0.4, up to Monte Carlo noise of a percentage point or so with 300 datasets."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (the bug with only 50 fake datasets)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Bug, 300 fake datasets", "values": {"buggy": true, "nFake": 300, "seed": 18},
+     "note": "The page's defaults: the standard error forgets the control group's variance, and the check runs 300 fake datasets."},
+    {"id": "contrast", "label": "Correct code", "values": {"buggy": false, "nFake": 300, "seed": 18},
+     "note": "The same check on correct code: coverage comes back near 95% and the code passes its own test."},
+    {"id": "stress", "label": "Bug, only 50 fake datasets", "values": {"buggy": true, "nFake": 50, "seed": 18},
+     "note": "A cheap check: with 50 fake datasets the coverage estimate is uncertain by about ±5 points, so a subtler bug could slip through."}
+  ],
+  "metrics": [
+    {"id": "coverage", "label": "Observed coverage", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of fake datasets whose nominal 95% interval contains the true effect of 0.4."},
+    {"id": "mc_se", "label": "Uncertainty of that coverage", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Monte Carlo standard error of the observed coverage, √(c(1 − c)/n), for n fake datasets."},
+    {"id": "z95", "label": "Distance from 95%", "unit": "number", "digits": 1, "suffix": "standard errors", "origin": "Monte Carlo",
+     "definition": "(observed coverage − 95%) divided by the standard error a correct 95% interval would have with this many datasets."},
+    {"id": "verdict", "label": "Self-test verdict", "unit": "text", "origin": "Monte Carlo",
+     "definition": "The page's rule: flag a problem if coverage is below 92%."}
+  ],
+  "explanation": "The bug makes the standard error too small by a factor of about √2, so the nominal 95% intervals are really about 83% intervals. Each single output looks plausible; only by running the code many times on data with a known answer does the shortfall in coverage show up.",
+  "assumptions": [
+    "Fake data come from the model the code claims to fit: two groups of 50, normal, true effect 0.4.",
+    "The bug drops the control group's variance from the standard error.",
+    "The check flags a problem when coverage is below 92%.",
+    "Fake datasets are independent."
+  ],
+  "boundary": "A fake-data check only catches errors that show up when the model is true; it says nothing about whether the model fits real data. And a check with few replications (Stress) has its own noise: with 50 datasets the coverage is uncertain by about ±5 points, enough to hide a subtler bug.",
+  "takeaway": "Build the test into the tool: fake data with known answers catch errors that real data never reveal.",
+  "question": {
+    "prompt": "Your new estimation function passes a fake-data check: its 95% intervals cover the true value in 94% of 1,000 simulations. What has the check NOT shown?",
+    "choices": [
+      "That the intervals are roughly calibrated when the model holds.",
+      "That the function is right for data that don't follow the simulated model.",
+      "That the code runs without crashing on data like the simulated data."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That is what it did show: 94% against 95% is within Monte Carlo error for 1,000 simulations (standard error about 0.7 points).",
+      "Right. A fake-data check tests the code against its own model. Whether real data follow that model is a separate question for model checking.",
+      "Running 1,000 simulations without crashing is part of what the check showed."
+    ]
+  },
+  "apply": {
+    "scenario": "You are about to release an R package that fits a custom regression model.",
+    "action": "Add a function that simulates data from known parameters, fits the model and reports bias and 95% interval coverage over a few hundred runs, and run it in your test suite on every change, with a tolerance set from the Monte Carlo error."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The roughly 83% coverage under the bug follows from the √2 understatement of the standard error, but it is not separately tested.",
+  "data": {
+    "description": "One row per fake dataset.",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (18).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "dataset": "Fake dataset number.",
+      "estimate": "Estimated treatment effect.",
+      "lower": "Lower end of the nominal 95% interval.",
+      "upper": "Upper end.",
+      "covered": "true if the interval contains the true effect, 0.4."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const c = lx.share(fakeCheck, d => d.covered), n = fakeCheck.length;",
+    "  return {",
+    "    metrics: {coverage: c, mc_se: Math.sqrt(c * (1 - c) / n), z95: (c - 0.95) / Math.sqrt(0.95 * 0.05 / n), verdict: c < 0.92 ? \"Flags a problem\" : \"Passes\"},",
+    "    rows: fakeCheck.map(d => ({dataset: d.k + 1, estimate: lx.round(d.est, 4), lower: lx.round(d.lo, 4), upper: lx.round(d.hi, 4), covered: d.covered}))",
+    "  };",
+    "}"
+  ]
+}

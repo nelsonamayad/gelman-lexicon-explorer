@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "torment-executioner",
+  "entry_order": 130,
+  "mode": "TOY",
+  "toy_scope": "real paraphrasing tools or how many real papers contain tortured phrases",
+  "limitation": "A toy synonym spinner, our own, with a small dictionary and independent word swaps. Real paraphrasing tools are more varied, but the arithmetic of why multi-word terms get mangled is the same.",
+  "minutes": 3,
+  "at_a_glance": "Torment executioner is what pain killer became in a paper apparently run through a synonym-swapping tool. Such tortured phrases show that no expert read the text, and because technical terms are fixed multi-word expressions, they make good detectors.",
+  "practice_context": "Reviewing a submitted paper, you meet the phrases counterfeit consciousness and profound learning where you'd expect artificial intelligence and deep learning.",
+  "objectives": [
+    "Predict, in the toy model, how often a technical term survives word-by-word synonym swapping, depending on its length.",
+    "Recognize tortured phrases as a signal that a text was machine-paraphrased and not read by an expert."
+  ],
+  "prediction": {
+    "prompt": "With light spinning, each word swapped 20% of the time (Stress), how often does a four-word technical term survive intact?",
+    "choices": [
+      "About 40%",
+      "About 80%",
+      "Almost never"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. 0.8⁴ ≈ 0.41: with light spinning, many terms come through untouched, so fewer tortured phrases give the text away.",
+      "That's the survival rate of a single word; a four-word term needs all four to survive.",
+      "That's what heavy spinning does; at 20% per word, about 41% of four-word terms survive."
+    ],
+    "try": "Run Baseline, then Contrast (no spinning), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Heavy spinning", "values": {"p": 0.6, "seed": 130},
+     "note": "The page's defaults: each word with a synonym is swapped 60% of the time."},
+    {"id": "contrast", "label": "No spinning", "values": {"p": 0, "seed": 130},
+     "note": "The original text: every technical term intact."},
+    {"id": "stress", "label": "Light spinning", "values": {"p": 0.2, "seed": 130},
+     "note": "A lighter touch: more terms survive, so the text is harder to flag."}
+  ],
+  "metrics": [
+    {"id": "two", "label": "Two-word term survives", "unit": "percent", "origin": "Toy-model output",
+     "definition": "(1 − p)², the chance that a two-word term comes through intact."},
+    {"id": "four", "label": "Four-word term survives", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "(1 − p)⁴, the same for a four-word term."},
+    {"id": "tortured", "label": "Phrases tortured in this spin", "unit": "count", "suffix": "of 10", "origin": "Toy-model output",
+     "definition": "How many of the 10 sample phrases came out changed."},
+    {"id": "example", "label": "What pain killer became", "unit": "text", "origin": "Toy-model output",
+     "definition": "The spinner's output for pain killer in this run."}
+  ],
+  "explanation": "A technical term is a fixed expression: change any word and it stops meaning what it meant. A spinner that swaps each word independently leaves a k-word term intact only if it skips every word, which happens with probability (1 − p)^k. So the longer and more specialized the term, the more reliably the spinner mangles it, and the more recognizable the result is to anyone who knows the field.",
+  "assumptions": [
+    "Each word with an entry in a small dictionary is swapped independently with probability p.",
+    "Ten sample technical phrases.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Light spinning (Stress) leaves many terms intact, and newer paraphrasing tools that rewrite whole sentences may avoid tortured phrases altogether. Their absence doesn't prove a text is original; their presence is strong evidence that nobody who understood the text checked it.",
+  "takeaway": "A tortured phrase means no expert read the text; treat it as a red flag about the whole paper.",
+  "question": {
+    "prompt": "A submitted manuscript repeatedly uses irregular woodland for random forest. What should a reviewer conclude?",
+    "choices": [
+      "The authors simply prefer unusual terminology.",
+      "It's a translation issue that doesn't affect the science.",
+      "The text was probably machine-paraphrased and needs scrutiny for copying."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "No one who knew the method would rename it this way; the pattern is characteristic of synonym-swapping software.",
+      "Translation keeps technical terms intact; word-by-word synonym swaps don't, which is why the phrase is a signal.",
+      "Right. Tortured phrases are a known sign of paraphrasing tools and paper mills; the whole manuscript deserves a closer look."
+    ]
+  },
+  "apply": {
+    "scenario": "You edit or review for a journal.",
+    "action": "Screen submissions for tortured phrases (lists and tools exist), and when you find them, check the text against earlier publications and ask the authors for their data and code before review proceeds."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "reference-tested",
+  "validation_note": "The browser reference test checks the survival probability against its closed form.",
+  "data": {
+    "description": "The spinner's output for each phrase (10 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (130).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "term": "Original technical term.",
+      "spun": "After the spinner."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {two: (1 - p) ** 2, four: (1 - p) ** 4, tortured: lx.count(spun, d => d.out !== d.orig), example: spun[0].out},",
+    "  rows: spun.map(d => ({term: d.orig, spun: d.out}))",
+    "})"
+  ]
+}

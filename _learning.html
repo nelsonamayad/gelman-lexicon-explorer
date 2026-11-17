@@ -1,0 +1,16 @@
+<script>
+// Learning progress on pages other than entries: tour progress bars
+// (.lx-tour-progress), the "Your progress" page (#lx-progress-page) and the
+// home-page strip (.lx-home-progress). Entry pages load js/learning.js through
+// their Observable cells instead. Progress lives in this browser's
+// localStorage only (see about.qmd#learning-progress).
+(function () {
+  "use strict";
+  if (!document.querySelector(".lx-tour-progress, #lx-progress-page, .lx-home-progress")) return;
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var offset = meta ? meta.getAttribute("content") : "./";
+  import(offset + "js/learning.js")
+    .then(function (m) { m.initSite(); })
+    .catch(function () { /* progress display is optional */ });
+})();
+</script>

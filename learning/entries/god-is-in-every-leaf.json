@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "slug": "god-is-in-every-leaf",
+  "entry_order": 27,
+  "mode": "DECISION",
+  "limitation": "Gelman's examples are about modeling: a simple regression that turns out to need new methods. The missing-code simulation is our smaller illustration of the same lesson, that a routine-looking problem rarely is once you take it seriously.",
+  "minutes": 3,
+  "at_a_glance": "No problem is too small if you take it seriously. Gelman finds that doing even a simple problem right is almost never simple, and small details, like an unnoticed missing-data code, can overturn a conclusion.",
+  "practice_context": "A survey file codes don't-know answers as 99 on a 1-to-10 scale, and nobody on the team has opened the codebook.",
+  "objectives": [
+    "Predict how a small coding detail changes a mean and a regression slope.",
+    "Decide when a small detail can be ignored and when it changes the conclusion."
+  ],
+  "prediction": {
+    "prompt": "Make missingness unrelated to age (Contrast), keeping 4% of answers coded 99. What happens to the naive slope of rating on age?",
+    "choices": [
+      "It moves close to the clean slope, although the mean is still badly off",
+      "It flips sign even more strongly",
+      "Nothing changes: the slope is as wrong as before"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. When the 99s are spread evenly across ages, they raise ratings at every age about equally, which shifts the mean but barely tilts the line.",
+      "The tilt in Baseline came from 99s piling up at older ages. Spread evenly, they no longer favor one end of the age range.",
+      "The slope depends on where the 99s fall. Evenly spread, they add noise rather than a trend, though the mean is still inflated by several points."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (no missing data)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Older people skip more", "values": {"missRate": 0.04, "missingRelated": true, "seed": 27},
+     "note": "The page's defaults: 4% of answers are missing, coded 99, and older respondents skip more often."},
+    {"id": "contrast", "label": "Missing at random ages", "values": {"missRate": 0.04, "missingRelated": false, "seed": 27},
+     "note": "The same share of 99s, spread evenly across ages: the mean is still wrong, but the slope survives."},
+    {"id": "stress", "label": "No missing data", "values": {"missRate": 0, "missingRelated": true, "seed": 27},
+     "note": "Nothing is missing, so the coding detail doesn't matter: the naive and clean analyses agree."}
+  ],
+  "metrics": [
+    {"id": "mean_naive", "label": "Mean, 99s left in", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Mean recorded rating, treating the missing code 99 as a number."},
+    {"id": "mean_clean", "label": "Mean, 99s removed", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Mean rating among valid answers."},
+    {"id": "slope_naive", "label": "Slope on age, 99s left in", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Regression slope of the recorded rating on age, per year."},
+    {"id": "slope_clean", "label": "Slope on age, 99s removed", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same slope among valid answers; the true slope is −0.03 before rounding."}
+  ],
+  "explanation": "A code of 99 on a 1-to-10 scale is a huge outlier. Each one pulls the mean up by about (99 − 6)/1,000, so 4% of rows add almost 4 points. When older respondents skip more often, the 99s pile up at high ages, which tilts the fitted line upward and can flip its sign.",
+  "assumptions": [
+    "Ratings run from 1 to 10 and decline slightly with age.",
+    "Missing answers are recorded as 99, and nobody notices.",
+    "Missingness rises with age when the toggle is on.",
+    "The clean analysis drops the 99s and ignores whether missingness biases what remains."
+  ],
+  "boundary": "With no missing data (Stress), the detail is irrelevant, and with missingness unrelated to age (Contrast), the slope survives while the mean doesn't. Not every small detail matters; the lesson is that you only find out which ones do by looking.",
+  "takeaway": "Take small details seriously: you only learn which ones matter by checking.",
+  "question": {
+    "prompt": "In a dataset, 3% of income values are 999999, a code for refused. Which check matters most before fitting a model?",
+    "choices": [
+      "Whether the model's coefficients are statistically significant.",
+      "Tabulating unusual values, reading the codebook, and recoding 999999 as missing.",
+      "Whether a log transform makes income look normal."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Significance computed on contaminated data is meaningless: the 999999s can create or destroy any pattern.",
+      "Right. A quick tabulation shows the spike at 999999, the codebook explains it, and recoding it fixes the problem at the source.",
+      "A log transform would shrink the 999999s but not remove them; they would still be wrong values, now harder to spot."
+    ]
+  },
+  "apply": {
+    "scenario": "You've inherited a cleaned dataset and are about to fit the main model.",
+    "action": "Before modeling, tabulate every variable's values, read the codebook for special codes, plot the outcome against key predictors, and record each recoding decision in the analysis script."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the regressions use the shared lm helper, unit-tested against R.",
+  "editorial_note": "The miscoded-missing-value example is ours, as the page says; Gelman's examples are about modeling.",
+  "data": {
+    "description": "One row per respondent (1,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (27).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "respondent": "Respondent number.",
+      "age": "Age in years.",
+      "rating": "The true rating, 1 to 10.",
+      "recorded": "The recorded value (99 if missing).",
+      "missing": "true if the answer is missing."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {mean_naive: cmp.meanNaive, mean_clean: cmp.meanClean, slope_naive: cmp.slopeNaive, slope_clean: cmp.slopeClean},",
+    "  rows: leaf.map((d, i) => ({respondent: i + 1, age: lx.round(d.age, 2), rating: d.rating, recorded: d.recorded, missing: d.missing}))",
+    "})"
+  ]
+}

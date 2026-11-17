@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "slug": "time-reversal-heuristic",
+  "entry_order": 57,
+  "mode": "DECISION",
+  "limitation": "A common-effect model with one original and one replication, and an anchoring parameter that stands in for how readers over-weight the first study. Real disagreements also involve differences in populations and procedures, which a heuristic about order can't settle.",
+  "minutes": 3,
+  "at_a_glance": "A small, noisy study finds a big effect; a large, careful replication finds nothing. The time-reversal heuristic asks: if the studies had come out in the opposite order, would you take the small one seriously? Order shouldn't change the evidence.",
+  "practice_context": "A famous priming study is followed by a large preregistered replication that finds almost nothing, and commentators argue the original still stands.",
+  "objectives": [
+    "Predict how an anchored reader's conclusion differs from a precision-weighted one.",
+    "Judge an original study and its replication by their precision, not by which came first."
+  ],
+  "prediction": {
+    "prompt": "Set the anchoring to 1 (Contrast), so the reader weighs the original only by its precision. How does the anchored reader's estimate compare with the combined one?",
+    "choices": [
+      "They become the same: without anchoring, order doesn't matter",
+      "The anchored estimate stays higher",
+      "The anchored estimate drops below the combined one"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The combined estimate weights each study by its precision and is symmetric in the two; with anchoring 1, the reader does exactly that.",
+      "The anchored estimate is higher only because the original gets extra weight; with anchoring 1, that extra weight is gone.",
+      "Nothing pushes the anchored estimate below the precision-weighted one; with anchoring 1 they are the same calculation."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a replication no bigger than the original)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Small original, big replication", "values": {"nOrig": 20, "nRep": 800, "anchor": 8, "seed": 57},
+     "note": "The page's defaults: a significant original with 20 per group, a replication with 800 per group, and a reader who over-weights the original eightfold."},
+    {"id": "contrast", "label": "No anchoring", "values": {"nOrig": 20, "nRep": 800, "anchor": 1, "seed": 57},
+     "note": "The reader weighs each study by its precision: the replication dominates, as it should."},
+    {"id": "stress", "label": "Replication no bigger than the original", "values": {"nOrig": 100, "nRep": 100, "anchor": 8, "seed": 57},
+     "note": "Both studies have 100 per group: the replication no longer dominates, so the evidence really is mixed and order still shouldn't decide it."}
+  ],
+  "metrics": [
+    {"id": "orig", "label": "Original estimate", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The famous original study's estimate, selected to be significant."},
+    {"id": "rep", "label": "Replication estimate", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The replication's estimate. The true effect is 0.05."},
+    {"id": "combined", "label": "Combined, either order", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Precision-weighted average of the two estimates, which doesn't depend on order."},
+    {"id": "anchored", "label": "Anchored on the original", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The same average with the original's weight multiplied by the anchoring factor."}
+  ],
+  "explanation": "The precision-weighted average treats the two studies symmetrically: a study with 40 times the sample size gets 40 times the weight, whichever came first. Anchoring on the original multiplies its weight, so a small, selected-for-significance study keeps pulling the conclusion away from what the larger study shows.",
+  "assumptions": [
+    "Both studies estimate the same true effect, 0.05, with standard error √(2/n).",
+    "The original is the first draw that came out significant: it was selected.",
+    "The replication is not selected.",
+    "The anchored reader multiplies the original's weight by the chosen factor."
+  ],
+  "boundary": "When the replication is no larger than the original (Stress), it doesn't dominate, and the combined evidence is genuinely mixed. The heuristic doesn't say the later study wins; it says order is irrelevant and precision, design and selection decide the weight. Real differences in population or procedure are a separate question.",
+  "takeaway": "Imagine the studies in reverse order: weight each by its quality, not by when it appeared.",
+  "question": {
+    "prompt": "A famous study with 20 people per group found a big effect; a preregistered replication with 800 per group found almost nothing. What does the time-reversal heuristic recommend?",
+    "choices": [
+      "Weight the original more, since it came first and was peer-reviewed.",
+      "Average the two estimates equally.",
+      "Imagine the big study came first, and weight each by its precision."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Coming first is not evidence. The original was also selected for significance, which makes it less trustworthy, not more.",
+      "An equal average ignores that the replication is 40 times larger and wasn't selected for its result.",
+      "Right. In reversed order you would hardly notice the small study; weighting by precision lets the replication dominate."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing a literature review and must decide how to present an influential early study and a later large replication.",
+    "action": "Present both with their sample sizes and intervals, combine them by precision (and account for the original's selection), and describe the result as you would if the studies had appeared in the opposite order."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the combinations are closed-form weighted averages.",
+  "data": {
+    "description": "The four estimates (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (57).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "estimate_of": "Which estimate.",
+      "value": "The estimate.",
+      "low": "Lower end of the study's 95% interval (studies only).",
+      "high": "Upper end (studies only)."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {orig: studies.rows[0].est, rep: studies.rows[1].est, combined: studies.rows[2].est, anchored: studies.rows[3].est},",
+    "  rows: studies.rows.map(d => ({estimate_of: d.name, value: lx.round(d.est, 4), low: d.lo === undefined ? null : lx.round(d.lo, 4), high: d.hi === undefined ? null : lx.round(d.hi, 4)}))",
+    "})"
+  ]
+}

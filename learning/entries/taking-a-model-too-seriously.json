@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "slug": "taking-a-model-too-seriously",
+  "entry_order": 26,
+  "mode": "DECISION",
+  "limitation": "The extrapolation example is our own illustration of the principle; Gelman's example was a normal model's tail probability of 10 to the power −85 for one decisive vote in Washington, D.C. Both show a model's output believed beyond where the model was checked.",
+  "minutes": 3,
+  "at_a_glance": "Taking a model too seriously, treating it as literally true and believing its outputs anywhere, is really a way of not taking it seriously at all. Taking it seriously means working out its implications and checking them against data.",
+  "practice_context": "A normal-distribution model says the chance that one vote decides a presidential election in Washington, D.C., is 10 to the power −85.",
+  "objectives": [
+    "Predict when a model's extrapolated prediction falls outside its own interval.",
+    "Decide which check, such as structure in the residuals, should come before trusting a model far from its data."
+  ],
+  "prediction": {
+    "prompt": "Remove the curvature (Contrast), so the truth really is a straight line. Will the line's prediction at x = 15 be within its own 95% interval of the truth?",
+    "choices": [
+      "No: any extrapolation that far from the data will miss",
+      "Yes: with the right form, its interval stays honest far out",
+      "Only by luck: it depends on the random seed"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Extrapolation is risky because the model's form may be wrong where there are no data. When the form is right, the interval correctly reflects the extra uncertainty far out.",
+      "Right. The interval widens with distance from the data and accounts for noise in the slope; what it can't account for is a wrong functional form, which is absent here.",
+      "The seed changes the noise, not whether the model is right. With a straight-line truth, the extrapolation is within its interval for nearly every seed."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (barely beyond the data)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Curved truth, far extrapolation",
+      "values": {
+        "curve": 0.12,
+        "xFar": 15,
+        "seed": 26
+      },
+      "note": "The page's defaults: a gently curving truth observed on x from 0 to 5, extrapolated to x = 15 with a straight line."
+    },
+    {
+      "id": "contrast",
+      "label": "Straight-line truth",
+      "values": {
+        "curve": 0,
+        "xFar": 15,
+        "seed": 26
+      },
+      "note": "The truth is a straight line: the model's form is right, so even the far extrapolation is fine."
+    },
+    {
+      "id": "stress",
+      "label": "Barely beyond the data",
+      "values": {
+        "curve": 0.12,
+        "xFar": 6,
+        "seed": 26
+      },
+      "note": "The same curved truth, predicted at x = 6, just past the data: the error is small, but the line's narrow interval already misses the truth, because the curvature is there from the start."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "fit_far",
+      "label": "Straight line's prediction",
+      "unit": "number",
+      "digits": 1,
+      "origin": "Monte Carlo",
+      "definition": "The fitted line's prediction at the chosen far x."
+    },
+    {
+      "id": "truth_far",
+      "label": "True value there",
+      "unit": "number",
+      "digits": 1,
+      "origin": "Analytical",
+      "definition": "The true curve at the same x."
+    },
+    {
+      "id": "error_far",
+      "label": "Prediction minus truth",
+      "unit": "number",
+      "digits": 1,
+      "origin": "Monte Carlo",
+      "definition": "How wrong the extrapolation is."
+    },
+    {
+      "id": "covered",
+      "label": "Truth inside the 95% interval?",
+      "unit": "text",
+      "origin": "Monte Carlo",
+      "definition": "Whether the truth falls inside the line's own 95% interval for the mean at that x."
+    }
+  ],
+  "explanation": "Between x = 0 and 5 the gentle curve is close to a straight line, so the line fits well and its interval is narrow. But the interval reflects only noise, assuming the line is the truth; it says nothing about the curvature the line can't represent, and that error grows with the square of the distance from the data.",
+  "assumptions": [
+    "The truth is 1 + 0.8x − curvature × x², observed with noise sd 0.6 on x from 0 to 5.",
+    "A straight line is fitted to 60 points.",
+    "Its 95% interval at the far x is the usual regression interval for the mean.",
+    "The curve continues unchanged beyond the data."
+  ],
+  "boundary": "When the truth really is a straight line (Contrast), the extrapolation and its interval are fine. Just past the data (Stress), the wrong model's error is small, yet its own interval already misses: the interval can't account for a wrong form at any distance. The error grows with the distance from the data, and the residual plot shows the curvature before you extrapolate.",
+  "takeaway": "Take a model seriously enough to test its implications; believing it literally is how you stop checking it.",
+  "question": {
+    "prompt": "A linear trend fitted to five years of sales predicts the next decade's sales with a narrow interval. What does taking the model seriously, rather than too seriously, mean here?",
+    "choices": [
+      "Check its implications, such as patterns in the residuals, before trusting the forecast.",
+      "Report the forecast and its interval, since the model fits the data well.",
+      "Refuse to forecast at all, since every model is wrong."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. If the model is true, its residuals should be patternless and new data should look like its predictions. Checking that is taking it seriously.",
+      "That is taking it too seriously: the narrow interval assumes the straight line holds for ten more years, which five years of data can't show.",
+      "Models are useful precisely because they let you forecast. The point is to check them and say where the forecast relies on untested assumptions."
+    ]
+  },
+  "apply": {
+    "scenario": "Your model of disease incidence, fitted to ages 20 to 60, is being used to project incidence at age 85.",
+    "action": "Plot the residuals against age within the observed range, compare the model's predictions with any external data at older ages, and present the projection as an extrapolation with its assumptions, not just with the model's own interval."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the regression uses the shared lm helper, which is unit-tested against R.",
+  "editorial_note": "Gelman's example is about tail probabilities; the extrapolation simulation is our illustration, as the page says.",
+  "data": {
+    "description": "One row per observed data point (60 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (26).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "point": "Data point number.",
+      "x": "The predictor, between 0 and 5.",
+      "y": "The observed outcome.",
+      "residual": "Residual from the straight-line fit."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {fit_far: mdl.fitFar, truth_far: mdl.truthFar, error_far: mdl.fitFar - mdl.truthFar, covered: Math.abs(mdl.fitFar - mdl.truthFar) <= 1.96 * mdl.seFar ? \"Yes\" : \"No\"},",
+    "  rows: mdl.data.map((d, i) => ({point: i + 1, x: lx.round(d.x, 4), y: lx.round(d.y, 4), residual: lx.round(mdl.resid[i].resid, 4)}))",
+    "})"
+  ]
+}

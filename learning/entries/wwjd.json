@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "slug": "wwjd",
+  "entry_order": 11,
+  "mode": "DECISION",
+  "limitation": "Reading WWJD as What Would Jennifer Do, and the overlap checklist, are our inference from the post's context; the post doesn't spell out the acronym. The simulation shows one check such a colleague might make, not the only right one.",
+  "minutes": 4,
+  "at_a_glance": "When stuck on an applied problem, imagine how a specific thoughtful colleague would approach it. Often they would check something basic, such as whether treated and control groups overlap, before reaching for a fancier model.",
+  "practice_context": "An observational study of a job-training program finds that participants were much younger than non-participants, and a regression with age as a linear control reports a large effect.",
+  "objectives": [
+    "Diagnose when a regression's treatment estimate relies on extrapolation because the groups don't overlap.",
+    "Choose the basic check, overlap and a plot by group, that best resolves a stuck causal analysis."
+  ],
+  "prediction": {
+    "prompt": "Set the nonlinearity to 0 (Contrast), keeping the groups far apart. How will the naive linear estimate compare with the true effect of 1?",
+    "choices": [
+      "Still far off, because the groups don't overlap",
+      "Close to 1: extrapolating a straight line is harmless when the truth is a straight line",
+      "Close to 0, because the covariate absorbs the effect"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Poor overlap makes the estimate depend on extrapolation, but extrapolation is only wrong if the model is wrong there. With a linear truth, the naive model is correct everywhere.",
+      "Right. The naive model assumes y is linear in x. When that is true, extending the control group's line into the treated region gives the right comparison.",
+      "The covariate is controlled for, not confounded with the effect in a way that erases it. With a linear truth the regression recovers the effect of 1."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress, where the groups barely overlap."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Curved outcome, poor overlap", "values": {"separation": 2, "curvature": 0.5, "seed": 6},
+     "note": "The page's defaults: treated units sit at high x, the outcome curves with x, and the naive model is a straight line."},
+    {"id": "contrast", "label": "Straight-line outcome", "values": {"separation": 2, "curvature": 0, "seed": 6},
+     "note": "The same poor overlap, but the outcome is linear in x, so the naive model's extrapolation is right."},
+    {"id": "stress", "label": "Barely any overlap", "values": {"separation": 3, "curvature": 1, "seed": 6},
+     "note": "The groups are far apart and the outcome curves strongly. The overlap region holds few units, so even the careful estimate is fragile."}
+  ],
+  "metrics": [
+    {"id": "naive", "label": "Naive estimate, all units", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Treatment coefficient from a linear regression of y on treatment and x, using every unit. The true effect is 1."},
+    {"id": "restricted", "label": "Estimate in the overlap region", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Treatment coefficient using only units inside the range where both groups have data, with a quadratic term in x."},
+    {"id": "n_overlap", "label": "Units in the overlap region", "unit": "count", "origin": "Monte Carlo",
+     "definition": "How many of the 600 units fall in the shaded region of common support."}
+  ],
+  "explanation": "The naive regression fits one straight line in x for everyone. Where the treated group has no controls nearby, the effect is estimated by extending the control group's line into empty space, and if the true relationship curves, that extrapolation is wrong. Restricting to the region where both groups have data, and letting the model curve, compares like with like.",
+  "assumptions": [
+    "The true treatment effect is exactly 1 for every unit.",
+    "The outcome depends on x through curvature × x², which the naive model leaves out.",
+    "Treated units have x near the gap value; controls are spread around 0.",
+    "The careful analysis uses only units inside the overlap range, with a quadratic term."
+  ],
+  "boundary": "When the outcome is linear in x (Contrast), the naive regression is fine even with poor overlap. When the groups barely overlap (Stress), the overlap region holds few units, so the careful estimate is noisy and describes only a narrow slice of the population: checking overlap reveals the problem but cannot create data.",
+  "takeaway": "When stuck, do what a careful colleague would do first: check overlap, plot the data by group and estimate only where the data support it.",
+  "question": {
+    "prompt": "In an observational study, treated units all have x above 2, while most controls are below 1. What would a careful applied statistician check first?",
+    "choices": [
+      "Whether a more flexible model, such as a neural network, fits better.",
+      "Whether the p-value for the treatment coefficient is below 0.05.",
+      "How much the groups overlap on x, and what the data show where they do."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "A flexible model fits the data you have; it can't learn what happens to controls at x above 2, where there are none. Extrapolation stays a guess however flexible the model.",
+      "A small p-value says the coefficient is precisely estimated under the model, not that the model is right where the groups don't overlap.",
+      "Right. If there are no comparable controls, the treatment estimate is extrapolation. Plotting the groups and restricting to common support shows how much the data can really say."
+    ]
+  },
+  "apply": {
+    "scenario": "Your regression of earnings on a training program, controlling for age, shows a large effect, but participants are mostly under 25 and non-participants mostly over 40.",
+    "action": "Plot earnings against age by group, find the age range where both groups have data, re-estimate the effect within it with a flexible age adjustment, and say which population the estimate applies to."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the regressions use the shared ols helper, which is unit-tested against R in tests/stats.test.mjs.",
+  "editorial_note": "The expansion of the acronym and the overlap example are our reading, as the page says.",
+  "data": {
+    "description": "One row per simulated unit (600 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (11).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "unit": "Unit number.",
+      "group": "Treated or Control.",
+      "x": "The covariate.",
+      "y": "The outcome.",
+      "in_overlap": "true if the unit is inside the overlap region."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {naive: results.all, restricted: results.restricted, n_overlap: results.nCS},",
+    "  rows: obs.map((d, i) => ({unit: i + 1, group: d.group, x: lx.round(d.x, 4), y: lx.round(d.y, 4), in_overlap: d.x >= results.lo && d.x <= results.hi}))",
+    "})"
+  ]
+}

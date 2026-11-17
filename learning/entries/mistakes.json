@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "slug": "mistakes",
+  "entry_order": 96,
+  "mode": "TOY",
+  "toy_scope": "real researchers' careers or how often real research contains errors",
+  "limitation": "A toy model, our own: each admitted error lowers a researcher's future error rate by a fixed share, and denial changes nothing. It shows how learning from mistakes compounds over a career, not how much it does in practice.",
+  "minutes": 3,
+  "at_a_glance": "We all make mistakes; what's important is to learn from them. A researcher who admits an error and fixes its cause makes fewer errors later; one who denies it keeps making them.",
+  "practice_context": "A team discovers that a coding error reversed a published result, and must decide whether to say so plainly or argue that the main point still stands.",
+  "objectives": [
+    "Predict, in the toy model, how admitting and learning from errors changes a career's total mistakes.",
+    "Choose a response to a discovered error that reduces future errors."
+  ],
+  "prediction": {
+    "prompt": "Make mistakes rare to begin with (Stress: 5% of projects). How big is the gap between researchers who learn and those who deny, after 50 projects?",
+    "choices": [
+      "Larger than in Baseline",
+      "About the same as in Baseline",
+      "Much smaller: with few mistakes there are few lessons to learn"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Learning happens only after an error is found; with fewer errors there are fewer chances to improve, and fewer errors to save.",
+      "The gap depends on how many errors occur; at 5% per project, both groups make only a couple.",
+      "Right. Learning compounds only through discovered errors; when they're rare, both groups end up with few mistakes and the difference is small."
+    ],
+    "try": "Run Baseline, then Contrast (lessons that don't help), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Frequent errors, useful lessons", "values": {"baseRate": 0.25, "learning": 0.2, "seed": 96},
+     "note": "The page's defaults: a quarter of projects have an error at first, and each lesson cuts the error rate by 20%."},
+    {"id": "contrast", "label": "Lessons that don't help", "values": {"baseRate": 0.25, "learning": 0, "seed": 96},
+     "note": "Admitting errors doesn't change the error rate: in this model the two groups end up the same."},
+    {"id": "stress", "label": "Rare errors", "values": {"baseRate": 0.05, "learning": 0.2, "seed": 96},
+     "note": "Errors are rare: there is little to learn from, and the gap is small."}
+  ],
+  "metrics": [
+    {"id": "learn_total", "label": "Mistakes, admits and learns", "unit": "number", "digits": 1, "origin": "Toy-model output",
+     "definition": "Average total mistakes over 50 projects, across 200 simulated careers."},
+    {"id": "deny_total", "label": "Mistakes, denies and repeats", "unit": "number", "digits": 1, "origin": "Toy-model output",
+     "definition": "The same for researchers who deny their errors."},
+    {"id": "learn_rate", "label": "Learner's final error rate", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Average error rate per project after 50 projects, for researchers who learn."}
+  ],
+  "explanation": "Each discovered error is a chance to fix its cause, such as adding a check to the workflow, which lowers the chance of the next error. Researchers who take those chances compound the improvement project after project; those who deny their errors keep the same rate, so the gap in total mistakes grows steadily with the number of errors made.",
+  "assumptions": [
+    "Every researcher starts with the same error rate per project.",
+    "A learner who makes an error fixes its cause 80% of the time, cutting the rate by the chosen share.",
+    "Deniers never change their error rate.",
+    "Averages over 200 careers of 50 projects; every number is hypothetical."
+  ],
+  "boundary": "If lessons don't improve practice (Contrast), admitting errors still matters for the record and for trust, but it doesn't reduce future errors in this model. With rare errors (Stress) there's little to learn. The model omits the other benefit Gelman stresses, credibility (see McBroom's law), which an honest admission earns regardless.",
+  "takeaway": "Admit mistakes plainly and fix their causes: the lessons compound over a career.",
+  "question": {
+    "prompt": "Your published analysis has a coding error that changes the result. Which response does the toy model say pays off over a career?",
+    "choices": [
+      "Quietly fix it in the next paper.",
+      "Admit it plainly and fix the workflow that allowed it.",
+      "Argue that the main point still stands."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "A quiet fix corrects one result but not the cause; in the model, only fixing the cause lowers future error rates.",
+      "Right. Admitting the error is what lets you look for its cause, and fixing the workflow is what prevents the next one.",
+      "Defending the result is denial: the error rate stays the same and the record stays wrong."
+    ]
+  },
+  "apply": {
+    "scenario": "You've just found an error in your own published work.",
+    "action": "Publish a plain correction saying what was wrong and what the corrected result is, then trace the error to its cause in your workflow and add a check (a test, a second coder, a reproducibility run) that would have caught it."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Average cumulative mistakes and error rate after each project, for both kinds of researcher (100 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (96).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "project": "Project number.",
+      "researcher": "Admits and learns, or denies and repeats.",
+      "cumulative_mistakes": "Average mistakes so far.",
+      "error_rate": "Average error rate per project."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = w => career.filter(d => d.who === w).at(-1);",
+    "  return {",
+    "    metrics: {learn_total: end(\"Admits and learns\").total, deny_total: end(\"Denies and repeats\").total, learn_rate: end(\"Admits and learns\").rate},",
+    "    rows: career.map(d => ({project: d.t, researcher: d.who, cumulative_mistakes: lx.round(d.total, 4), error_rate: lx.round(d.rate, 5)}))",
+    "  };",
+    "}"
+  ]
+}

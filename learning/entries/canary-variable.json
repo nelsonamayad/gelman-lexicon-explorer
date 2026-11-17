@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "slug": "canary-variable",
+  "entry_order": 117,
+  "mode": "STAT",
+  "limitation": "One adjustment variable (age group), one hidden trait and logistic response; real surveys adjust for many variables and may have several hidden ones. The pattern (a canary warns only to the extent it shares the hidden selection) carries over.",
+  "minutes": 4,
+  "at_a_glance": "A canary variable has a known population distribution but is deliberately left out of the survey adjustment. If the adjusted estimate of the canary is off, the adjustment hasn't fixed the selection, and the estimates you care about are probably off too.",
+  "practice_context": "An online poll is weighted to census age and sex, and its estimates look plausible; you also know last election's vote share, which wasn't used in the weighting.",
+  "objectives": [
+    "Predict how well a canary's error after weighting signals the error in a target estimate.",
+    "Choose a canary that can actually warn about the selection you fear."
+  ],
+  "prediction": {
+    "prompt": "Make the canary unrelated to the hidden trait that drives response (Stress: correlation 0). What does checking the canary tell you?",
+    "choices": [
+      "Nothing: it looks fine even though the target is biased",
+      "It shows the target's bias clearly",
+      "It shows a bias even where there is none"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A canary can only detect selection it shares; this one doesn't, so it passes while the target estimate stays biased.",
+      "The canary's error comes only from the hidden selection it shares; with no link to the hidden trait, it has no error to show.",
+      "Unrelated to the selection, the canary is estimated correctly after weighting; it just can't warn you."
+    ],
+    "try": "Run Baseline, then Contrast (no hidden selection), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Hidden selection, a well-chosen canary", "values": {"hidden": 1, "canaryLink": 0.7, "seed": 117},
+     "note": "The page's defaults: response depends on a hidden trait, and the canary shares it."},
+    {"id": "contrast", "label": "No hidden selection", "values": {"hidden": 0, "canaryLink": 0.7, "seed": 117},
+     "note": "Weighting on age fixes everything: both the canary and the target are on target."},
+    {"id": "stress", "label": "A canary that can't sing", "values": {"hidden": 1, "canaryLink": 0, "seed": 117},
+     "note": "The canary doesn't share the hidden selection: it looks fine while the target is biased."}
+  ],
+  "metrics": [
+    {"id": "cor_err", "label": "Canary error vs target error", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Correlation across 200 surveys between the canary's error and the target's error after weighting."},
+    {"id": "target_err", "label": "Average target error", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Average error of the weighted target estimate (a proportion)."},
+    {"id": "canary_err", "label": "Average canary error", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Average error of the weighted canary estimate, which you can see because its truth is known."}
+  ],
+  "explanation": "Weighting on age removes the part of the selection explained by age; the hidden trait still makes some people more likely to respond, and it also affects the target. A canary that depends on the same hidden trait is biased the same way, so its visible error tracks the target's invisible one. A canary unrelated to the hidden trait is estimated correctly, and so tells you nothing.",
+  "assumptions": [
+    "200 surveys, each drawing 4,000 people and keeping respondents.",
+    "Response depends on age and on a hidden normal trait, with strength varying across surveys.",
+    "The target and the canary depend on the hidden trait (the canary by the chosen amount) and on age.",
+    "Weights match the known 50/50 age split; population values come from a separate simulation without selection."
+  ],
+  "boundary": "Without hidden selection (Contrast) the canary and target are both fine. A passing canary is reassurance only about the selection it shares (Stress), so choose canaries likely to be related to how people end up in the sample, such as past vote, volunteering or internet use.",
+  "takeaway": "Hold back a variable with a known distribution, check it after adjustment, and choose it to share the selection you're worried about.",
+  "question": {
+    "prompt": "You weighted a poll to age, sex and region. Which check is most informative about hidden bias?",
+    "choices": [
+      "Confirming the weighted age distribution matches the census.",
+      "Comparing the weighted estimate of past vote, which you didn't weight on, with the official result.",
+      "Checking that the weights sum to the sample size."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Weighting reproduces the age distribution by construction, so this check can't fail.",
+      "Right. Past vote is a canary: known, not used in weighting, and likely related to who responds to polls.",
+      "That checks the arithmetic of the weights, not whether the sample is biased."
+    ]
+  },
+  "apply": {
+    "scenario": "You're adjusting a non-probability sample with MRP or raking.",
+    "action": "Before fitting, set aside one or two variables with known population values (past vote, household size, a health measure) that you suspect relate to selection; after adjustment, report how far their estimates are from the truth."
+  },
+  "advanced": {
+    "question": "After weighting an online poll to age, can a held-back variable with a known population value warn that the target estimate is still biased?",
+    "design": "300 simulated polls from a population of 100,000 in which response depends on age and on a hidden engagement trait, with strength varying from poll to poll; past vote (the canary) and the target opinion both depend on engagement.",
+    "estimand": "The target opinion's population share, and the canary's population share, which is known.",
+    "assumptions": "Weighting uses age only; engagement is unobserved; the canary is related to engagement.",
+    "evaluation": "Across polls, canary and target errors correlate about 0.83. Flagging polls whose canary is off by more than 3 points catches 166 of the 174 polls whose target is off by more than 3 points, with 33 false alarms.",
+    "interpretation": "A canary that shares the hidden selection makes invisible bias visible. A canary unrelated to how people end up in the sample would pass every time and say nothing.",
+    "script": "learning/applications/canary-variable.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; cor and mean are unit-tested in tests/stats.test.mjs.",
+  "data": {
+    "description": "Errors after weighting for each simulated survey (200 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (117).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "survey": "Survey number.",
+      "canary_error": "Error of the weighted canary estimate.",
+      "target_error": "Error of the weighted target estimate."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {cor_err: lx.cor(pts.map(d => d.canaryErr), pts.map(d => d.targetErr)), target_err: lx.mean(pts.map(d => d.targetErr)), canary_err: lx.mean(pts.map(d => d.canaryErr))},",
+    "  rows: pts.map((d, i) => ({survey: i + 1, canary_error: lx.round(d.canaryErr, 5), target_error: lx.round(d.targetErr, 5)}))",
+    "})"
+  ]
+}

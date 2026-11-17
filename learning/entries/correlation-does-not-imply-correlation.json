@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "correlation-does-not-imply-correlation",
+  "entry_order": 70,
+  "mode": "STAT",
+  "limitation": "X and Y are independent in the population in every scenario, so every sample correlation is an artifact. Real data have real correlations too; the simulation shows three ways an artifact arises, not how common artifacts are.",
+  "minutes": 3,
+  "at_a_glance": "Correlation doesn't imply causation, and a sample correlation doesn't even imply a correlation in the population. Noise, a data-dependent choice of variables, or selection on the variables can all produce one that isn't there.",
+  "practice_context": "A study of hospitalized patients finds that two diseases are negatively correlated, and the authors propose that one protects against the other.",
+  "objectives": [
+    "Predict which artifacts (noise, forking paths, selection) shrink with more data and which don't.",
+    "Diagnose a reported correlation before arguing about what causes it."
+  ],
+  "prediction": {
+    "prompt": "Turn on selection on X + Y, with 500 units and a single pair examined (Stress). What correlation will the sample show?",
+    "choices": [
+      "Close to zero, since n is large and only one pair is examined",
+      "Strongly positive",
+      "Clearly negative: selection builds in a correlation that more data can't remove"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Large n and one pair remove the noise and forking-paths artifacts, but selection on X + Y creates a real correlation within the selected sample.",
+      "Keeping only units with high X + Y means a low X has to be offset by a high Y, which makes the correlation negative, not positive.",
+      "Right. That's Berkson's paradox: among units selected for a high sum, X and Y trade off, and the negative correlation is sharp because n is large."
+    ],
+    "try": "Run Baseline, then Contrast (500 units), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Small samples, many pairs", "values": {"n": 25, "selection": false, "k": 20, "seed": 70},
+     "note": "The page's defaults: 20 pairs of independent variables, 25 units each; the most striking correlation is reported."},
+    {"id": "contrast", "label": "Large samples, many pairs", "values": {"n": 500, "selection": false, "k": 20, "seed": 70},
+     "note": "500 units per pair: noise shrinks, and even the most striking of 20 correlations is small."},
+    {"id": "stress", "label": "Selection on X + Y", "values": {"n": 500, "selection": true, "k": 1, "seed": 70},
+     "note": "One pair, 500 units, but only units with X + Y above a cutoff are observed: a strong negative correlation appears."}
+  ],
+  "metrics": [
+    {"id": "r_best", "label": "Most striking correlation", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The sample correlation with the largest magnitude among the pairs examined. The population correlation is 0."},
+    {"id": "typical", "label": "Typical |correlation|", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average magnitude of the sample correlations across the pairs."},
+    {"id": "share_sig", "label": "Pairs that look significant", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of pairs whose |r| exceeds 1.96/√n, the rough 5% significance threshold."}
+  ],
+  "explanation": "With 25 units, a correlation of zero produces sample correlations with an sd of about 0.2, and the largest of 20 is typically around 0.4. More data shrink that noise. Selection on X + Y is different: within the selected units, X and Y really are negatively related, so the artifact sharpens rather than fades as the sample grows.",
+  "assumptions": [
+    "X and Y are independent standard normals in the population.",
+    "Each pair is a separate sample of n units.",
+    "With selection on, only units with X + Y > 1 are observed.",
+    "The reported correlation is the most extreme of the k pairs."
+  ],
+  "boundary": "More data cure the noise and forking-paths artifacts (Contrast) but not selection (Stress): when inclusion depends on the variables themselves, the sample correlation is a property of the selection, however large the sample. Real correlations exist too; the point is to ask whether one is real before arguing about its cause.",
+  "takeaway": "Before asking what causes a correlation, ask whether it exists outside your sample.",
+  "question": {
+    "prompt": "A study of hospitalized patients finds two diseases negatively correlated. Before asking why, what should you check?",
+    "choices": [
+      "Whether being hospitalized depends on having either disease.",
+      "Whether the p-value is below 0.05.",
+      "Which disease causes the other."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. If either disease makes hospitalization more likely, selecting hospital patients selects on the sum, which creates a negative correlation even if the diseases are independent.",
+      "With a large hospital sample the correlation will be highly significant, and still an artifact of selection.",
+      "That assumes the correlation exists in the population, which is exactly what selection calls into question."
+    ]
+  },
+  "apply": {
+    "scenario": "You find a surprising correlation in a dataset of program participants.",
+    "action": "Before interpreting it, ask how units got into the dataset and whether inclusion depends on either variable, how many pairs you looked at, and whether the correlation holds in a fresh or more representative sample."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; cor is unit-tested in tests/stats.test.mjs.",
+  "data": {
+    "description": "The plotted sample: the pair with the most striking correlation.",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (70).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "unit": "Unit number.",
+      "x": "The x variable.",
+      "y": "The y variable."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {r_best: corrs.rBest, typical: lx.mean(corrs.rs.map(Math.abs)), share_sig: lx.share(corrs.rs, v => Math.abs(v) > 1.96 / Math.sqrt(n))},",
+    "  rows: corrs.pts.map((d, i) => ({unit: i + 1, x: lx.round(d.x, 4), y: lx.round(d.y, 4)}))",
+    "})"
+  ]
+}

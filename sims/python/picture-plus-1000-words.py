@@ -3,12 +3,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 words = True  # add grouping and annotation
+gap = 3  # how much sicker the high-dose clinics' patients are
 rng = np.random.default_rng(73)
 
 # Three clinics: within each, more dose means a better outcome
 k = np.repeat([0, 1, 2], 60)
 x = rng.normal(2 + 2.5 * k, 0.8)
-y = 10 - 3 * k + 1.2 * (x - 2 - 2.5 * k) + rng.normal(0, 0.7, 180)
+y = 10 - gap * k + 1.2 * (x - 2 - 2.5 * k) + rng.normal(0, 0.7, 180)
 
 overall = np.polyfit(x, y, 1)
 X = np.column_stack([x, k == 0, k == 1, k == 2])

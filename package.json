@@ -1,0 +1,18 @@
+{
+  "name": "gelman-lexicon-explorer-tests",
+  "private": true,
+  "description": "Test dependencies for the Lexicon Explorer's browser checks; the site itself has no npm build.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --test tests/stats.test.mjs tests/learning.test.mjs tests/learning-reference.test.mjs",
+    "test:lessons": "node tests/browser/lessons.mjs",
+    "test:reference": "node tests/browser/reference.mjs",
+    "test:responsive": "node tests/browser/responsive.mjs",
+    "test:a11y": "node tests/browser/a11y.mjs",
+    "test:perf": "node tests/browser/perf.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}

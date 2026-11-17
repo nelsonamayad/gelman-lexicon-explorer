@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "if-you-had-all-the-data",
+  "entry_order": 55,
+  "mode": "STAT",
+  "limitation": "A simulated population in which both potential outcomes are visible, which is never true of real data. The lesson is about defining the estimand before choosing a method; real designs face missing data and noncompliance that this omits.",
+  "minutes": 4,
+  "at_a_glance": "Donald Rubin's first question: if you had all the data, with every potential outcome for the whole population, what would you compute? The answer defines the estimand, and different reasonable estimands can differ a lot.",
+  "practice_context": "Two analysts disagree about whether a job-training program works, and it turns out one is estimating the effect on everyone and the other the effect on those who sign up.",
+  "objectives": [
+    "Distinguish estimands that can all be called the effect: the average, the effect on those who choose treatment, the share who benefit.",
+    "Identify which estimand a randomized experiment targets, and which question a decision actually needs."
+  ],
+  "prediction": {
+    "prompt": "Make every person's effect the same (Contrast: no variation in individual effects). How will the different estimands compare?",
+    "choices": [
+      "They will still differ a lot",
+      "Only the randomized experiment's estimate changes",
+      "The average, the effect on choosers and the median coincide"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The estimands differ only because effects vary across people. With identical effects, every average of them is the same number.",
+      "The experiment estimates the average effect whatever the variation; what changes is that the other estimands now equal it.",
+      "Right. With everyone's effect equal to 0.3, the average, the effect on those who choose treatment and the median are all 0.3, and everyone benefits."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (no self-selection)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Varied effects, self-selection", "values": {"heterogeneity": 1.2, "selfSelect": 0.6, "seed": 55},
+     "note": "The page's defaults: individual effects vary widely, and people who benefit more are more likely to choose treatment."},
+    {"id": "contrast", "label": "Same effect for everyone", "values": {"heterogeneity": 0, "selfSelect": 0.6, "seed": 55},
+     "note": "Every individual effect is 0.3: all the estimands agree, and the choice among them doesn't matter."},
+    {"id": "stress", "label": "Varied effects, no self-selection", "values": {"heterogeneity": 1.2, "selfSelect": 0, "seed": 55},
+     "note": "Choice is unrelated to benefit, so the effect on choosers equals the average, but the share who benefit still tells a different story."}
+  ],
+  "metrics": [
+    {"id": "ate", "label": "Average effect, everyone", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Mean of Y(1) − Y(0) over all 3,000 people, computed from both potential outcomes."},
+    {"id": "att", "label": "Effect on those who choose treatment", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The same mean over people who would choose treatment."},
+    {"id": "share_benefit", "label": "Share who benefit", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of people whose individual effect is positive."},
+    {"id": "rct", "label": "Randomized experiment's estimate", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Difference in means between randomly assigned treated and control groups, which sees only one potential outcome per person."}
+  ],
+  "explanation": "With all the data, every person's effect is known, and any summary of those effects is a well-defined number. When effects vary, the summaries differ: the average over everyone, the average over those who choose treatment (who benefit more, under self-selection), and the share who benefit answer different questions. A randomized experiment estimates the first; the decision may need another.",
+  "assumptions": [
+    "Each person's effect is 0.3 plus normal variation scaled by the heterogeneity control.",
+    "The chance of choosing treatment rises with the person's effect, by the self-selection amount.",
+    "The randomized experiment assigns treatment by coin flip, independent of choice.",
+    "Both potential outcomes are known for everyone, which only a simulation allows."
+  ],
+  "boundary": "With identical effects (Contrast), all the estimands coincide and the question is moot. Without self-selection (Stress), the effect on choosers equals the average, yet the share who benefit can still be far from 100%: one population can have a positive average effect and many people who are hurt.",
+  "takeaway": "Decide what you would compute with all the data before choosing a design; then check that the design estimates that.",
+  "question": {
+    "prompt": "A job-training program will be offered to whoever signs up. Which estimand best predicts its effect, and which design estimates it?",
+    "choices": [
+      "The average effect on all adults, from a randomized trial of everyone.",
+      "The effect on those who would sign up, from a randomized trial among volunteers.",
+      "The share who benefit, from comparing participants with non-participants."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The program will reach only those who sign up; if they benefit more or less than others, the average over all adults answers a different question.",
+      "Right. The relevant estimand is the effect on likely participants, and randomizing among volunteers estimates it without self-selection bias.",
+      "Comparing participants with non-participants confounds the effect with who chooses to participate, and the share who benefit isn't identified by any comparison of groups."
+    ]
+  },
+  "apply": {
+    "scenario": "You're asked to evaluate whether a new clinic policy 'works'.",
+    "action": "Write down, before any analysis, the quantity you would compute if you knew every patient's outcome under both policies, decide which population it averages over, and only then choose a design and an estimator that target it."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the estimands are direct averages over the simulated complete data.",
+  "data": {
+    "description": "One row per person, with both potential outcomes (3,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (55).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "person": "Person number.",
+      "y0": "Outcome without treatment.",
+      "y1": "Outcome with treatment.",
+      "chooses_treatment": "true if the person would choose treatment.",
+      "randomized_to_treatment": "true if the experiment assigned treatment."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {ate: estimands[0].value, att: estimands[1].value, share_benefit: estimands[3].value, rct},",
+    "  rows: units.map(d => ({person: d.i + 1, y0: lx.round(d.y0, 4), y1: lx.round(d.y1, 4), chooses_treatment: d.chooses, randomized_to_treatment: d.randomized}))",
+    "})"
+  ]
+}

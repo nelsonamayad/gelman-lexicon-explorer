@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "slug": "objects-of-the-class",
+  "entry_order": 141,
+  "mode": "STAT",
+  "editorial_note": "Gelman's post is a playful list of categories; the statistical extension to the reference class problem is ours, as the page says, and the simulation shows a real statistical mechanism, so the lesson treats it as one.",
+  "limitation": "Three nested classes with fixed sizes (3,000, 300 and the chosen narrow size), rates that differ linearly, and a simple pooling weight. A fitted multilevel model would estimate the pooling from the data.",
+  "minutes": 4,
+  "at_a_glance": "Objects of the class, from Foghorn Leghorn to Jacques Cousteau: Gelman names categories after their prototypes. Statistically, which class you put a case in determines what you predict about it, and partial pooling across nested classes avoids having to pick just one.",
+  "practice_context": "You need to predict whether a new study will replicate: as a psychology experiment, as a preregistered experiment, or as a preregistered experiment with a large sample, each with its own track record.",
+  "objectives": [
+    "Predict which reference class, or partial pooling, gives the most accurate prediction for a new case.",
+    "Apply partial pooling across nested classes instead of choosing a single reference class."
+  ],
+  "prediction": {
+    "prompt": "Suppose the narrow class isn't really different from the broad one (Stress: gap 0). Which reference class predicts best?",
+    "choices": [
+      "The broad class: same rate, far more data",
+      "The narrow class: it's the most specific",
+      "Partial pooling, by a wide margin"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. When the classes share the same rate, the biggest class estimates it most precisely; specificity buys nothing.",
+      "Specificity helps only if the narrow class really differs; here it just adds noise from 12 members.",
+      "Pooling helps, but it still leans on the noisy narrow class; with no real difference, the broad class does better."
+    ],
+    "try": "Run Baseline, then Contrast (a large narrow class), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "A small, distinct narrow class", "values": {"nNarrow": 12, "gapRate": 0.2, "seed": 141},
+     "note": "The page's defaults: the narrow class's rate differs by 0.2 but rests on only 12 members."},
+    {"id": "contrast", "label": "A large narrow class", "values": {"nNarrow": 200, "gapRate": 0.2, "seed": 141},
+     "note": "With 200 members, the narrow class is both specific and precise, and pooling defers to it."},
+    {"id": "stress", "label": "No real difference", "values": {"nNarrow": 12, "gapRate": 0, "seed": 141},
+     "note": "The classes share the same rate: the broad class's precision wins."}
+  ],
+  "metrics": [
+    {"id": "broad", "label": "Error, broad class", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error predicting the new case's true rate from the broad class (3,000 members)."},
+    {"id": "medium", "label": "Error, medium class", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same from the medium class (300 members)."},
+    {"id": "narrow", "label": "Error, narrow class", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same from the narrow class."},
+    {"id": "pooled", "label": "Error, partial pooling", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same from the narrow-class rate shrunk toward the medium class's."}
+  ],
+  "explanation": "Each reference class trades bias against noise. The broad class's rate is estimated precisely but belongs to a different population; the narrow class's rate is the right one but is estimated from few members. Partial pooling weights the narrow class by its sample size, n/(n + 25), and fills in the rest from the medium class, which usually lands closer than either extreme.",
+  "assumptions": [
+    "The broad class's rate is 0.35; the medium and narrow classes are higher by half the gap and the full gap.",
+    "Rates are estimated from binomial samples of 3,000, 300 and the chosen narrow size.",
+    "The pooling weight on the narrow class is n/(n + 25); 2,000 repetitions."
+  ],
+  "boundary": "With a large narrow class (Contrast), the specific class is best and pooling defers to it; with no real difference (Stress), the broad class is best. The fixed pooling weight here is a stand-in: a multilevel model estimates how much the classes differ and pools accordingly.",
+  "takeaway": "Don't agonize over the one right reference class; pool across nested classes, letting the data decide how much the specific class differs.",
+  "question": {
+    "prompt": "A new hospital has 15 patients with a rare complication rate observed so far, and there's a large regional dataset. How should you estimate its rate?",
+    "choices": [
+      "Use the hospital's own 15 patients only, since they're the relevant ones.",
+      "Shrink the hospital's estimate toward the regional rate, according to its data.",
+      "Use the regional rate only, since it rests on far more data."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With 15 patients the hospital's own rate is very noisy.",
+      "Right. Partial pooling uses the hospital's data in proportion to its precision and borrows the rest from the region.",
+      "The regional rate ignores whatever is different about this hospital."
+    ]
+  },
+  "apply": {
+    "scenario": "You must predict an outcome for a case that belongs to several overlapping categories.",
+    "action": "Fit a multilevel model with the nested categories as levels, so the prediction draws on each category in proportion to how much data it has and how much it differs, and report how the answer depends on the classes used."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the binomial sampler is unit-tested in tests/stats.test.mjs.",
+  "outcome": [
+    "{",
+    "  const g = c => classes.find(d => d.cls === c).rmse;",
+    "  return {metrics: {broad: g(\"Broad\"), medium: g(\"Medium\"), narrow: g(\"Narrow\"), pooled: g(\"Partial pooling\")}};",
+    "}"
+  ]
+}

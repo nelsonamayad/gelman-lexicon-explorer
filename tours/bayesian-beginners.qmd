@@ -8,6 +8,11 @@ sidebar: false
 
 Gelman is a Bayesian who spends a lot of time on how Bayesian analyses go wrong. These eleven entries follow a model from its foundations to its checks, in roughly the order you meet the ideas when you start.
 
+```{=html}
+<div class="lx-tour-progress" aria-live="polite"></div>
+```
+
+
 ## Part 1: Probability and priors
 
 1. **[Probability](../concepts/probability.qmd).** A long-run frequency and a degree of belief, learning from the same coin.

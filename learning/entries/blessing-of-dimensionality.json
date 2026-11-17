@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "slug": "blessing-of-dimensionality",
+  "entry_order": 20,
+  "mode": "STAT",
+  "limitation": "Independent predictors with equal-sized effects and a fixed penalty: a clean case. Real predictors are correlated and unequal, and the penalty has to be chosen; the qualitative pattern holds, but how much regularization gains varies.",
+  "minutes": 4,
+  "at_a_glance": "More measured variables are more information, not a curse. Methods that get worse when given more predictors, like plain least squares, are the problem; with regularization, extra dimensions help or at worst do no harm.",
+  "practice_context": "You have 100 patients and 90 lab measurements, and a colleague says the model will overfit unless you keep only five.",
+  "objectives": [
+    "Predict how least squares and ridge regression behave as the number of predictors approaches the number of observations.",
+    "Explain why regularization turns many weak predictors from a liability into an asset."
+  ],
+  "prediction": {
+    "prompt": "With 100 training observations, go from 5 to 90 predictors in Baseline. What happens to least squares' out-of-sample R²?",
+    "choices": [
+      "It keeps rising, because more predictors carry more signal",
+      "It collapses: least squares overfits as predictors approach the number of observations",
+      "It stays about where it was with 5 predictors"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The signal is there, but least squares can't use it: with 90 coefficients estimated from 100 observations, the noise in the estimates swamps the signal on new data.",
+      "Right. Least squares' variance grows roughly like p/(n − p), so near p = n its predictions on new data are worse than guessing the mean. Ridge, meanwhile, keeps improving.",
+      "Least squares does change a lot, for the worse; it's ridge whose performance holds up and improves."
+    ],
+    "try": "Run Baseline, then Contrast (almost no penalty), then Stress (very weak signals)."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Weak signals, moderate penalty",
+      "values": {
+        "signal": 0.15,
+        "lambda": 40,
+        "seed": 20
+      },
+      "note": "The page's defaults: each of 90 predictors has a true coefficient of ±0.15, and ridge uses λ = 40."
+    },
+    {
+      "id": "contrast",
+      "label": "Almost no penalty",
+      "values": {
+        "signal": 0.15,
+        "lambda": 1,
+        "seed": 20
+      },
+      "note": "Ridge with λ = 1 is barely regularized, so it behaves like least squares and suffers as dimensions grow."
+    },
+    {
+      "id": "stress",
+      "label": "Very weak signals",
+      "values": {
+        "signal": 0.05,
+        "lambda": 40,
+        "seed": 20
+      },
+      "note": "Each predictor carries almost no signal. With this penalty even ridge gets worse as predictors are added: there is too little signal to find, and the penalty would have to be much larger."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "r2_ols_90",
+      "label": "Least squares, 90 predictors",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Out-of-sample R² on 500 test observations, floored at −0.5."
+    },
+    {
+      "id": "r2_ridge_90",
+      "label": "Ridge, 90 predictors",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Out-of-sample R² of ridge regression with all 90 predictors."
+    },
+    {
+      "id": "r2_ridge_5",
+      "label": "Ridge, 5 predictors",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Out-of-sample R² of ridge regression with only the first 5 predictors."
+    },
+    {
+      "id": "gain",
+      "label": "Ridge gain from 85 extra predictors",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "Ridge's R² with 90 predictors minus its R² with 5."
+    }
+  ],
+  "explanation": "Each predictor carries a little signal. Least squares estimates every coefficient without restraint, so as predictors approach the number of observations its estimates become wildly noisy and test predictions collapse. Ridge shrinks all coefficients toward zero, trading a little bias for a large cut in variance, so each extra predictor adds more signal than noise.",
+  "assumptions": [
+    "90 candidate predictors, each with a true coefficient of ± the chosen size; noise sd 1.",
+    "100 training observations and 500 test observations.",
+    "Ridge uses a fixed penalty λ; in practice λ would be chosen by cross-validation or a prior.",
+    "Predictors are independent standard normals."
+  ],
+  "boundary": "The blessing needs regularization matched to the signal. With almost no penalty (Contrast), ridge behaves like least squares and collapses as predictors approach the sample size. With very weak signals (Stress), the same penalty is too weak and extra predictors hurt even ridge; a larger penalty, chosen by cross-validation, would protect it. More dimensions are more data only when the method can use them.",
+  "takeaway": "Don't throw away dimensions; use a method that regularizes, so that more information helps.",
+  "question": {
+    "prompt": "A colleague drops 60 of 80 survey questions from a predictive model to avoid the curse of dimensionality. What would Gelman suggest instead?",
+    "choices": [
+      "Keep them and regularize: each weakly informative question adds information.",
+      "Drop even more, keeping only the significant predictors.",
+      "Keep them all, but fit plain least squares."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The curse belongs to unregularized methods. With shrinkage, a multilevel model or a penalty, many weak predictors together carry real information.",
+      "Selecting on significance throws away weak but real signals and inflates the survivors; it makes the model worse, not safer.",
+      "Plain least squares is the method that the curse applies to: with 80 predictors and a modest sample it overfits badly."
+    ]
+  },
+  "apply": {
+    "scenario": "You're building a risk score from 120 electronic-health-record variables on 300 patients.",
+    "action": "Keep the variables, standardize them, fit a regularized model (ridge, lasso or a hierarchical prior) with the penalty chosen by cross-validation, and compare its held-out performance with a hand-picked small model."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the ridge helper is unit-tested against R in tests/stats.test.mjs.",
+  "data": {
+    "description": "One row per method and number of predictors (20 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (20).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "predictors": "Number of predictors used.",
+      "method": "Least squares or Ridge.",
+      "test_r2": "Out-of-sample R², floored at −0.5."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const at = (p, m) => dims.find(d => d.p === p && d.method === m).r2;",
+    "  const r90 = at(90, \"Ridge (regularized)\"), r5 = at(5, \"Ridge (regularized)\");",
+    "  return {",
+    "    metrics: {r2_ols_90: at(90, \"Least squares\"), r2_ridge_90: r90, r2_ridge_5: r5, gain: r90 - r5},",
+    "    rows: dims.map(d => ({predictors: d.p, method: d.method, test_r2: lx.round(d.r2, 4)}))",
+    "  };",
+    "}"
+  ]
+}

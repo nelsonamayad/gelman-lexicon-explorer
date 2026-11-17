@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "slug": "mathematical-simplicity",
+  "entry_order": 90,
+  "mode": "STAT",
+  "limitation": "The putts are simulated from the geometric model, so it is correct by construction; real putting data have more going on (distance control, the green), which Gelman's later models add. The comparison shows the value of a mechanistic structure, not that the geometric model is always right.",
+  "minutes": 4,
+  "at_a_glance": "Mathematical simplicity is not always the same as conceptual simplicity. A logistic regression is easy to write, but a model built from the geometry of putting has one meaningful parameter, fits better and extrapolates sensibly.",
+  "practice_context": "You're modeling the chance of success as a function of distance, and standard software makes a two-parameter logistic regression the obvious default.",
+  "objectives": [
+    "Predict how a mechanistic one-parameter model and a generic two-parameter model compare when extrapolating beyond the data.",
+    "Choose between a mathematically convenient model and a conceptually simple one."
+  ],
+  "prediction": {
+    "prompt": "With 1,000 putts per distance (Contrast), will the logistic model's prediction at 40 feet get close to the truth?",
+    "choices": [
+      "Yes: with enough data any model gets it right",
+      "It gets worse than before",
+      "No: more data don't fix a wrong functional form"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "More data pin down the logistic curve's two parameters precisely, but the curve has the wrong shape at long distances, so it extrapolates precisely to the wrong place.",
+      "More data don't make the logistic fit worse within the data; the problem is its shape beyond 20 feet, which stays wrong.",
+      "Right. The logistic model's error at 40 feet comes from its shape, not from noise; only the model built from geometry has the right shape."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (only 20 putts per distance)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "200 putts per distance", "values": {"sigmaDeg": 1.5, "nPer": 200, "seed": 90},
+     "note": "The page's defaults: a golfer with 1.5° of angular error, 200 putts at each distance from 2 to 20 feet."},
+    {"id": "contrast", "label": "Lots of data", "values": {"sigmaDeg": 1.5, "nPer": 1000, "seed": 90},
+     "note": "Five times as many putts: both fits are more precise, and the logistic model is still wrong when extrapolated."},
+    {"id": "stress", "label": "Little data", "values": {"sigmaDeg": 1.5, "nPer": 20, "seed": 90},
+     "note": "Only 20 putts per distance: the geometric model's estimate is noisier (about 1.3° here), but its 40-foot prediction stays far closer to the truth than the logistic model's."}
+  ],
+  "metrics": [
+    {"id": "sigma_est", "label": "Estimated angular error", "unit": "number", "digits": 2, "suffix": "degrees", "origin": "Monte Carlo",
+     "definition": "The geometric model's estimate of σ, a parameter with a physical meaning. The truth is the slider's value."},
+    {"id": "p40_truth", "label": "True success at 40 feet", "unit": "percent", "digits": 1, "origin": "Analytical",
+     "definition": "The true probability of holing a 40-foot putt, from the geometric model with the true σ."},
+    {"id": "p40_geo", "label": "Geometry model at 40 feet", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "The fitted geometric model's prediction at 40 feet, twice the farthest distance in the data."},
+    {"id": "p40_logit", "label": "Logistic model at 40 feet", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "The fitted logistic model's prediction at 40 feet."}
+  ],
+  "explanation": "The geometric model says a putt goes in if its angle is within the angular size of the hole, which shrinks like 1/distance; with normal angle errors, that gives one parameter with a physical meaning and the right shape at every distance. The logistic model's S-curve is a generic shape whose two parameters mean nothing physically, so even fitted perfectly within the data, it bends the wrong way beyond them.",
+  "assumptions": [
+    "Putts are simulated from the geometric model with the chosen angular error.",
+    "Hole diameter 4.25 inches, ball diameter 1.68 inches.",
+    "Data cover distances from 2 to 20 feet; predictions are extended to 40 feet.",
+    "The geometric model is fitted by maximum likelihood on a grid, the logistic by Newton–Raphson."
+  ],
+  "boundary": "The geometric model wins here partly because the data come from it; a mechanistic model that gets the mechanism wrong extrapolates badly too. And sometimes the mathematically simple model is also the conceptually clear one; the point is to choose by understanding, not by which model the software makes easy.",
+  "takeaway": "Prefer the model that's simple to understand over the one that's simple to write: its parameters mean something, and it extrapolates sensibly.",
+  "question": {
+    "prompt": "You must model the chance a drug dose causes a side effect, and a mechanistic model with one interpretable parameter fits as well as a logistic regression. Which reason favors the mechanistic model?",
+    "choices": [
+      "It always has a higher likelihood.",
+      "Its parameter has meaning and it extrapolates sensibly beyond the data.",
+      "It is easier to fit in standard software."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "It fits about equally well within the data here; the advantage is elsewhere.",
+      "Right. An interpretable parameter can be checked against what's known, and a shape that comes from the mechanism behaves sensibly where there are no data.",
+      "The opposite: the logistic regression is the one that's easy to fit in standard software. The mechanistic model's appeal is conceptual."
+    ]
+  },
+  "apply": {
+    "scenario": "You're fitting a dose–response curve and a standard logistic model fits the observed doses well.",
+    "action": "Write down what the mechanism implies about the curve's shape (thresholds, saturation, how it behaves at zero and at high doses), fit a model with that structure, and compare the two models' predictions outside the observed range before choosing."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "reference-tested",
+  "validation_note": "The browser reference test checks the true 40-foot probability against R; the grid-search fit has not been compared with an independent optimizer.",
+  "data": {
+    "description": "Simulated putts at each distance (19 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (90).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "distance_feet": "Distance from the hole.",
+      "attempts": "Putts attempted.",
+      "successes": "Putts holed."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const at = (m, x) => golf.curves.find(d => d.model === m && d.x === x).p;",
+    "  return {",
+    "    metrics: {sigma_est: golf.bestS * 180 / Math.PI, p40_truth: at(\"Truth\", 40), p40_geo: at(\"Geometry (1 parameter)\", 40), p40_logit: at(\"Logistic (2 parameters)\", 40)},",
+    "    rows: golf.data.map(d => ({distance_feet: d.x, attempts: d.n, successes: d.y}))",
+    "  };",
+    "}"
+  ]
+}

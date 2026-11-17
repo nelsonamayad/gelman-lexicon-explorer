@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "what-does-not-kill",
+  "entry_order": 62,
+  "mode": "STAT",
+  "limitation": "Normal estimates with a known standard error and nothing but the significance filter. Real noisy studies add forking paths and measurement problems, which usually make the exaggeration worse.",
+  "minutes": 3,
+  "at_a_glance": "The fallacy: we got significance despite a small sample and a noisy measure, so the effect must be strong. It's backwards. Noise makes significant estimates more exaggerated and more often wrong in sign.",
+  "practice_context": "Authors defend a surprising finding from 24 participants by arguing that reaching significance with such a noisy measure shows how powerful the effect is.",
+  "objectives": [
+    "Predict how the exaggeration and sign errors of significant estimates change as noise grows, with the true effect fixed.",
+    "Interpret significance obtained under noisy conditions as weaker, not stronger, evidence."
+  ],
+  "prediction": {
+    "prompt": "With the true effect at 0.2 (Baseline), how do significant estimates from the noisiest studies (se = 1) compare with those from the most precise (se = 0.05)?",
+    "choices": [
+      "The noisy ones are more trustworthy, since they passed a harder test",
+      "The noisy ones are far more exaggerated and more often wrong in sign",
+      "They are about the same"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "The test is harder to pass, but the only way to pass it under noise is a big chance deviation, so the survivors are the most distorted estimates.",
+      "Right. At se = 0.05 the significant estimates are about right; at se = 1 they overstate the effect by an order of magnitude, and about a quarter point the wrong way.",
+      "The bar for significance grows with the noise, so the significant estimates grow with it while the truth stays at 0.2."
+    ],
+    "try": "Run Baseline, then Contrast (a large effect), then Stress (a tiny effect)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Modest effect", "values": {"theta": 0.2, "seed": 62},
+     "note": "The page's defaults: a true effect of 0.2, studied at noise levels from se = 0.05 to se = 1."},
+    {"id": "contrast", "label": "Large effect", "values": {"theta": 1, "seed": 62},
+     "note": "A true effect of 1: across most noise levels the effect is large relative to the noise, and the significant estimates are only mildly exaggerated."},
+    {"id": "stress", "label": "Tiny effect", "values": {"theta": 0.05, "seed": 62},
+     "note": "A true effect of 0.05: at high noise, significant estimates are dozens of times too large and nearly half have the wrong sign."}
+  ],
+  "metrics": [
+    {"id": "exag_low", "label": "Exaggeration at se = 0.05", "unit": "ratio", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Average |estimate| among significant estimates divided by the true effect, in the most precise studies."},
+    {"id": "exag_high", "label": "Exaggeration at se = 1", "unit": "ratio", "digits": 1, "origin": "Monte Carlo",
+     "definition": "The same in the noisiest studies."},
+    {"id": "types_high", "label": "Wrong sign at se = 1", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of significant estimates in the noisiest studies whose sign is opposite to the truth."},
+    {"id": "power_high", "label": "Power at se = 1", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of the noisiest studies that reach significance."}
+  ],
+  "explanation": "Significance requires |estimate| > 1.96 se. When the standard error is large relative to the effect, the only estimates that clear that bar are big chance deviations in either direction, so the significant ones are hugely exaggerated and often point the wrong way. Getting significance despite noise is evidence of luck, not of strength.",
+  "assumptions": [
+    "Estimates are normal around the true effect with the given standard error.",
+    "Significance means |estimate| > 1.96 standard errors.",
+    "20,000 simulated studies at each noise level.",
+    "There is no other selection or analytic flexibility."
+  ],
+  "boundary": "When the effect is large relative to the noise (Contrast), significant estimates are close to the truth and the defense has some force: with a strong effect, noise costs power, not much accuracy. The fallacy is assuming the effect is strong because significance was reached, which is exactly what can't be inferred when the study was noisy.",
+  "takeaway": "Significance that survived the noise is weaker evidence than it looks: noisy significant estimates are the most exaggerated.",
+  "question": {
+    "prompt": "Authors write: despite our small sample and noisy measure, the effect was significant, so it must be large. What is the best reply?",
+    "choices": [
+      "Under noise, significant estimates are the most exaggerated; this is weaker evidence.",
+      "Agreed: significance under noise is a demanding test that only strong effects pass.",
+      "Only if the p-value is below 0.001."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. In a noisy study a significant estimate has to be large by chance; it says little about the true size of the effect and may even have the wrong sign.",
+      "Small effects pass it too, by luck, and when they do, their estimates are wildly inflated; the test doesn't filter for strong effects.",
+      "A smaller p-value in a noisy study is even more likely to come from a large chance deviation; the problem is the noise, not the threshold."
+    ]
+  },
+  "apply": {
+    "scenario": "Your pilot study with a noisy outcome gave a significant, surprisingly large effect.",
+    "action": "Estimate what the significant estimate would look like under a plausible smaller effect (its Type M and Type S errors), report the result as provisional, and spend the next resources on better measurement rather than on a bigger noisy study."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The power at each noise level has a closed form, against which the simulated share can be compared; the browser test runs every scenario.",
+  "data": {
+    "description": "Summary of significant estimates at each noise level (9 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (62).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "se": "Standard error of the studies.",
+      "exaggeration": "Average |significant estimate| ÷ true effect.",
+      "wrong_sign": "Share of significant estimates with the wrong sign.",
+      "power": "Share of studies that are significant."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const lo = noise[0], hi = noise.at(-1);",
+    "  return {",
+    "    metrics: {exag_low: lo.exaggeration, exag_high: hi.exaggeration, types_high: hi.typeS, power_high: hi.power},",
+    "    rows: noise.map(d => ({se: d.se, exaggeration: lx.round(d.exaggeration, 4), wrong_sign: lx.round(d.typeS, 4), power: lx.round(d.power, 4)}))",
+    "  };",
+    "}"
+  ]
+}

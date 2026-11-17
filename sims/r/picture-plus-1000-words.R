@@ -1,12 +1,13 @@
 # A picture plus 1000 words: the same scatterplot, with and without words.
 words <- TRUE # add grouping and annotation # <1>
+gap <- 3 # how much sicker the high-dose clinics' patients are
 set.seed(73) # <2>
 
 # Three clinics: within each, more dose means a better outcome
 clinic <- rep(c("Clinic A", "Clinic B", "Clinic C"), each = 60)
 k <- rep(0:2, each = 60)
 x <- rnorm(180, 2 + 2.5 * k, 0.8)
-y <- 10 - 3 * k + 1.2 * (x - 2 - 2.5 * k) + rnorm(180, 0, 0.7) # <3>
+y <- 10 - gap * k + 1.2 * (x - 2 - 2.5 * k) + rnorm(180, 0, 0.7) # <3>
 
 cat("Slope ignoring clinics:", round(coef(lm(y ~ x))[[2]], 2), "\n")
 cat(
@@ -34,7 +35,7 @@ if (words) { # <5>
 }
 
 # Annotations
-# 1. The page's control: whether to add the words (grouping and annotation).
+# 1. The page's controls: whether to add the words (grouping and annotation), and how much sicker the high-dose clinics' patients are (0 means no paradox).
 # 2. Fixes the random numbers so the run is reproducible.
 # 3. Three clinics: within each, more dose means a better outcome, but clinics with higher doses have worse outcomes overall.
 # 4. The picture alone, with one overall line that slopes the wrong way.

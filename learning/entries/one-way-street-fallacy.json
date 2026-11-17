@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "one-way-street-fallacy",
+  "entry_order": 45,
+  "mode": "DECISION",
+  "limitation": "Individual effects are normal with a known mean and spread, so the two-way accounting is easy here; in practice individual effects are not observed, and estimating who is hurt needs designs that measure effect heterogeneity.",
+  "minutes": 3,
+  "at_a_glance": "Many changes can push an outcome either way: a policy can help some people and hurt others. The one-way street fallacy reasons as if the change could only go in the direction you happen to be thinking about.",
+  "practice_context": "A school program is promoted as can't hurt, might help, and its evaluation reports only how many students improved.",
+  "objectives": [
+    "Predict how a one-way summary (who was helped) and a two-way summary (who was helped and hurt) can tell opposite stories.",
+    "Weigh when a one-directional summary is justified by what is known about the effect."
+  ],
+  "prediction": {
+    "prompt": "Narrow the spread of individual effects to 0.1 while the average is 0.5 (Stress). What share of people does the policy hurt?",
+    "choices": [
+      "About a third, as before",
+      "Almost no one: every effect is close to 0.5",
+      "About half"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "A third were hurt when effects were widely spread around a small average. With a spread of 0.1 around 0.5, being below zero would take a 5-sd deviation.",
+      "Right. When effects are known to point one way, a one-way summary loses little; the fallacy is assuming that without evidence.",
+      "Half would be hurt if the average were zero. Here the average is 0.5 and the spread tiny, so almost nobody is below zero."
+    ],
+    "try": "Run Baseline, then Contrast (helps on average), then Stress (effects all one way)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Hurts on average", "values": {"mu": -0.2, "sigma": 1, "seed": 45},
+     "note": "The page's defaults: the average effect is negative, but effects vary widely, so many people are still helped."},
+    {"id": "contrast", "label": "Helps on average, varies widely", "values": {"mu": 0.5, "sigma": 1, "seed": 45},
+     "note": "The policy helps on average, yet about a third of people are hurt, which a one-way summary never mentions."},
+    {"id": "stress", "label": "Effects all one way", "values": {"mu": 0.5, "sigma": 0.1, "seed": 45},
+     "note": "Every individual effect is close to 0.5: here a one-way summary is nearly complete."}
+  ],
+  "metrics": [
+    {"id": "share_helped", "label": "Share helped", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of 5,000 people whose individual effect is positive."},
+    {"id": "avg_helped", "label": "Average gain among the helped", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Mean effect among people helped: the one-way summary."},
+    {"id": "share_hurt", "label": "Share hurt", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of people whose individual effect is zero or negative."},
+    {"id": "net", "label": "Net average effect", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Mean effect over everyone: the number the decision needs."}
+  ],
+  "explanation": "When individual effects vary, some are positive and some negative. Summaries built only from the positive side, such as the share helped or the average gain among those helped, are positive whatever the overall effect, so they sound like good news even when the policy hurts on average.",
+  "assumptions": [
+    "Individual effects are normal with the chosen average μ and spread σ.",
+    "Effects are observed exactly for 5,000 people.",
+    "Helped means an effect above zero; hurt means zero or below.",
+    "The decision cares about the net effect, and about who bears the harms."
+  ],
+  "boundary": "When effects are known to point one way (Stress), a one-way summary is nearly complete. The fallacy is assuming that a change can only go one way without evidence, not using a one-sided description when the direction really is constrained.",
+  "takeaway": "When a change can go either way, count both directions: who is helped, who is hurt and the net effect.",
+  "question": {
+    "prompt": "A report says that a program helped 42% of participants, by an average of 0.7 points. What is missing to judge it?",
+    "choices": [
+      "How many participants there were.",
+      "The p-value for the 42%.",
+      "How many were hurt, by how much, and the net average effect."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Sample size matters for precision, but even a huge study reporting only the helped side can describe a program that hurts on average.",
+      "A p-value for the share helped doesn't reveal the other side; the problem is what's summarized, not its significance.",
+      "Right. A one-way summary is positive whatever the program does on average; the harms and the net effect are what the decision needs."
+    ]
+  },
+  "apply": {
+    "scenario": "You're evaluating a nudge designed to raise retirement savings.",
+    "action": "Report the change in both directions (people who saved more and people who saved less, and by how much), the net average effect, and which groups bore any harm, and design the evaluation to measure effects that go the unexpected way."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the shares are direct counts.",
+  "data": {
+    "description": "One row per simulated person (5,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (45).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "person": "Person number.",
+      "effect": "That person's individual effect."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const helped = street.filter(d => d.tau > 0);",
+    "  return {",
+    "    metrics: {share_helped: helped.length / street.length, avg_helped: lx.mean(helped.map(d => d.tau)), share_hurt: 1 - helped.length / street.length, net: lx.mean(street.map(d => d.tau))},",
+    "    rows: street.map((d, i) => ({person: i + 1, effect: lx.round(d.tau, 4)}))",
+    "  };",
+    "}"
+  ]
+}

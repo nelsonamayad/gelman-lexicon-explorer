@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "slug": "salad-tongs",
+  "entry_order": 50,
+  "mode": "STAT",
+  "limitation": "Exact replications with a known z-statistic distribution, the simplest case. Gelman's point is broader: p-values are crude summaries of raw data, and doing science with published p-values loses information; the simulation shows one reason, their variability.",
+  "minutes": 3,
+  "at_a_glance": "Doing science with published p-values is like painting with salad tongs: they are crude summaries of the data. One reason is how much they vary: exact replications of the same study give p-values spread over orders of magnitude.",
+  "practice_context": "A replication of a significant study comes back with p = 0.2, and commentators announce that the effect has disappeared.",
+  "objectives": [
+    "Predict how widely p-values from exact replications of the same study spread.",
+    "Interpret a significant-then-non-significant pair of results without over-reading the difference."
+  ],
+  "prediction": {
+    "prompt": "A study has 50% power (Baseline). If you run two exact replications, how often will one be significant and the other not?",
+    "choices": [
+      "About half the time",
+      "Rarely, about 5% of the time",
+      "Never: identical studies give identical results"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Each replication is significant with probability 0.5, so a split result has probability 2 × 0.5 × 0.5 = 0.5.",
+      "Split results are rare only when power is near 0 or 1. At 50% power they are the most common outcome.",
+      "Identical designs, but each replication draws new data; the z-statistic varies by about ±1 around its mean, and p-values vary much more."
+    ],
+    "try": "Run Baseline, then Contrast (95% power), then Stress (10% power)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "50% power", "values": {"power": 0.5, "seed": 50},
+     "note": "The page's defaults: a study with 50% power, replicated exactly 200 times."},
+    {"id": "contrast", "label": "95% power", "values": {"power": 0.95, "seed": 50},
+     "note": "A high-powered study: almost every replication is significant, yet the p-values still span orders of magnitude."},
+    {"id": "stress", "label": "10% power", "values": {"power": 0.1, "seed": 50},
+     "note": "A weak study: most replications are non-significant, and the significant ones are lucky draws."}
+  ],
+  "metrics": [
+    {"id": "q10", "label": "10th percentile of p", "unit": "number", "digits": 4, "origin": "Monte Carlo",
+     "definition": "The p-value below which 10% of the replications fall."},
+    {"id": "q90", "label": "90th percentile of p", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The p-value below which 90% fall."},
+    {"id": "orders", "label": "Orders of magnitude spanned", "unit": "number", "digits": 1, "origin": "Monte Carlo",
+     "definition": "log₁₀(90th percentile ÷ 10th percentile): how many powers of ten the middle 80% of p-values span."},
+    {"id": "share_sig", "label": "Replications with p < 0.05", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of the 200 replications that are significant; it should be close to the power."}
+  ],
+  "explanation": "Each replication's z-statistic is normal with sd 1 around the same mean, so it routinely moves by ±1 or more. Because p is a steep function of z in the tails, those modest moves in z become huge moves in p, across several orders of magnitude. A single p-value is a noisy reading of the evidence, and two of them can easily land on opposite sides of 0.05.",
+  "assumptions": [
+    "Every replication has the same true effect and sample size.",
+    "Each replication's z-statistic is normal with mean set by the power and sd 1.",
+    "p-values are two-sided.",
+    "200 replications for each setting."
+  ],
+  "boundary": "Even at 95% power (Contrast), p-values span several orders of magnitude; at 10% power (Stress), the significant ones are the lucky tail. The variability is a property of p-values as summaries, not a flaw of any particular study, and it is why raw data and estimates with uncertainty say more.",
+  "takeaway": "A p-value is a crude, noisy summary; the difference between significant and not significant is usually not itself significant.",
+  "question": {
+    "prompt": "A replication of a significant study (p = 0.01) gets p = 0.2. What can you conclude?",
+    "choices": [
+      "The original finding was false.",
+      "Not much: with moderate power, p-values this far apart are common.",
+      "The effect has shrunk since the original study."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "A non-significant replication is weak evidence on its own; at 50% power, a true effect produces such pairs half the time.",
+      "Right. Compare the two estimates and their intervals, or combine them, rather than counting which side of 0.05 each landed on.",
+      "Nothing needs to have changed: the same true effect produces p-values from 0.0001 to 0.8."
+    ]
+  },
+  "apply": {
+    "scenario": "You are summarizing a literature in which some studies of an effect were significant and others were not.",
+    "action": "Collect the estimates and standard errors rather than the p-values, plot them together, combine them in a meta-analysis or hierarchical model, and describe the size and uncertainty of the effect rather than a tally of significant results."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The share significant should match the chosen power within Monte Carlo error (about 3.5 points with 200 replications); the browser test runs every scenario.",
+  "data": {
+    "description": "One row per replication (200 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (50).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "replication": "Replication number.",
+      "p_value": "Two-sided p-value."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const ps = dance.map(d => d.p);",
+    "  const q10 = lx.quantile(ps, 0.1), q90 = lx.quantile(ps, 0.9);",
+    "  return {",
+    "    metrics: {q10, q90, orders: Math.log10(q90 / q10), share_sig: lx.share(ps, p => p < 0.05)},",
+    "    rows: dance.map(d => ({replication: d.i + 1, p_value: d.p}))",
+    "  };",
+    "}"
+  ]
+}

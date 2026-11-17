@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "slug": "passive-corruption",
+  "entry_order": 123,
+  "mode": "TOY",
+  "toy_scope": "any real field, journal or how much of any literature is bad work",
+  "limitation": "A toy model, our own: bad work has a fixed growth advantage, and each year colleagues who know flag it with a fixed probability that removes it. It shows why silence lets bad work spread, not how much bad work any field contains.",
+  "minutes": 3,
+  "at_a_glance": "Passive corruption: people know there's bad work but don't do anything about it. No single silence is dramatic, but together they let bad work keep its advantages, more citations and easier publication, and spread.",
+  "practice_context": "Everyone in a subfield knows a highly cited paper's analysis is wrong, but no one writes a comment, and new papers keep citing it.",
+  "objectives": [
+    "Predict, in the toy model, how often people must speak up for bad work to stop spreading.",
+    "Identify the everyday silences that count as passive corruption and what would counteract them."
+  ],
+  "prediction": {
+    "prompt": "Raise the chance that someone who knows speaks up from 5% to 15% a year (Contrast). What happens to the share of bad work over 40 years?",
+    "choices": [
+      "It still grows, just more slowly",
+      "It shrinks: speaking up now offsets bad work's growth advantage",
+      "It's unchanged, since bad work keeps its advantage"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "There's a threshold: with a 12% advantage, bad work stops growing once people speak up more than about 11% of the time, and 15% is above it.",
+      "Right. Above the threshold of a/(1 + a), about 11% here, flagging removes bad work faster than its advantage spreads it.",
+      "Speaking up removes the advantage from the work that's flagged, which is what changes the outcome."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a 30% growth advantage)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Mostly silent colleagues", "values": {"adv": 0.12, "speak": 0.05},
+     "note": "The page's defaults: bad work grows 12% faster, and those who know speak up 5% of the time each year."},
+    {"id": "contrast", "label": "Colleagues who speak up", "values": {"adv": 0.12, "speak": 0.15},
+     "note": "Speaking up 15% of the time: above the threshold, so bad work is contained."},
+    {"id": "stress", "label": "A big advantage for bad work", "values": {"adv": 0.3, "speak": 0.05},
+     "note": "Bad work grows 30% faster: occasional speaking up barely slows it."}
+  ],
+  "metrics": [
+    {"id": "yours", "label": "Bad work after 40 years, your setting", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of the literature that is bad work after 40 years, starting from 10%."},
+    {"id": "silence", "label": "Under total silence", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same if nobody ever speaks up."},
+    {"id": "active", "label": "With active correction (30%)", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same if those who know speak up 30% of the time."},
+    {"id": "threshold", "label": "Speaking-up rate needed", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "a/(1 + a): above this yearly rate, bad work stops spreading."}
+  ],
+  "explanation": "Each year bad work multiplies by (1 + a) relative to good work, because it is cheaper and gets more attention, and the flagged fraction s loses that advantage. Bad work grows when (1 + a)(1 − s) > 1, which happens when s is below a/(1 + a). Passive corruption keeps s low, so even a modest advantage compounds over decades.",
+  "assumptions": [
+    "Bad work starts at 10% of the literature.",
+    "Each year bad work grows by the advantage factor, and the flagged share is removed.",
+    "There is no randomness; every number is hypothetical."
+  ],
+  "boundary": "When people speak up often enough (Contrast), bad work is contained; when its advantage is large (Stress), even more speaking up is needed, or the advantage itself has to shrink, through journals, funders and hiring that reward careful work. Speaking up has real costs for individuals, which is why the model's outcome depends on institutions too.",
+  "takeaway": "Bad work spreads when those who know stay silent; speaking up often enough to offset its advantage is what contains it.",
+  "question": {
+    "prompt": "Which of these is passive corruption in the entry's sense?",
+    "choices": [
+      "Fabricating data to support a hypothesis.",
+      "Citing a paper you know is seriously wrong, without saying so.",
+      "Publishing a correction to your own paper."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That's active corruption: producing bad work.",
+      "Right. You know about the problem and do nothing, which keeps the bad work's advantage alive.",
+      "Correcting your own work is the opposite: it's how bad work loses its advantage."
+    ]
+  },
+  "apply": {
+    "scenario": "You discover a serious error in a paper that's widely used in your field.",
+    "action": "Contact the authors, and if the error isn't fixed, write a short comment or post with the evidence, cite the critique alongside the paper in your own work, and raise it with the journal."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "A deterministic recursion; the browser test runs every scenario.",
+  "data": {
+    "description": "Share of bad work each year under three speaking-up rates (123 rows; no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (123).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic'.",
+      "year": "Year.",
+      "setting": "Your setting, total silence or active correction.",
+      "bad_share": "Share of the literature that is bad work."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = l => field.filter(d => d.label === l).at(-1).bad;",
+    "  return {",
+    "    metrics: {yours: end(\"Your setting\"), silence: end(\"Total silence\"), active: end(\"Active correction\"), threshold: adv / (1 + adv)},",
+    "    rows: field.map(d => ({year: d.t, setting: d.label, bad_share: lx.round(d.bad, 6)}))",
+    "  };",
+    "}"
+  ]
+}

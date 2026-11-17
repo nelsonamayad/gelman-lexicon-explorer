@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "slug": "steelmanning",
+  "entry_order": 142,
+  "mode": "TOY",
+  "toy_scope": "any real dispute, critic or researcher, including Gelman's example",
+  "limitation": "A toy model, our own, of Gelman's second reservation: an observer mixes their own look at Y's work with critic X's account. It shows how charity to X can become bias against Y, not how any real observer reasons.",
+  "minutes": 3,
+  "at_a_glance": "Steelmanning means addressing the best form of someone's argument. Gelman is skeptical: arguments rarely have a clear best version, and when X is criticizing Y, bending over backward for X can mean accepting X's caricature of Y. By steelmanning X, you strawman Y.",
+  "practice_context": "A commentator, trying to be fair to critics of a public-health agency, adopts their description of the agency's work and ends up criticizing a version of it the agency never held.",
+  "objectives": [
+    "Predict, in the toy model, how adopting a critic's framing shifts an observer's view of the criticized party.",
+    "Distinguish charity toward an argument from accepting its description of a third party."
+  ],
+  "prediction": {
+    "prompt": "Suppose X describes Y's work fairly, with no caricature (Stress), while the observer still adopts X's framing. Is the observer's view of Y biased?",
+    "choices": [
+      "Yes, as much as in Baseline",
+      "Yes, even more",
+      "No: charity to X costs Y only when X caricatures Y"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The bias is the weight on X's account times X's exaggeration; with no exaggeration, there's nothing to absorb.",
+      "Without a caricature, X's account is as accurate as the observer's own look, so there's no bias to grow.",
+      "Right. Adopting a fair account does no harm; the damage comes from adopting a caricature."
+    ],
+    "try": "Run Baseline, then Contrast (no charity to X), then Stress (a fair critic)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Charity to a caricaturing critic", "values": {"w": 0.6, "exag": 1, "seed": 142},
+     "note": "The page's defaults: the observer gives X's account 60% weight, and X caricatures Y by a full unit."},
+    {"id": "contrast", "label": "No charity to X", "values": {"w": 0, "exag": 1, "seed": 142},
+     "note": "The observer judges Y directly: no bias, and no charity to X either."},
+    {"id": "stress", "label": "A fair critic", "values": {"w": 0.6, "exag": 0, "seed": 142},
+     "note": "X describes Y accurately: adopting X's framing costs Y nothing."}
+  ],
+  "metrics": [
+    {"id": "bias", "label": "Average bias against Y", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Observer's view of Y's work minus its true quality, averaged over 500 disputes (0 = fair)."},
+    {"id": "below", "label": "Disputes where Y is underrated", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of disputes in which the observer rates Y's work below its true quality."},
+    {"id": "cor", "label": "View vs true quality", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Correlation between the observer's view and Y's true quality."}
+  ],
+  "explanation": "The observer's view of Y is a weighted average of their own noisy look and X's account, which is shifted down by X's exaggeration. So the view is biased against Y by the weight times the exaggeration. The observer feels even-handed, since they are being charitable to X, but the charity is paid for by Y.",
+  "assumptions": [
+    "500 disputes; Y's true quality is standard normal.",
+    "The observer's own look and X's account each have noise with sd 0.5; X's is shifted down by the exaggeration.",
+    "The observer's view = (1 − w) × own look + w × X's account.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "With no charity to X (Contrast), or a fair critic (Stress), there is no bias. The model covers only Gelman's second reservation; his first, that there's rarely a clear best version of an argument to steelman, is about how to argue rather than what to believe.",
+  "takeaway": "When you steelman a critic, check whether you've also adopted their description of the person they criticize; address each argument on its own terms.",
+  "question": {
+    "prompt": "You're writing a charitable summary of a critic's attack on a research group. What should you do?",
+    "choices": [
+      "Present the critic's strongest argument and accept its description of the group, to be charitable.",
+      "Present the critic's arguments as made, and check the group's actual position against the critic's description.",
+      "Avoid summarizing criticism at all."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That's the trap: charity to the critic becomes a strawman of the group if the description is a caricature.",
+      "Right. Taking arguments as they come and checking the description of the third party keeps charity from turning into unfairness.",
+      "Criticism is valuable; the point is to report it without adopting its caricatures."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing or reporting on a dispute between researchers.",
+    "action": "Quote each side's actual claims, check each side's description of the other against primary sources, and respond to all the arguments made rather than to a single reconstructed best version."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "({metrics: {bias: lx.mean(disputes.map(d => d.view - d.qY)), below: lx.share(disputes, d => d.view < d.qY), cor: lx.cor(disputes.map(d => d.view), disputes.map(d => d.qY))}})"
+  ]
+}

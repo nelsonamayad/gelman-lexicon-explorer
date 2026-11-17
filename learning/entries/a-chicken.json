@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "slug": "a-chicken",
+  "entry_order": 118,
+  "mode": "STAT",
+  "limitation": "A toy version of Bill James's check, our own: 60 fielders, a linear assists model and one omitted variable. It shows how an absurd inference reveals a missing adjustment, not anything about real fielders' ratings.",
+  "minutes": 4,
+  "at_a_glance": "A chicken is an egg's way of making another egg: the model and data are the egg, and the inferences are the chicken. Compute many inferences from a model, look for ones that make no sense, and follow them back to the flawed assumption.",
+  "practice_context": "A fielding model ranks an ordinary second baseman above all-time greats, and the model's authors are inclined to accept the ranking because it came from the data.",
+  "objectives": [
+    "Predict how an omitted variable shows up as an absurd pattern in a model's inferences.",
+    "Apply a posterior check: use an implausible inference to find and fix a model's flaw."
+  ],
+  "prediction": {
+    "prompt": "Switch to the model that adjusts for team ground balls (Contrast). How many of the 10 top-rated fielders play for the third of teams with the most ground balls?",
+    "choices": [
+      "All 10",
+      "Still most of them",
+      "About 3 or 4"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That's the unadjusted model's problem: ratings driven by opportunities rather than skill.",
+      "Once the ground-ball tendency is removed, ratings reflect skill, which doesn't depend on team.",
+      "Right. With the adjustment, the top fielders are spread across teams as skill would be, and the absurd pattern disappears."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (ground balls don't affect assists)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Raw assists", "values": {"model": "Raw assists", "gbEffect": 0.8, "seed": 118},
+     "note": "The page's defaults: rating fielders by raw assists, when team ground balls drive many of them."},
+    {"id": "contrast", "label": "Adjusted for team ground balls", "values": {"model": "Adjusted for team ground balls", "gbEffect": 0.8, "seed": 118},
+     "note": "The model with the missing adjustment: ratings no longer depend on team."},
+    {"id": "stress", "label": "Raw assists, no ground-ball effect", "values": {"model": "Raw assists", "gbEffect": 0, "seed": 118},
+     "note": "If ground balls didn't drive assists, the raw model would be fine, and the check would find nothing absurd."}
+  ],
+  "metrics": [
+    {"id": "top10gb", "label": "Top 10 on ground-ball teams", "unit": "count", "suffix": "of 10", "origin": "Monte Carlo",
+     "definition": "How many of the 10 top-rated fielders play for the third of teams with the most ground balls (about 3 or 4 by chance)."},
+    {"id": "cor_gb", "label": "Rating vs team ground balls", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Correlation between fielder rating and team ground-ball tendency; a sensible rating has about 0."},
+    {"id": "cor_skill", "label": "Rating vs true skill", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Correlation between fielder rating and true skill, which the check can't see but the simulation can."}
+  ],
+  "explanation": "A fielder's assists depend on his skill and on how many ground balls his pitchers give up. Rating by raw assists credits opportunity as skill, so the model implies the best fielders all happen to play for ground-ball teams, which makes no sense because skill doesn't depend on team. That absurd inference is the chicken that reveals the flaw in the egg; removing the team effect fixes it.",
+  "assumptions": [
+    "60 second basemen on 30 teams, two per team.",
+    "Assists = 300 + 15 × skill + 40 × effect × team ground-ball tendency + noise.",
+    "The adjusted model removes a regression of assists on team ground-ball tendency.",
+    "Skill is unrelated to team."
+  ],
+  "boundary": "If ground balls don't drive assists (Stress), the raw model is fine and the check correctly finds nothing. A posterior check works only where you know enough to recognize an absurd inference: here, that skill doesn't depend on team. Without such knowledge, the flaw can stay hidden.",
+  "takeaway": "Compute as many inferences from your model as you can and look for ones you know are wrong; each one points to an assumption to fix.",
+  "question": {
+    "prompt": "A hospital-quality model ranks the hospitals with the sickest patients as the worst. What does the chicken-and-egg idea suggest?",
+    "choices": [
+      "Treat the pattern as a sign of a missing adjustment, such as patient severity, and refit.",
+      "Accept the ranking, since it came from the data and the model fits well.",
+      "Ignore the ranking and judge hospitals by their reputations instead."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. An inference that tracks something it shouldn't (patient mix rather than quality) points back to the model's flaw.",
+      "The ranking came from the model as well as the data; an implausible inference is evidence against the model.",
+      "Discarding the model loses what it can do once fixed; the absurd inference tells you what to fix."
+    ]
+  },
+  "apply": {
+    "scenario": "You've fitted a model that produces rankings or predictions for many units.",
+    "action": "Before reporting, list the units at the top and bottom, plot the estimates against variables they shouldn't depend on, and ask a domain expert which inferences look wrong; trace each one back to the model."
+  },
+  "advanced": {
+    "question": "A fielding model rates second basemen by assists. Do its inferences include one we know is false, and does tracing it back reveal the missing adjustment?",
+    "design": "1,000 simulated seasons of 60 fielders on 30 teams; assists depend on skill and on the team pitchers' ground-ball tendency.",
+    "estimand": "Each fielder's skill.",
+    "assumptions": "Skill doesn't depend on team, and team ground-ball tendency is measured.",
+    "evaluation": "Raw-assist ratings correlate 0.86 with team ground balls and put about 9 of the top 10 on ground-ball teams (about 3.3 expected); adjusted ratings correlate about 0 with team ground balls and 0.82 with skill.",
+    "interpretation": "The absurd implication, that the best fielders all play for ground-ball teams, points to the omitted variable. Compute many inferences from a model, look for the ones you know are wrong, and trace them back.",
+    "script": "learning/applications/a-chicken.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; lm and cor are unit-tested against R.",
+  "data": {
+    "description": "One row per fielder (60 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (118).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "team_ground_balls": "Team ground-ball tendency (sd units).",
+      "skill": "True skill (sd units).",
+      "assists": "Assists.",
+      "rating": "Rating under the chosen model (sd units)."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {top10gb: fielders.top10GB, cor_gb: fielders.corGB, cor_skill: fielders.corSkill},",
+    "  rows: fielders.rated.map(d => ({team_ground_balls: lx.round(d.gb, 4), skill: lx.round(d.skill, 4), assists: lx.round(d.assists, 2), rating: lx.round(d.rating, 4)}))",
+    "})"
+  ]
+}

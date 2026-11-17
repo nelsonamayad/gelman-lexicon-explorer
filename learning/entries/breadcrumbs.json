@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "slug": "breadcrumbs",
+  "entry_order": 78,
+  "mode": "DECISION",
+  "limitation": "A toy model, our own: ten decision points, four options each, with invented effects on the estimate. It shows how missing documentation spreads re-analyses out, not how much any real analysis depends on its undocumented choices.",
+  "minutes": 3,
+  "at_a_glance": "When a paper reports a final estimate from a complex model, Gelman wants the trail that leads to it: the raw comparisons, the intermediate steps, how each choice moved the number. Without the breadcrumbs, nobody can tell where the result comes from.",
+  "practice_context": "A paper reports a single coefficient from a model with 15 controls and several sample restrictions, with code available but no description of how the estimate changed along the way.",
+  "objectives": [
+    "Predict how the number of undocumented decisions affects whether independent re-analyses reproduce a result.",
+    "Decide what a trail of breadcrumbs should include for a complex analysis."
+  ],
+  "prediction": {
+    "prompt": "Document 9 of the 10 decision points (Stress). Will re-analysts reproduce the published estimate exactly?",
+    "choices": [
+      "Yes, nearly all of them",
+      "About a quarter of them",
+      "None of them"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "One undocumented step has four reasonable options, and a re-analyst picks the original one only a quarter of the time.",
+      "Right. With one step left to guess among four options, about 25% guess right and reproduce the number; the rest land somewhere nearby.",
+      "Some will guess the undocumented step correctly by chance: about one in four."
+    ],
+    "try": "Run Baseline, then Contrast (a full trail), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Three of ten steps documented", "values": {"documented": 3, "seed": 78},
+     "note": "The page's defaults: three decision points are documented; re-analysts guess the other seven."},
+    {"id": "contrast", "label": "Full trail", "values": {"documented": 10, "seed": 78},
+     "note": "Every step documented: every re-analyst reproduces the estimate exactly."},
+    {"id": "stress", "label": "One missing step", "values": {"documented": 9, "seed": 78},
+     "note": "Only one step undocumented: most re-analyses still miss the published number, and nobody can tell which step is responsible."}
+  ],
+  "metrics": [
+    {"id": "spread", "label": "Spread of re-analyses", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Standard deviation of 300 independent re-analysts' estimates."},
+    {"id": "exact", "label": "Re-analyses matching exactly", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of re-analyses within 0.001 of the published estimate."},
+    {"id": "published", "label": "Published estimate", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "The original authors' estimate."}
+  ],
+  "explanation": "Each decision point has several reasonable options, each shifting the estimate a little. A documented decision is followed exactly; an undocumented one is guessed. The guesses add variation, so the more steps are missing, the more re-analyses scatter, and the harder it is to tell which choice the published number depends on.",
+  "assumptions": [
+    "Ten decision points, each with four reasonable options.",
+    "Each option shifts the estimate by a normal amount with sd 0.08.",
+    "Re-analysts follow documented choices and guess undocumented ones at random.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "A full trail (Contrast) makes the result exactly reproducible; even one missing step (Stress) breaks that. Reproducibility isn't validity, though: a fully documented analysis can still be wrong, and some trails, such as raw data with privacy limits, can only be partly shared, in which case documenting each transformation still lets others audit it.",
+  "takeaway": "Show the trail from raw data to final estimate: it is how readers check where the result comes from.",
+  "question": {
+    "prompt": "You're publishing a regression estimate from a complex analysis. Which addition does the most to let readers understand where it comes from?",
+    "choices": [
+      "A longer list of robustness checks with p-values.",
+      "The final model's full output table.",
+      "The raw comparison, then the estimate after each main step, with the choices made."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Robustness checks help, but without the path from raw data to the final model readers can't see which step the result depends on.",
+      "The final table shows where you ended, not how you got there or which choices moved the number.",
+      "Right. A sequence of estimates from the simplest comparison to the final model shows how each choice moved the result: the breadcrumbs."
+    ]
+  },
+  "apply": {
+    "scenario": "You're finishing an analysis with several sample restrictions and modeling choices.",
+    "action": "Add a table or figure that starts from the raw difference and shows the estimate after each restriction and each added control, record every choice in the analysis script, and share the script and data, or a documented synthetic version if the data are private."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per independent re-analysis (300 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (78).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "reanalysis": "Re-analysis number.",
+      "estimate": "The estimate that re-analyst obtained."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {spread: lx.sd(trail.reanalyses), exact: lx.share(trail.reanalyses, v => Math.abs(v - trail.published) < 0.001), published: trail.published},",
+    "  rows: trail.reanalyses.map((v, i) => ({reanalysis: i + 1, estimate: lx.round(v, 5)}))",
+    "})"
+  ]
+}

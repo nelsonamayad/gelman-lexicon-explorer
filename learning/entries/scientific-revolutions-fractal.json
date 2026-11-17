@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "slug": "scientific-revolutions-fractal",
+  "entry_order": 145,
+  "mode": "TOY",
+  "toy_scope": "how real scientific change is distributed",
+  "limitation": "A toy illustration, our own: sizes of conceptual changes drawn from a power law, one simple scale-free distribution. Gelman's claim is qualitative; whether real scientific change follows a power law is an open question.",
+  "minutes": 3,
+  "at_a_glance": "Scientific revolutions are fractal: at every scale, from an exam problem to a whole field, progress is normal science punctuated by revolutions, small ones often and large ones rarely. Realizing you were thinking about a problem wrong is a small revolution.",
+  "practice_context": "Halfway through a consulting project you realize your framing of the problem was wrong, and you wonder whether that's a failure or a normal part of the work.",
+  "objectives": [
+    "Predict, in the toy model, how the exponent of a scale-free distribution changes how often large revolutions occur.",
+    "Interpret everyday reframings of a problem as small versions of the same process as large scientific revolutions."
+  ],
+  "prediction": {
+    "prompt": "Make the exponent steeper (Contrast: α = 2.5). How many of the 5,000 changes are more than 100 times the minimum size?",
+    "choices": [
+      "About as many as in Baseline",
+      "Many more",
+      "Almost none"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The share above 100 is 100^(−α): at α = 2.5 that's 1 in 100,000, against about 1 in 250 at α = 1.2.",
+      "A steeper exponent makes large changes rarer, not more common.",
+      "Right. With α = 2.5, a change 100 times the minimum has probability 100^(−2.5) = 0.00001, so you'd expect none in 5,000."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (α = 0.5, a heavy tail)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "α = 1.2", "values": {"alpha": 1.2, "seed": 145},
+     "note": "The page's defaults: small changes common, a few dozen very large ones."},
+    {"id": "contrast", "label": "A steep tail, α = 2.5", "values": {"alpha": 2.5, "seed": 145},
+     "note": "Large revolutions are vanishingly rare, but the pattern is still the same at every scale."},
+    {"id": "stress", "label": "A heavy tail, α = 0.5", "values": {"alpha": 0.5, "seed": 145},
+     "note": "Huge changes are common: one in ten exceeds 100 times the minimum."}
+  ],
+  "metrics": [
+    {"id": "big", "label": "Changes over 100× the minimum", "unit": "count", "suffix": "of 5,000", "origin": "Toy-model output",
+     "definition": "The Kuhnian revolutions, which aren't separated from the rest by any gap."},
+    {"id": "over10", "label": "Changes over 10× the minimum", "unit": "percent", "digits": 1, "origin": "Toy-model output",
+     "definition": "Share of changes at least ten times the smallest size."},
+    {"id": "largest", "label": "Largest change", "unit": "number", "digits": 0, "suffix": "× the minimum", "origin": "Toy-model output",
+     "definition": "Size of the biggest of the 5,000 changes."}
+  ],
+  "explanation": "In a power law, the share of changes larger than s falls as s^(−α), so on log-log axes the survival curve is a straight line. Zooming in on a smaller range and rescaling gives the same slope, which is what self-similar means. The exponent sets how common big changes are, but no exponent creates a gap between ordinary progress and revolutions.",
+  "assumptions": [
+    "5,000 sizes from a Pareto distribution with minimum 1 and the chosen exponent.",
+    "The zoomed view keeps changes below 20 and multiplies them by 5.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "The power law is one way to make self-similarity concrete; Gelman doesn't propose it, and the simulation isn't evidence about real science. Real conceptual change might have characteristic scales, such as the length of a grant or a career, that break the pattern.",
+  "takeaway": "Treat your own reframings as small revolutions: the process that changes fields also changes your understanding of a single problem, just faster.",
+  "question": {
+    "prompt": "During an analysis you realize your model was set up wrong and restructure it. In Gelman's fractal view, what is that?",
+    "choices": [
+      "A failure of method, to be avoided next time.",
+      "A small revolution, like a paradigm shift at a smaller scale.",
+      "Normal science, unrelated to revolutions."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Reframing after finding a problem is how progress happens at every scale, not a failure.",
+      "Right. Gelman sees model checking and revision as the small-scale version of a scientific revolution.",
+      "Normal science is the work within a framing; changing the framing is the revolutionary part, however small."
+    ]
+  },
+  "apply": {
+    "scenario": "You're partway through a project and something doesn't fit your framing.",
+    "action": "Treat the misfit as a possible small revolution: write down what your current framing predicts, check where it fails, and be willing to restructure the analysis rather than patch it."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "{",
+    "  const all = rev.filter(d => d.view === \"All of science\");",
+    "  return {metrics: {big: lx.count(all, d => d.s > 100), over10: lx.share(all, d => d.s > 10), largest: lx.max(all.map(d => d.s))}};",
+    "}"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "context",
+  "entry_order": 111,
+  "mode": "TOY",
+  "toy_scope": "the actual event Shermer described or how often real devices revive",
+  "limitation": "A toy model, our own: it takes one frame Gelman mentions (a skeptic stunned by a coincidence) and asks how often such a coincidence happens to somebody. Gelman doesn't make this calculation, and the rates are invented.",
+  "minutes": 3,
+  "at_a_glance": "A story doesn't exist on its own; it exists in context. We judge a statement by who says it and where: a comedian on how funny it is, a skeptic's column as skepticism. Trouble starts when a statement borrows one frame's authority while working by another's rules.",
+  "practice_context": "A well-known skeptic writes a column about a personal coincidence that shook their skepticism, in a magazine whose readers expect science journalism.",
+  "objectives": [
+    "Predict, in the toy model, how often a rare coincidence happens to somebody in a large readership.",
+    "Identify which frame a statement is using and judge it by that frame's standard."
+  ],
+  "prediction": {
+    "prompt": "Make the readership a million people (Contrast). In how many of 50 years does at least one reader see a dead device revive on a day that matters to them?",
+    "choices": [
+      "Only a few: it's a one-in-a-million event",
+      "Almost every year",
+      "About half the years"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "It's rare for any one reader, but with a million readers about eight such coincidences are expected each year.",
+      "Right. Rare for each person, common across many: in the coincidence frame, this happens to somebody nearly every year.",
+      "That's the Baseline readership of 100,000; ten times as many readers makes it nearly certain each year."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a rarer coincidence, a small readership)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "100,000 readers", "values": {"readers": 100, "oneIn": 1000, "special": 3, "seed": 111},
+     "note": "The page's defaults: a 1-in-1,000 yearly chance of a revival, and three special days a year."},
+    {"id": "contrast", "label": "A million readers", "values": {"readers": 1000, "oneIn": 1000, "special": 3, "seed": 111},
+     "note": "Ten times the readership: the coincidence happens to somebody almost every year."},
+    {"id": "stress", "label": "Rare event, small readership", "values": {"readers": 10, "oneIn": 10000, "special": 1, "seed": 111},
+     "note": "A 1-in-10,000 event, one special day and 10,000 readers: rare even across the readership, so the coincidence frame alone doesn't explain it away."}
+  ],
+  "metrics": [
+    {"id": "lambda", "label": "Expected coincidences per year", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Readers × chance of a revival × share of days that are special."},
+    {"id": "years", "label": "Years with at least one", "unit": "count", "suffix": "of 50", "origin": "Toy-model output",
+     "definition": "Simulated years, out of 50, in which at least one reader had such a coincidence."},
+    {"id": "total", "label": "Coincidences in 50 years", "unit": "count", "origin": "Toy-model output",
+     "definition": "Total simulated coincidences across the readership over 50 years."}
+  ],
+  "explanation": "Read as a personal story, the event is uncanny. Read in the coincidence frame, the question becomes how many people could have had something like it: each reader's chance is tiny, but multiplied across a large readership it adds up to roughly one a year in Baseline. The frame doesn't change the event; it changes the question we ask about it.",
+  "assumptions": [
+    "Each reader independently has the chosen yearly chance of a dead device reviving.",
+    "A revival counts if it falls on one of the reader's special days.",
+    "Yearly counts are Poisson.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When the event is rare even across everyone it could have happened to (Stress), the coincidence frame doesn't dissolve it, and other frames are needed. The entry's point is broader than coincidences: any statement should be judged by the frame it actually belongs to, and readers should notice when a statement borrows another frame's authority.",
+  "takeaway": "Ask which frame a statement is in, and judge it by that frame's standard; the same story is a confession in one and evidence in another.",
+  "question": {
+    "prompt": "A scientist tells a reporter an anecdote about one patient who recovered, and the article presents it as a finding. What does the entry suggest?",
+    "choices": [
+      "Dismiss the anecdote as false, because it's only an anecdote.",
+      "Treat it as a finding, since a scientist said it.",
+      "Judge it as a personal anecdote, not as evidence that has passed scientific scrutiny."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The anecdote may be perfectly true; the problem is the frame it's presented in.",
+      "That's borrowing the authority of the science frame for a statement that works by the rules of personal experience.",
+      "Right. The statement is an anecdote; its appearing in an article about science doesn't make it evidence."
+    ]
+  },
+  "apply": {
+    "scenario": "You're giving an interview about your research.",
+    "action": "Signal the frame of each statement as you make it (this is what we found; this is my speculation; this is a story from the field) so that the reporter and readers don't mistake one for another."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the Poisson sampler is unit-tested in tests/stats.test.mjs.",
+  "data": {
+    "description": "Simulated coincidences per year (50 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (111).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "year": "Year.",
+      "coincidences": "Readers with an uncanny revival that year."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {lambda: coincidences.lambda, years: lx.count(coincidences.years, d => d.n > 0), total: lx.sum(coincidences.years.map(d => d.n))},",
+    "  rows: coincidences.years.map(d => ({year: d.year, coincidences: d.n}))",
+    "})"
+  ]
+}

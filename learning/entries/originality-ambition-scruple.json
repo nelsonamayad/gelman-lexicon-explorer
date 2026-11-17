@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "slug": "originality-ambition-scruple",
+  "entry_order": 151,
+  "mode": "TOY",
+  "toy_scope": "any real researcher, field or ranking",
+  "limitation": "A toy model, our own: citations depend on originality plus a reward for exaggeration, which grows with ambition and shrinks with scruple. It shows how selecting on attention selects against scruple, not how scrupulous any real researchers are.",
+  "minutes": 3,
+  "at_a_glance": "The combination of originality, ambition and lack of scruple can take you far in social science. When rewards follow claimed impact and claims can be inflated, selecting on rewards partly selects for willingness to inflate.",
+  "practice_context": "A hiring committee ranks candidates by citations and press coverage, and several of the top-ranked candidates' best-known findings have failed to replicate.",
+  "objectives": [
+    "Predict, in the toy model, how rewarding exaggeration changes the scruple of the most-cited researchers.",
+    "Explain why attention-based rankings are not a random sample of careful researchers."
+  ],
+  "prediction": {
+    "prompt": "Set the reward for exaggeration to zero (Contrast). How scrupulous are the top 2% by citations, compared with everyone else?",
+    "choices": [
+      "About the same: citations then select on originality alone",
+      "Much less scrupulous, as in Baseline",
+      "Much more scrupulous"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With nothing to gain from exaggeration, scruple has no effect on citations, so the top is as scrupulous as everyone else.",
+      "Baseline's gap exists only because exaggeration earns citations; remove that and the gap goes.",
+      "Nothing in the model rewards scruple directly, so the top isn't more scrupulous either."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (exaggeration rewarded twice as much)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Exaggeration pays", "values": {"reward": 1, "seed": 151},
+     "note": "The page's defaults: exaggeration earns as many citations as originality."},
+    {"id": "contrast", "label": "Exaggeration doesn't pay", "values": {"reward": 0, "seed": 151},
+     "note": "Citations follow originality only: the top is as scrupulous as everyone else."},
+    {"id": "stress", "label": "Exaggeration pays double", "values": {"reward": 2, "seed": 151},
+     "note": "The top of the ranking is dominated by the ambitious and unscrupulous."}
+  ],
+  "metrics": [
+    {"id": "top_s", "label": "Scruple, top 2%", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average scruple (standardized) of the 100 most-cited researchers."},
+    {"id": "rest_s", "label": "Scruple, everyone else", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average scruple of the other 4,900."},
+    {"id": "top_o", "label": "Originality, top 2%", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average originality of the most-cited researchers."},
+    {"id": "top_a", "label": "Ambition, top 2%", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Average ambition of the most-cited researchers."}
+  ],
+  "explanation": "Citations reward originality and, to the chosen degree, exaggeration, which is larger for the ambitious and smaller for the scrupulous. Ranking by citations therefore selects for originality, ambition and low scruple together. The top really is more original; it is also less scrupulous, and the more exaggeration pays, the stronger that selection becomes.",
+  "assumptions": [
+    "5,000 researchers with independent standard normal originality, ambition and scruple.",
+    "Exaggeration = max(0, ambition − scruple).",
+    "Citations = originality + reward × exaggeration + noise.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When exaggeration doesn't pay (Contrast), rankings select only on originality. Real reward systems do partly check claims, through replication, review and reputation, which lowers the reward for exaggeration; the model shows why those checks matter for who rises.",
+  "takeaway": "Attention-based rankings select for willingness to overclaim as well as originality; reward accuracy, or the top will be less scrupulous than the rest.",
+  "question": {
+    "prompt": "A department wants to identify its most promising researchers. Which practice reduces selection for overclaiming?",
+    "choices": [
+      "Ranking candidates by citations and media coverage.",
+      "Counting publications in high-impact journals.",
+      "Rewarding replicated, carefully reported findings alongside originality."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Attention metrics reward exaggeration as well as originality.",
+      "High-impact journals favor striking claims, which exaggeration supplies.",
+      "Right. Rewarding accuracy and openness lowers the payoff to exaggeration, so the ranking selects less for it."
+    ]
+  },
+  "apply": {
+    "scenario": "You serve on a hiring or promotion committee.",
+    "action": "Ask candidates for their best work with its data and code, read it for the strength of the evidence rather than the size of the claims, and give credit for replications, corrections and careful null results."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "outcome": [
+    "{",
+    "  const g = (grp, k) => lx.mean(careers.filter(d => d.group === grp).map(d => d[k]));",
+    "  const T = \"Top 2% by citations\";",
+    "  return {metrics: {top_s: g(T, \"S\"), rest_s: g(\"Everyone else\", \"S\"), top_o: g(T, \"O\"), top_a: g(T, \"A\")}};",
+    "}"
+  ]
+}

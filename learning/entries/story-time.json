@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "slug": "story-time",
+  "entry_order": 29,
+  "mode": "STAT",
+  "limitation": "Ten independent subgroups with no true effect anywhere, the clearest case. In real data some subgroup differences are real; the simulation shows why a story told after the fact can't tell which ones.",
+  "minutes": 3,
+  "at_a_glance": "When the numbers are put to bed, the stories come out: after a careful analysis, papers and articles often switch to confident explanations that no data support. Any noisy pattern can be given a plausible story.",
+  "practice_context": "A newspaper analysis of teachers' test scores ends with the reporters' impressions from classroom visits, presented as the key to what makes a teacher effective.",
+  "objectives": [
+    "Predict how large the standout subgroup's estimate is when the true effect is zero everywhere.",
+    "Recognize the moment a report switches from evidence to story."
+  ],
+  "prediction": {
+    "prompt": "With tiny subgroups (Stress: 20 people per arm), how large will the standout subgroup's estimated effect be, compared with Baseline?",
+    "choices": [
+      "Zero, since the true effect is zero",
+      "Larger: noisier estimates make the luckiest one more extreme",
+      "Smaller, since there is less data"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Each estimate is centered on zero, but the largest of ten is not: picking the top one selects positive noise.",
+      "Right. The top estimate sits about 1.5 standard errors above zero on average, and with 20 per arm the standard errors are much larger, so the hero looks more impressive.",
+      "Less data means more noise, not smaller estimates. The largest of ten noisy estimates grows with the noise."
+    ],
+    "try": "Run Baseline, then Stress, then Contrast; then change the seed and watch the hero change."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "60 per arm",
+      "values": {
+        "nPer": 60,
+        "seed": 29
+      },
+      "note": "The page's defaults: ten subgroups with 60 people per arm and no true effect in any of them."
+    },
+    {
+      "id": "contrast",
+      "label": "Large subgroups",
+      "values": {
+        "nPer": 400,
+        "seed": 29
+      },
+      "note": "400 per arm: the estimates are precise, so the standout's effect is small and rarely significant."
+    },
+    {
+      "id": "stress",
+      "label": "Tiny subgroups",
+      "values": {
+        "nPer": 20,
+        "seed": 29
+      },
+      "note": "20 per arm: estimates are noisy, so the standout looks dramatic. Still nothing to explain."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "top_est",
+      "label": "Standout subgroup's estimate",
+      "unit": "number",
+      "digits": 2,
+      "origin": "Monte Carlo",
+      "definition": "The largest of the ten estimated effects, in outcome standard deviations. Every true effect is 0."
+    },
+    {
+      "id": "top_p",
+      "label": "Its p-value",
+      "unit": "number",
+      "digits": 3,
+      "origin": "Monte Carlo",
+      "definition": "Two-sample t-test p-value for the standout subgroup."
+    },
+    {
+      "id": "n_sig",
+      "label": "Subgroups with p < 0.05",
+      "unit": "count",
+      "origin": "Monte Carlo",
+      "definition": "How many of the ten subgroups look significant, although none has an effect."
+    },
+    {
+      "id": "hero",
+      "label": "Tonight's hero",
+      "unit": "text",
+      "origin": "Monte Carlo",
+      "definition": "Which subgroup came out on top, by chance."
+    }
+  ],
+  "explanation": "With ten subgroups and no true effect, one estimate is always the largest, and its size is set by noise: about 1.5 standard errors above zero on average. A story explains it after the fact, and because a different seed crowns a different subgroup with an equally plausible story, the story carries no evidence.",
+  "assumptions": [
+    "The intervention has zero effect in every subgroup.",
+    "Ten subgroups with the chosen number of people per arm; outcomes have sd 1.",
+    "Each subgroup's effect is tested with a two-sample t test.",
+    "The standout is simply the subgroup with the largest estimate."
+  ],
+  "boundary": "With large subgroups (Contrast), the standout's estimate shrinks toward zero and rarely reaches significance, so there is less noise to dress up. But with any finite sample some subgroup comes out on top; only a prespecified hypothesis or a replication separates a real story from a noise story.",
+  "takeaway": "Watch for story time: an explanation added after the numbers needs evidence of its own.",
+  "question": {
+    "prompt": "A paper's discussion explains why the program worked best for older women, the subgroup with the largest estimate among ten. What should you ask first?",
+    "choices": [
+      "Whether a plausible mechanism would explain it for older women.",
+      "Whether the program should now be targeted at older women only.",
+      "How many subgroups were examined, and whether the difference was tested."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Plausible mechanisms are easy to find after the fact; with a different seed, a different subgroup would get an equally plausible one.",
+      "Targeting on the largest of ten noisy estimates would act on noise. First establish that the subgroup difference is real.",
+      "Right. The largest of ten estimates is expected to look impressive even with no effects. A test of the difference between subgroups, or a replication, is what the story needs."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing the discussion of a study whose main effect was null but one of eight subgroups was significant.",
+    "action": "Report all eight subgroup estimates with intervals, say that the largest of eight noisy estimates is expected to look impressive, label any explanation as a hypothesis for future work, and preregister a test of it."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; twoGroup (the Welch t test) is unit-tested against R in tests/stats.test.mjs.",
+  "editorial_note": "The term is Kaiser Fung's, quoted in Gelman's post.",
+  "data": {
+    "description": "One row per subgroup, largest estimate first (10 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (29).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "subgroup": "Subgroup name.",
+      "estimate": "Estimated effect.",
+      "se": "Its standard error.",
+      "p_value": "Two-sample t-test p-value."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {top_est: story[0].est, top_p: story[0].p, n_sig: lx.count(story, d => d.p < 0.05), hero: story[0].g},",
+    "  rows: story.map(d => ({subgroup: d.g, estimate: lx.round(d.est, 4), se: lx.round(d.se, 4), p_value: lx.round(d.p, 4)}))",
+    "})"
+  ]
+}

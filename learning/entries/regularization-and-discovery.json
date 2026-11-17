@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "regularization-and-discovery",
+  "entry_order": 122,
+  "mode": "STAT",
+  "limitation": "300 effects from a two-component mixture, a normal population model estimated by moments and shrinkage toward zero. The advantage of regularized rankings is an average across seeds, not a guarantee for every dataset.",
+  "minutes": 4,
+  "at_a_glance": "Between regularization and discovery there is no tradeoff. Shrinkage changes how confident you should be in each lead, not whether you can follow it; and by demoting noisy extremes, it usually makes the top of a ranked list more reliable.",
+  "practice_context": "A screening study estimates effects in 300 subgroups of very different sizes, and the team worries that partial pooling will hide its discoveries.",
+  "objectives": [
+    "Predict how regularized and raw rankings of noisy estimates compare at finding the truly largest effects.",
+    "Interpret a shrunken estimate as a less certain lead, not a rejected one."
+  ],
+  "prediction": {
+    "prompt": "Give every effect the same sample size (Contrast). How do the raw and regularized top-20 lists compare?",
+    "choices": [
+      "The regularized list finds many more true effects",
+      "The raw list finds many more",
+      "They're identical"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Shrinkage reorders estimates only when their precisions differ; with equal standard errors, it can't change the ranking.",
+      "With equal precision the rankings can't differ: shrinkage multiplies every estimate by the same number.",
+      "Right. Shrinkage pulls each estimate in by the factor τ²/(τ² + se²); when every se is the same, the order is unchanged."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (very unequal sample sizes, another dataset)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Sample sizes vary", "values": {"spreadN": 1.2, "seed": 122},
+     "note": "The page's defaults: some effects are estimated from small samples, some from large."},
+    {"id": "contrast", "label": "Equal sample sizes", "values": {"spreadN": 0, "seed": 122},
+     "note": "Every estimate is equally precise: the raw and regularized rankings are the same."},
+    {"id": "stress", "label": "Very unequal sample sizes, another dataset", "values": {"spreadN": 2, "seed": 33},
+     "note": "Wild raw estimates from tiny samples, and a dataset where the raw list happens to do slightly better: regularization's advantage is an average, not a guarantee."}
+  ],
+  "metrics": [
+    {"id": "raw_hits", "label": "True top-20 effects in the raw top 20", "unit": "count", "suffix": "of 20", "origin": "Monte Carlo",
+     "definition": "How many of the 20 largest raw estimates are truly among the 20 largest effects."},
+    {"id": "reg_hits", "label": "True top-20 effects in the regularized top 20", "unit": "count", "suffix": "of 20", "origin": "Monte Carlo",
+     "definition": "The same for the 20 largest regularized estimates."},
+    {"id": "demoted", "label": "Raw leads not in the regularized top 20", "unit": "count", "origin": "Monte Carlo",
+     "definition": "Leads the raw list ranked in its top 20 but the regularized list didn't; they can still be followed up."}
+  ],
+  "explanation": "Raw estimates from small samples are noisy, so the largest-looking ones are often small effects plus lucky noise. Partial pooling pulls each estimate toward zero in proportion to its imprecision: well-measured large effects barely move, while noisy extremes are pulled in hard. Ranking by the shrunken estimates therefore puts more truly large effects at the top. Nothing stops you from gathering more data on a demoted lead.",
+  "assumptions": [
+    "300 effects: 8% from N(0, 1.5²), the rest from N(0, 0.2²).",
+    "Sample sizes are log-normal around 30; each estimate's se is 2/√n.",
+    "τ² is estimated by the method of moments; shrinkage is toward zero."
+  ],
+  "boundary": "With equal precision (Contrast), regularization doesn't change the ranking at all. Shrinkage toward a single normal can pull genuinely large effects in too hard when the population has a few big ones; a model with heavier tails or a mixture would do better. The gain is an average over datasets, so some datasets favor the raw list (Stress).",
+  "takeaway": "Regularize, then follow up the leads: shrinkage tells you how much to trust each one, without forbidding any.",
+  "question": {
+    "prompt": "Partial pooling shrinks a subgroup's estimate from 0.5 ± 0.2 to 0.03 ± 0.05. What should you conclude?",
+    "choices": [
+      "The effect has been proven absent.",
+      "It's a much less certain lead than it looked, and worth more data if it matters.",
+      "Partial pooling is wrong, since the raw estimate was significant."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Shrinkage doesn't prove anything absent; the posterior still allows a positive effect.",
+      "Right. The regularized estimate says how confident to be; nothing stops you from pursuing the lead with more data.",
+      "The raw estimate's significance is exactly what partial pooling tempers: in noisy subgroups, large estimates are often mostly noise."
+    ]
+  },
+  "apply": {
+    "scenario": "You're ranking many subgroup or variant effects to decide which to pursue.",
+    "action": "Fit a multilevel model, rank by the partially pooled estimates with their intervals, and treat leads with wide intervals as candidates for more data rather than as discoveries or dead ends."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario.",
+  "data": {
+    "description": "One row per effect (300 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (122).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "effect": "Effect number.",
+      "truth": "True effect.",
+      "se": "Standard error of its estimate.",
+      "raw": "Raw estimate.",
+      "regularized": "Partially pooled estimate."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {raw_hits: disc.rawHits, reg_hits: disc.regHits, demoted: lx.count(disc.all, d => d.rawTop && !d.regTop)},",
+    "  rows: disc.all.map(d => ({effect: d.j + 1, truth: lx.round(d.theta, 5), se: lx.round(d.se, 5), raw: lx.round(d.y, 5), regularized: lx.round(d.shrunk, 5)}))",
+    "})"
+  ]
+}

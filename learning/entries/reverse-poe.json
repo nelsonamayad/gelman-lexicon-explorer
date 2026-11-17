@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "reverse-poe",
+  "entry_order": 63,
+  "mode": "TOY",
+  "toy_scope": "real papers, real parodies or any author's intentions",
+  "limitation": "A toy model, our own: texts get a one-dimensional absurdity score from invented distributions, and readers use a fixed threshold. It illustrates how weak quality control blurs science and satire, not how often it happens.",
+  "minutes": 3,
+  "at_a_glance": "Poe's law: without clear markers, parody of an extreme view can't be told from the real thing. The Reverse Poe is the opposite: something evidently sincere, like a published paper, whose content reads like a parody.",
+  "practice_context": "A press release announces, in all seriousness, that a two-minute posture exercise doubles people's salaries.",
+  "objectives": [
+    "Predict, in the toy model, what share of texts a reader would call jokes are actually sincere as quality control weakens.",
+    "Decide how a 'this must be a joke' reaction should enter your assessment of a sincere claim."
+  ],
+  "prediction": {
+    "prompt": "Raise the share of sincere papers with absurd claims to 30% (Stress). Among texts a reader would call jokes, what share are sincere?",
+    "choices": [
+      "A small minority",
+      "About the same as in Baseline",
+      "A large majority: sincere absurdity outnumbers parody"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "With 30% of 2,000 sincere papers in the absurd tail, about 600 sincere texts score like parody, against 300 actual parodies.",
+      "The share depends directly on how many sincere papers are absurd; quadrupling that tail changes it a lot.",
+      "Right. Hundreds of absurd sincere papers land above the threshold alongside the 300 parodies, so most of what reads as a joke is sincere."
+    ],
+    "try": "Run Baseline, then Contrast (strong quality control), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Some absurd sincere work", "values": {"tail": 0.08, "threshold": 3, "seed": 63},
+     "note": "The page's defaults: 8% of 2,000 sincere papers make absurd claims, and readers call anything scoring above 3 a joke."},
+    {"id": "contrast", "label": "Strong quality control", "values": {"tail": 0, "threshold": 3, "seed": 63},
+     "note": "No sincere paper is absurd: what reads as a joke almost always is one."},
+    {"id": "stress", "label": "Weak quality control", "values": {"tail": 0.3, "threshold": 3, "seed": 63},
+     "note": "30% of sincere papers make absurd claims: science and satire become hard to tell apart."}
+  ],
+  "metrics": [
+    {"id": "above", "label": "Texts above the joke line", "unit": "count", "origin": "Toy-model output",
+     "definition": "Texts, out of 2,000 sincere papers and 300 parodies, with an absurdity score above the threshold."},
+    {"id": "sincere_above", "label": "Sincere texts above the line", "unit": "count", "origin": "Toy-model output",
+     "definition": "Reverse Poes: sincere papers a reader would take for parody."},
+    {"id": "share_sincere", "label": "Share of 'jokes' that are sincere", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Sincere texts above the line as a share of all texts above it.",
+     "na": "Undefined when no text is above the line."}
+  ],
+  "explanation": "Parodies score high on absurdity by design; most sincere work scores low. When quality control lets a tail of absurd claims into sincere work, those papers score like parodies, and above the reader's threshold the two mix. The more sincere absurdity there is, the less a reader can tell science from satire.",
+  "assumptions": [
+    "Sincere papers: most score around 1, an absurd fraction around 4; parodies score around 4.2 (all with sd 0.8).",
+    "2,000 sincere papers and 300 parodies.",
+    "Readers call a text a joke when its score is above the threshold.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "With strong quality control (Contrast), almost everything that reads as a joke is one. The toy treats absurdity as a single score; real absurd-seeming claims are sometimes true, which is why the joke reaction should raise scrutiny, not settle the question.",
+  "takeaway": "When sincere work reads like parody, treat the reaction as a prior: look harder at the evidence before believing it.",
+  "question": {
+    "prompt": "Your first reaction to a published finding is 'this must be a parody'. How should that reaction enter your assessment?",
+    "choices": [
+      "Ignore it: the paper was peer-reviewed.",
+      "As a prior: check its plausibility and evidence harder before believing it.",
+      "Dismiss the paper without reading it."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Peer review doesn't guarantee plausibility; Reverse Poes are precisely sincere, reviewed work whose content reads as absurd.",
+      "Right. Implausibility is information: it should raise the bar of evidence the paper has to meet, without replacing the evidence.",
+      "Some surprising claims are true. The reaction calls for scrutiny, not dismissal."
+    ]
+  },
+  "apply": {
+    "scenario": "A paper in your field claims a huge effect from a trivial manipulation, and colleagues are sharing it seriously.",
+    "action": "Write down how large an effect you would have considered plausible before reading it, compare the claim with that, and check its sample size, measurement and analysis before citing or teaching it."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per text (2,300 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (63).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "text": "Text number.",
+      "kind": "Sincere or Parody.",
+      "absurdity": "Absurdity score."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const above = texts.filter(d => d.score > threshold);",
+    "  const s = lx.count(above, d => d.kind === \"Sincere\");",
+    "  return {",
+    "    metrics: {above: above.length, sincere_above: s, share_sincere: lx.ratio(s, above.length)},",
+    "    rows: texts.map((d, i) => ({text: i + 1, kind: d.kind, absurdity: lx.round(d.score, 4)}))",
+    "  };",
+    "}"
+  ]
+}

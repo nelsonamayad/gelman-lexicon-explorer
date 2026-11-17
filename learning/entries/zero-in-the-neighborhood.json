@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "slug": "zero-in-the-neighborhood",
+  "entry_order": 100,
+  "mode": "DECISION",
+  "limitation": "The numeric threshold (invite zero when the data's lower end is within 1.5 times their range) is our own rule of thumb; Gelman gives none. The series is a simulated random walk, not real data.",
+  "minutes": 3,
+  "at_a_glance": "If zero is in the neighborhood, invite it in: include zero on the y-axis when it is close to the data and has a meaning, but not when it would squash the data into a flat line. A middle path between always starting at zero and always zooming in.",
+  "practice_context": "You're plotting a monthly count that ranges from about 4 to 9, and your software's default axis starts at 4.",
+  "objectives": [
+    "Predict when the neighborhood rule extends the axis to zero and when it keeps a zoomed axis.",
+    "Choose a y-axis range that keeps changes in proportion without destroying resolution."
+  ],
+  "prediction": {
+    "prompt": "Move the series up to a level of 200 (Contrast). Does the neighborhood rule extend the axis to zero?",
+    "choices": [
+      "No: zero is far from the data, and including it would flatten the series",
+      "Yes: axes should always start at zero",
+      "Only if the series is rising"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. At a level of 200 the data sit dozens of ranges away from zero; including it would, in Gelman's words, destroy your visual resolution.",
+      "That's the old rule the neighborhood rule replaces: when zero is far away, starting there flattens everything into a line along the top.",
+      "The rule depends on how far zero is from the data relative to their spread, not on the direction of the trend."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a level near the threshold)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Low level: zero is nearby", "values": {"level": 5, "seed": 100},
+     "note": "The page's defaults: a series around 5 to 10, close enough to zero that the rule invites it in."},
+    {"id": "contrast", "label": "High level: zero is far", "values": {"level": 200, "seed": 100},
+     "note": "The same shape around 200: the rule keeps the zoomed axis."},
+    {"id": "stress", "label": "Near the threshold", "values": {"level": 6, "seed": 100},
+     "note": "A level where the distance to zero is just under 1.5 times the data's range: the rule only just invites zero, and a slightly higher level would flip it. This is where judgment matters most."}
+  ],
+  "metrics": [
+    {"id": "lo", "label": "Lowest value", "unit": "number", "digits": 1, "origin": "Monte Carlo",
+     "definition": "The lowest value in the simulated series."},
+    {"id": "hi", "label": "Highest value", "unit": "number", "digits": 1, "origin": "Monte Carlo",
+     "definition": "The highest value in the series."},
+    {"id": "distance", "label": "Distance to zero, in ranges", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The lowest value divided by the data's range. Our rule invites zero when this is below 1.5."},
+    {"id": "invite", "label": "Zero invited in?", "unit": "text", "origin": "Monte Carlo",
+     "definition": "Whether the neighborhood rule extends the axis to zero."}
+  ],
+  "explanation": "The rule compares two lengths: how far the data are from zero, and how much they vary. When zero is within a range or so of the data, including it costs little resolution and lets readers see changes in proportion to the level. When zero is many ranges away, including it would compress all the variation into a sliver at the top of the panel.",
+  "assumptions": [
+    "The series is a 24-month random walk starting at the chosen level, with drift 0.15 and step sd 0.6.",
+    "Zero is meaningful for the quantity plotted (unlike, say, degrees Fahrenheit).",
+    "The 1.5 threshold is our own; Gelman's advice is qualitative."
+  ],
+  "boundary": "Near the threshold (Stress) either choice can be defended; label the axis clearly whichever you choose. When zero has no meaning, the rule doesn't apply, and when the data cross zero, zero is already in the neighborhood.",
+  "takeaway": "Include zero when it's close and meaningful; when it's far, keep the zoomed axis and label it clearly.",
+  "question": {
+    "prompt": "You're plotting a quantity that varies from 184 to 197, where zero means none of it. Should the y-axis start at zero?",
+    "choices": [
+      "Yes: an axis that doesn't start at zero misleads readers.",
+      "No: zero is far from the data, and including it would flatten the variation.",
+      "Yes, but only if the axis uses a log scale."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That's the rule Gelman's advice relaxes: for data from 184 to 197, starting at zero flattens all the variation.",
+      "Right. This is Gelman's own example: zero is far outside the neighborhood, so keep the zoomed axis and label it clearly.",
+      "A log scale can't include zero at all, and the question is about whether zero belongs in view, which here it doesn't."
+    ]
+  },
+  "apply": {
+    "scenario": "You're preparing a figure for a report and the software has auto-scaled the y-axis.",
+    "action": "Ask whether zero means something for the quantity; if it does and the data's lowest value is within about one or two of their ranges from zero, extend the axis to zero; otherwise keep the zoomed axis and make the tick labels prominent."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the rule is a simple comparison checked by the readout.",
+  "data": {
+    "description": "The simulated series (24 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (100).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "month": "Month.",
+      "value": "Value of the series."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {lo: rule.lo, hi: rule.hi, distance: lx.ratio(rule.lo, rule.hi - rule.lo), invite: rule.invite ? \"Yes\" : \"No\"},",
+    "  rows: series.map(d => ({month: d.t, value: lx.round(d.v, 4)}))",
+    "})"
+  ]
+}

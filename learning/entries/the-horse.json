@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "the-horse",
+  "entry_order": 81,
+  "mode": "TOY",
+  "toy_scope": "how real refutations spread or how real citation patterns evolve",
+  "limitation": "A toy model, our own: citations grow by a fixed factor and a fixed share of newcomers learn of the refutation. Paul Alper's aphorism is about problems that keep coming back; the model shows one mechanism, not how long real refuted findings survive.",
+  "minutes": 3,
+  "at_a_glance": "One should always beat a dead horse, because the horse is never really dead. Refuted findings keep being cited and debunked methods keep being taught, so critiques have to be repeated for each new audience.",
+  "practice_context": "A study refuted ten years ago keeps appearing in textbooks and new papers, and critics feel they've said everything already.",
+  "objectives": [
+    "Predict, in the toy model, when a refuted finding fades and when it keeps spreading.",
+    "Decide when repeating a critique is still worth the effort."
+  ],
+  "prediction": {
+    "prompt": "Suppose the field stops growing (Stress: growth 1.0). If critics stop repeating the refutation, what happens to uncritical citations?",
+    "choices": [
+      "They keep growing",
+      "They decline slowly",
+      "They disappear immediately"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Growth needs growth × (1 − q) above 1; with no field growth and 10% of newcomers learning of the refutation, the factor is 0.9.",
+      "Right. Citations shrink by 10% a year: the finding fades, but slowly, over decades.",
+      "Even in a stagnant field, citations fall only by the share who learn of the refutation each year."
+    ],
+    "try": "Run Baseline, then Contrast (newcomers still often learn of it), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Growing field, critics stop", "values": {"qBeat": 0.5, "qStop": 0.1, "growth": 1.15},
+     "note": "The page's defaults: citations grow 15% a year; if critics stop, only 10% of new citers hear of the refutation."},
+    {"id": "contrast", "label": "The refutation travels anyway", "values": {"qBeat": 0.5, "qStop": 0.3, "growth": 1.15},
+     "note": "Even without critics repeating it, 30% of new citers learn of the refutation, enough to make the finding fade."},
+    {"id": "stress", "label": "A field that isn't growing", "values": {"qBeat": 0.5, "qStop": 0.1, "growth": 1},
+     "note": "No growth: the refuted finding fades slowly even if critics stop."}
+  ],
+  "metrics": [
+    {"id": "end_beat", "label": "Citations after 25 years, critics keep at it", "unit": "number", "digits": 1, "origin": "Toy-model output",
+     "definition": "Uncritical citations per year after 25 years, starting from 100."},
+    {"id": "end_stop", "label": "Citations after 25 years, critics stop", "unit": "number", "digits": 1, "origin": "Toy-model output",
+     "definition": "The same when critics stop repeating the refutation."},
+    {"id": "factor_stop", "label": "Yearly factor if critics stop", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "growth × (1 − q): above 1 the refuted finding spreads, below 1 it fades."}
+  ],
+  "explanation": "Each year new citers arrive in proportion to recent citations, and only those who learn of the refutation stop citing uncritically. Uncritical citations change by a factor growth × (1 − q) per year. Keeping critics active keeps q high; if they stop, q drops, and in a growing field the factor can rise above 1, so the refuted finding spreads again.",
+  "assumptions": [
+    "Uncritical citations start at 100 per year when the finding is refuted.",
+    "Each year they grow by the field's growth factor, minus the share q of newcomers who learn of the refutation.",
+    "q is set separately for critics who keep repeating the refutation and critics who stop.",
+    "There is no randomness; every number is hypothetical."
+  ],
+  "boundary": "If refutations travel on their own (Contrast) or the field isn't growing (Stress), a refuted finding fades even when critics stop. Repeating the critique matters most where new audiences keep arriving and the refutation doesn't reach them by itself, which the aphorism suggests is common.",
+  "takeaway": "In the toy model, a refuted finding stays dead only if each new audience hears the refutation; keep beating the horse where newcomers keep arriving.",
+  "question": {
+    "prompt": "In the toy model, when must critics keep repeating a refutation for the refuted finding to fade?",
+    "choices": [
+      "Always, in every field, however it grows.",
+      "Never: refutations spread on their own.",
+      "When the field grows faster than the refutation reaches newcomers."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Not always: in a stagnant field, or one where the refutation reaches most newcomers anyway, the finding fades without help.",
+      "In Baseline the refutation reaches only 10% of newcomers without critics, and the finding spreads.",
+      "Right. The finding spreads when growth × (1 − q) exceeds 1; keeping q high is what critics' repetition does."
+    ]
+  },
+  "apply": {
+    "scenario": "You keep seeing a debunked statistical method recommended in new tutorials.",
+    "action": "Write the critique for the newcomers' venues (a tutorial, a methods note, a comment on the most-viewed post), link it where the method is taught, and ask textbook authors and course instructors to update their material."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "A deterministic calculator: citations after t years are 100 × (growth × (1 − q))^t. The browser test runs every scenario.",
+  "data": {
+    "description": "Uncritical citations each year in both worlds (52 rows, no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (81).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic'.",
+      "year": "Years after the refutation.",
+      "world": "Critics keep at it, or critics stop.",
+      "citations": "Uncritical citations per year."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = l => horse.filter(d => d.label === l).at(-1).citations;",
+    "  return {",
+    "    metrics: {end_beat: end(\"Critics keep beating the horse\"), end_stop: end(\"Critics stop: 'everyone knows'\"), factor_stop: growth * (1 - qStop)},",
+    "    rows: horse.map(d => ({year: d.t, world: d.label, citations: lx.round(d.citations, 4)}))",
+    "  };",
+    "}"
+  ]
+}

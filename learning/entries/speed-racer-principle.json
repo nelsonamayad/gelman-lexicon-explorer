@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "speed-racer-principle",
+  "entry_order": 53,
+  "mode": "DECISION",
+  "limitation": "Gelman's examples are a cartoon's backgrounds and a newspaper column on happiness research; the scale-and-interaction example is the page's illustration of one kind of unexamined assumption. Real papers have many such assumptions, and not all of them matter.",
+  "minutes": 3,
+  "at_a_glance": "Sometimes the most interesting thing about a scientific product is not its overt claim but its unexamined assumptions: the scale, the units, the comparison group. The headline can rest entirely on a choice nobody discussed.",
+  "practice_context": "A paper reports that a policy 'benefits high earners more' because the dollar gain grows faster for them, without discussing whether gains should be compared in dollars or in percentages.",
+  "objectives": [
+    "Predict how a finding of interaction changes when the analysis scale changes.",
+    "Identify the unstated assumption a headline result depends on."
+  ],
+  "prediction": {
+    "prompt": "Switch the analysis to the log scale (Contrast). What happens to the time × group interaction?",
+    "choices": [
+      "It gets stronger",
+      "It disappears",
+      "It reverses sign"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Both groups grow by the same percentage, so on the log scale their lines are parallel; there's nothing to strengthen.",
+      "Right. Equal percentage growth is additive on the log scale, so the interaction vanishes. On the raw scale the gap widens only because group A starts higher.",
+      "Parallel growth on the log scale means no interaction at all, not a negative one."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (equal starting levels)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Raw scale", "values": {"growth": 0.15, "ratio": 2.5, "scale": "Raw scale", "seed": 53},
+     "note": "The page's defaults: both groups grow 15% per period, group A starts 2.5 times higher, analyzed on the raw scale."},
+    {"id": "contrast", "label": "Log scale", "values": {"growth": 0.15, "ratio": 2.5, "scale": "Log scale", "seed": 53},
+     "note": "The same data on the log scale: no interaction."},
+    {"id": "stress", "label": "Equal starting levels", "values": {"growth": 0.15, "ratio": 1, "scale": "Raw scale", "seed": 53},
+     "note": "Both groups start at the same level: the raw-scale analysis finds no interaction either, so the scale assumption is harmless here."}
+  ],
+  "metrics": [
+    {"id": "coef", "label": "Time × group interaction", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Coefficient on time × group in a regression on the chosen scale."},
+    {"id": "z", "label": "Interaction ÷ its standard error", "unit": "number", "digits": 1, "origin": "Monte Carlo",
+     "definition": "How many standard errors the interaction is from zero."},
+    {"id": "verdict", "label": "Headline", "unit": "text", "origin": "Monte Carlo",
+     "definition": "Whether the analysis would report that group A benefits more from time (|z| > 2)."}
+  ],
+  "explanation": "Two groups that grow by the same percentage drift apart in absolute terms when one starts higher. A model that is additive on the raw scale reads that widening gap as an interaction; a model on the log scale sees two parallel lines. The data are identical; the finding comes from the assumption about which scale effects add on.",
+  "assumptions": [
+    "Both groups grow by the same percentage each period, with small multiplicative noise.",
+    "Group A starts the chosen number of times higher.",
+    "The interaction model is fitted by least squares on the chosen scale.",
+    "400 observations spread over 7 periods."
+  ],
+  "boundary": "When the groups start at the same level (Stress), the raw and log analyses agree: the scale assumption only matters when it interacts with the data. And sometimes the raw scale is the right one, when the question is about absolute amounts; the problem is leaving the choice unexamined, not making it.",
+  "takeaway": "Read for assumptions, not just claims: a headline can rest entirely on the scale nobody discussed.",
+  "question": {
+    "prompt": "A paper reports that an intervention benefits high earners more, based on an interaction in raw dollars. What unexamined assumption should you ask about first?",
+    "choices": [
+      "Whether effects should add up in dollars or be proportional to income.",
+      "Whether the sample size was large enough.",
+      "Whether the authors used robust standard errors."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A proportional effect looks bigger in dollars for people with higher incomes; whether that is a real interaction depends on the scale.",
+      "A large sample makes the interaction more precise, but precision doesn't tell you whether the interaction is an artifact of the scale.",
+      "Standard errors affect the uncertainty, not whether the interaction itself depends on an unstated choice of scale."
+    ]
+  },
+  "apply": {
+    "scenario": "You find a significant interaction between treatment and baseline level in a model of raw outcomes.",
+    "action": "Refit on the log scale (or on whatever scale is substantively natural), report both, and say which scale the scientific question is about; if the interaction disappears, describe it as proportional growth, not as a differential effect."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the regression uses the shared ols helper, unit-tested against R.",
+  "data": {
+    "description": "One row per simulated observation (400 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (53).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "observation": "Observation number.",
+      "period": "Time period, 0 to 6.",
+      "group": "Group A or Group B.",
+      "outcome": "The outcome on the raw scale."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {coef: inter.coef, z: inter.coef / inter.se, verdict: Math.abs(inter.coef / inter.se) > 2 ? \"Group A benefits more\" : \"No interaction\"},",
+    "  rows: racer.map((d, i) => ({observation: i + 1, period: d.t, group: d.group, outcome: lx.round(d.y, 4)}))",
+    "})"
+  ]
+}

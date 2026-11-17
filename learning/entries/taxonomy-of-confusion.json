@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "slug": "taxonomy-of-confusion",
+  "entry_order": 19,
+  "mode": "DECISION",
+  "limitation": "A toy model, our own: the mix of questions and the success rates of self-help are invented for illustration. It shows how a triage list redistributes questions, not how well Rachel's list worked for real students.",
+  "minutes": 3,
+  "at_a_glance": "Rachel's Taxonomy of Confusion, which Gelman quotes, sorts the ways students get stuck into six kinds, each with its own first step before asking the T.A. The hardest kind is code that runs without errors but does the wrong thing.",
+  "practice_context": "A student messages the course T.A. at midnight: the code runs, but the regression results don't match the textbook.",
+  "objectives": [
+    "Identify which kind of confusion a stuck question is, and the first step for it.",
+    "Predict which kinds of questions self-help resolves least often, and why."
+  ],
+  "prediction": {
+    "prompt": "Run Baseline. Of the six kinds of question, which sends the largest share of its questions on to the T.A.?",
+    "choices": [
+      "Code that runs but gives wrong answers",
+      "Prerequisite statistics",
+      "Not knowing a function's name"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With no error message to go on, there is nothing to search for; in the toy model only about a third of these questions are resolved alone, an assumption that reflects how hard silent errors are to find.",
+      "An introductory book answers most prerequisite questions; in the model about 80% never reach the T.A.",
+      "A web search for what you want to do usually turns up the function; in the model this is the kind most often resolved alone."
+    ],
+    "try": "Run Baseline and compare the bars, then Contrast and Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Self-help as assumed", "values": {"helpScale": 1, "seed": 19},
+     "note": "The page's defaults: each self-help step resolves the share of questions we assumed for it."},
+    {"id": "contrast", "label": "Better self-help", "values": {"helpScale": 1.5, "seed": 19},
+     "note": "Books, searches and help pages work half as well again: most kinds rarely reach the T.A., but silent wrong code still does."},
+    {"id": "stress", "label": "Self-help never works", "values": {"helpScale": 0, "seed": 19},
+     "note": "None of the first steps resolves anything, so the list only adds delay: every question still reaches the T.A."}
+  ],
+  "metrics": [
+    {"id": "reach_ta", "label": "Questions reaching the T.A.", "unit": "count", "origin": "Toy-model output",
+     "definition": "Questions, out of the semester's 300, that the self-help steps didn't resolve."},
+    {"id": "share_ta", "label": "Share reaching the T.A.", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Questions reaching the T.A. as a share of all questions asked."},
+    {"id": "silent_left", "label": "Silent-bug questions reaching the T.A.", "unit": "count", "origin": "Toy-model output",
+     "definition": "Questions about code that runs but is wrong which still needed the T.A."},
+    {"id": "silent_share", "label": "Silent bugs' share of the T.A.'s load", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Of the questions reaching the T.A., the share about code that runs but gives wrong answers."}
+  ],
+  "explanation": "The list routes each question to the cheapest step that can answer it: a book, a search, a help page, a friend, or debugging. Questions with a clear target, such as a function's name, are easy to resolve alone; code that runs but is wrong gives no error message to search for, so it is the hardest to fix without help, and it makes up a growing share of what still reaches the T.A.",
+  "assumptions": [
+    "Question kinds have fixed shares: 15%, 25%, 15%, 15%, 18% and 12%.",
+    "Each kind's self-help step resolves a fixed share of its questions, scaled by the slider.",
+    "Any question that self-help doesn't resolve goes to the T.A.",
+    "The shares and success rates are our assumptions, not measurements."
+  ],
+  "boundary": "If self-help never works (Stress), the list only adds delay: every question still reaches the T.A. Its value depends on the first steps actually being able to answer the question, which is weakest for code that silently does the wrong thing.",
+  "takeaway": "Sort the confusion before asking for help: each kind has its own first step, and silent wrong answers need the most careful debugging.",
+  "question": {
+    "prompt": "Your simulation code runs without errors, but 95% intervals cover the truth 99% of the time. Which first step from the taxonomy fits?",
+    "choices": [
+      "Search the web for the name of the function you need.",
+      "Ask the T.A. right away, since there's no error message.",
+      "Debug: print intermediate results and test small pieces against known answers."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "You already know which functions you're using; the problem is that the code does something other than what you think. That is the sixth kind: debug.",
+      "No error message is exactly the case the list says to debug first. Bring the T.A. a minimal example after narrowing it down.",
+      "Right. This is the sixth kind: code that runs but is wrong. Check each step on a tiny case where you know the answer, such as the standard error formula on a dataset you can compute by hand."
+    ]
+  },
+  "apply": {
+    "scenario": "Your bootstrap code runs, but its standard errors are twice the analytic ones.",
+    "action": "Classify the confusion first (code that runs but may be wrong), then debug: run the code on a small simulated dataset with a known answer, print intermediate results, and only then ask a colleague, bringing that minimal example."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "editorial_note": "The taxonomy is Rachel's, quoted in Gelman's post; the model of its effect is ours, as the page says.",
+  "data": {
+    "description": "One row per kind of question (6 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (19).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "kind": "Kind of confusion.",
+      "asked": "Questions of this kind in the semester.",
+      "reached_ta": "Questions of this kind that reached the T.A."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const asked = lx.sum(semester.map(k => k.asked)), reach = lx.sum(semester.map(k => k.reachTA));",
+    "  const k6 = semester[5];",
+    "  return {",
+    "    metrics: {reach_ta: reach, share_ta: lx.ratio(reach, asked), silent_left: k6.reachTA, silent_share: lx.ratio(k6.reachTA, reach)},",
+    "    na: {silent_share: reach === 0 ? \"No question reached the T.A.\" : undefined},",
+    "    rows: semester.map(k => ({kind: k.kind, asked: k.asked, reached_ta: k.reachTA}))",
+    "  };",
+    "}"
+  ]
+}

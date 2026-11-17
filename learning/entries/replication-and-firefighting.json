@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "slug": "replication-and-firefighting",
+  "entry_order": 139,
+  "mode": "TOY",
+  "toy_scope": "any real field, the actual history of the replication crisis or how much fragile work exists",
+  "limitation": "A toy model, our own: fragile findings accumulate at a fixed rate, routine criticism removes a share each year, and a crisis at a random year burns the whole stock. It shows why suppression enlarges the reckoning, not how large any real one was.",
+  "minutes": 3,
+  "at_a_glance": "Like megafires fed by forests kept full of kindling by fighting every small fire, the replication crisis was fueled by decades of fragile findings preserved by suppressing criticism. Routine critique and replication are the controlled burns of science.",
+  "practice_context": "A society's leaders discourage published critiques of members' work to protect the field's reputation, and a decade later a wave of failed replications engulfs its best-known findings.",
+  "objectives": [
+    "Predict, in the toy model, how suppressing routine criticism changes the size of an eventual crisis.",
+    "Explain why routine criticism lowers, rather than raises, the risk to a field."
+  ],
+  "prediction": {
+    "prompt": "With 85% of routine criticism suppressed (Baseline), how big is the crisis compared with a field that lets small fires burn?",
+    "choices": [
+      "About the same size",
+      "Smaller, since fewer findings were criticized along the way",
+      "Several times larger: suppression let the fuel build up"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The crisis burns whatever has accumulated, and suppression lets far more accumulate.",
+      "Fewer findings were criticized, which is exactly why more fragile ones were still standing when the crisis came.",
+      "Right. Suppression cuts the yearly removal of fragile findings, so the stock grows until the crisis burns it all at once."
+    ],
+    "try": "Run Baseline, then Contrast (no suppression), then Stress (near-total suppression)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "85% suppression", "values": {"suppression": 0.85, "seed": 139},
+     "note": "The page's defaults: most routine criticism is discouraged."},
+    {"id": "contrast", "label": "No suppression", "values": {"suppression": 0, "seed": 139},
+     "note": "Critiques and replications flow freely: the stock of fragile work stays low."},
+    {"id": "stress", "label": "Near-total suppression", "values": {"suppression": 0.98, "seed": 139},
+     "note": "Almost no criticism gets through: the fuel piles up for decades."}
+  ],
+  "metrics": [
+    {"id": "burned", "label": "Findings burned in the crisis", "unit": "count", "origin": "Toy-model output",
+     "definition": "Fragile findings standing when the crisis hits, at your suppression level."},
+    {"id": "burned_free", "label": "With controlled burns", "unit": "count", "origin": "Toy-model output",
+     "definition": "The same in a field that suppresses no criticism."},
+    {"id": "ratio", "label": "Crisis size ratio", "unit": "ratio", "digits": 1, "origin": "Toy-model output",
+     "definition": "How many times larger the crisis is at your suppression level."},
+    {"id": "year", "label": "Year of the crisis", "unit": "count", "origin": "Toy-model output",
+     "definition": "The randomly timed year when the crisis strikes."}
+  ],
+  "explanation": "Each year 20 fragile findings enter the literature, and routine criticism removes a quarter of the stock, times the share of criticism that isn't suppressed. The stock settles where inflow equals removal, at about 20/(0.25 × (1 − s)), so suppression multiplies it. A crisis can't be prevented by suppression, only postponed, and when it comes it burns everything that built up.",
+  "assumptions": [
+    "The stock starts at 10 and grows by 20 a year.",
+    "Routine criticism removes 25% × (1 − suppression) of the stock each year.",
+    "The crisis strikes at a random year between 30 and 55 and burns the whole stock.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "With no suppression (Contrast), the stock stays small and the crisis is mild. The analogy has limits: findings aren't trees, and a crisis doesn't destroy every fragile result at once. The point is the dynamic: suppressing small corrections stores up a large one.",
+  "takeaway": "Treat routine criticism and replication as maintenance: small, frequent corrections keep a field from storing up a crisis.",
+  "question": {
+    "prompt": "A journal declines to publish critiques of papers it has published, to avoid embarrassing authors. What does the firefighting analogy predict?",
+    "choices": [
+      "Fewer problems, because criticism is contained.",
+      "No effect, since the critiques would appear elsewhere eventually.",
+      "Fragile findings accumulate unchallenged, making a later reckoning larger."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The problems remain; only the corrections are contained.",
+      "Delay is the effect: findings that stay unchallenged keep being cited and built on, adding fuel.",
+      "Right. Suppressing small fires keeps the kindling in place."
+    ]
+  },
+  "apply": {
+    "scenario": "You edit a journal or lead a research group.",
+    "action": "Make critiques, comments and replications routine (a standing section, quick review, credit for authors), so that problems are corrected while they are small."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Stock of fragile findings each year under both regimes (122 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (139).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "year": "Year.",
+      "regime": "Your suppression level or no suppression.",
+      "fragile_stock": "Fragile findings standing.",
+      "burned": "Findings burned in the crisis that year."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const burn = l => fire.rows.find(d => d.label === l && d.burned > 0)?.burned ?? 0;",
+    "  const a = burn(\"Your suppression level\"), b = burn(\"No suppression (controlled burns)\");",
+    "  return {",
+    "    metrics: {burned: a, burned_free: b, ratio: lx.ratio(a, b), year: fire.crisisYear},",
+    "    rows: fire.rows.map(d => ({year: d.t, regime: d.label, fragile_stock: lx.round(d.fuel, 3), burned: lx.round(d.burned, 3)}))",
+    "  };",
+    "}"
+  ]
+}

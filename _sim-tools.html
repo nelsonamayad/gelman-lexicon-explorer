@@ -48,7 +48,18 @@
   tools.appendChild(download);
   codeBlock.parentNode.insertBefore(tools, codeBlock);
 
+  // A guided lesson (js/learning.js) handles Reset and the CSV itself when the
+  // page has one: it knows the published defaults even when the page was
+  // opened from a shared link, clears the frozen comparison, keeps learning
+  // progress, and adds the lesson's metrics and metadata to the CSV.
+  var askLesson = function (name) {
+    var ev = new CustomEvent(name, { cancelable: true });
+    document.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  };
+
   reset.addEventListener("click", function () {
+    if (askLesson("lexicon:reset")) return;
     record();
     defaults.forEach(function (value, form) {
       if (!document.body.contains(form)) return;
@@ -61,6 +72,7 @@
 
   var csvCell = function (s) { return '"' + String(s).replace(/"/g, '""').replace(/\s+/g, " ").trim() + '"'; };
   download.addEventListener("click", function () {
+    if (askLesson("lexicon:download-csv")) return;
     var rows = [["kind", "name", "value"]];
     controls().forEach(function (f, i) {
       var label = f.querySelector("label");

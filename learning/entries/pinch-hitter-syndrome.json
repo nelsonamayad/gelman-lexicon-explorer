@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "slug": "pinch-hitter-syndrome",
+  "entry_order": 6,
+  "mode": "TOY",
+  "toy_scope": "real baseball players, copy editors or other specialists",
+  "limitation": "A toy model, our own: invented talent distributions, a fixed cold-start penalty and a rule that the best players start. Gelman's post offers only the selection explanation and asks what general principle lies behind it; the other mechanism and the numbers are ours.",
+  "minutes": 3,
+  "at_a_glance": "People whose job is to do just one thing are not always good at it: in Gelman's example, the pinch hitter is on the bench because he wasn't good enough to start. Specialist roles are often filled by whoever is left.",
+  "practice_context": "A journal hands manuscripts to a copy editor for a final pass, and the editor introduces errors that the statistician author then has to undo.",
+  "objectives": [
+    "Predict, in the toy model, how much of the specialists' shortfall comes from selection and how much from the cold start.",
+    "Identify the condition under which a specialist would be as good as the generalists: roles not filled by the leftovers."
+  ],
+  "prediction": {
+    "prompt": "Turn off the cold-start penalty (Contrast), so pinch hitters lose nothing from coming in cold. Will they still hit worse than starters in this toy model?",
+    "choices": [
+      "Yes, almost as much worse: most of the gap comes from who ends up on the bench",
+      "No: without the penalty the two groups hit the same",
+      "They will hit better, because they rest more"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "In the model the best hitters start and the rest form the bench, so the bench has less talent before anyone steps up to the plate. Removing the penalty removes only the smaller part of the gap.",
+      "The penalty is only part of the story. The bench is made of the players who weren't good enough to start, so their true talent is lower even when the penalty is zero.",
+      "The toy model has no benefit from rest. Pinch hitters keep their talent minus the penalty, and their talent is lower to begin with."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress, where roles are assigned at random."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Selection plus cold start", "values": {"starterShare": 0.6, "coldPenalty": 0.015, "randomRoles": false, "seed": 8},
+     "note": "The page's defaults: the best 60% start, the rest pinch-hit, and coming in cold costs 15 points of batting average."},
+    {"id": "contrast", "label": "Selection only", "values": {"starterShare": 0.6, "coldPenalty": 0, "randomRoles": false, "seed": 8},
+     "note": "No cold-start penalty. The gap that remains is selection: the bench is what's left after the starters are picked."},
+    {"id": "stress", "label": "Roles assigned at random", "values": {"starterShare": 0.6, "coldPenalty": 0, "randomRoles": true, "seed": 8},
+     "note": "Starters and pinch hitters are drawn at random from the same pool, with no penalty. The syndrome disappears, apart from luck."}
+  ],
+  "metrics": [
+    {"id": "avg_starter", "label": "Starters' average", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Mean season batting average of the starters in the toy league."},
+    {"id": "avg_pinch", "label": "Pinch hitters' average", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Mean season batting average of the pinch hitters."},
+    {"id": "gap_selection", "label": "Gap from selection", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Difference in true talent between starters and pinch hitters: the part of the gap due to who gets which role."},
+    {"id": "gap_rest", "label": "Gap from cold start and luck", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "The rest of the observed gap: the cold-start penalty plus the luck of a season's at-bats."}
+  ],
+  "explanation": "In the toy league the starters are the players with the most talent, so the pinch hitters are, by construction, the ones who weren't good enough to start. Their lower average is mostly selection; the cold-start penalty adds a little on top. When roles are assigned without regard to talent, the selection gap vanishes.",
+  "assumptions": [
+    "True batting talent is normal around .260 with sd .025.",
+    "The best players by talent start; everyone else pinch-hits (unless roles are random).",
+    "Starters get 500 at-bats and pinch hitters 60; each at-bat is an independent coin flip with the player's success rate.",
+    "Every number is hypothetical, not baseball data."
+  ],
+  "boundary": "The syndrome needs the specialist role to be filled by the leftovers. When roles are assigned at random (Stress), specialists hit like everyone else. And some real specialists are chosen for the very skill they use, such as a designated hitter who can hit but not field, which this model cannot show.",
+  "takeaway": "A specialist role is only as good as the way it is filled; when it goes to whoever is left over, the specialists are worse at their only job.",
+  "question": {
+    "prompt": "A lab hires a dedicated statistician to check every paper before submission, choosing whoever is available after the main projects are staffed. What does the pinch-hitter syndrome warn about?",
+    "choices": [
+      "Nothing: someone who only checks statistics must be better at it than busy authors.",
+      "The checker may be weaker than the authors, so the check can give false confidence.",
+      "Checks are pointless, because generalists always beat specialists at any task."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Doing only one thing doesn't make someone good at it. If the role goes to whoever is left, the checker may be less skilled than the people being checked.",
+      "Right. The danger is selection: the role was filled from the leftovers. Choosing the checker for the skill, and giving them context, is what makes the role work.",
+      "That overstates it. In the Stress scenario specialists do as well as anyone once roles aren't filled by the leftovers; the syndrome is about how the role is filled."
+    ]
+  },
+  "apply": {
+    "scenario": "Your organization assigns a junior analyst to review all dashboards for errors because the senior analysts are busy.",
+    "action": "Ask what the reviewer was selected for. If the answer is availability, pair the reviewer with someone who knows the context, rotate senior analysts through the role, or give the reviewer a checklist built from past errors."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per simulated player (400 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (6).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "player": "Player number.",
+      "role": "Starter or Pinch hitter.",
+      "true_talent": "The player's true batting average.",
+      "season_average": "The player's batting average over the season."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const grp = role => pinch.filter(d => d.role === role);",
+    "  const avg = role => lx.mean(grp(role).map(d => d.avg));",
+    "  const tal = role => lx.mean(grp(role).map(d => d.talent));",
+    "  const gap = avg(\"Starter\") - avg(\"Pinch hitter\");",
+    "  const sel = tal(\"Starter\") - tal(\"Pinch hitter\");",
+    "  return {",
+    "    metrics: {avg_starter: avg(\"Starter\"), avg_pinch: avg(\"Pinch hitter\"), gap_selection: sel, gap_rest: gap - sel},",
+    "    rows: pinch.map(d => ({player: d.i + 1, role: d.role, true_talent: lx.round(d.talent, 4), season_average: lx.round(d.avg, 4)}))",
+    "  };",
+    "}"
+  ]
+}

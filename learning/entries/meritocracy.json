@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "meritocracy",
+  "entry_order": 128,
+  "mode": "TOY",
+  "toy_scope": "any real society, institution or how much advantage real elites pass on",
+  "limitation": "A toy model, our own, of James Flynn's argument: merit drawn fresh each generation, a noisy score, and a fixed advantage for children of the elite. It shows how selection plus feedback turns merit into inheritance, not how much any real society does.",
+  "minutes": 3,
+  "at_a_glance": "Meritocracy won't happen: the problem is with the -ocracy. People selected for measured merit gain status, and use it to give their children advantages beyond their merit, so over generations the elite is selected more by inheritance than by merit.",
+  "practice_context": "A university admits students purely by test score, and over decades finds its students increasingly come from families of its own alumni.",
+  "objectives": [
+    "Predict, in the toy model, how inherited advantage and measurement noise change the link between elite status and merit over generations.",
+    "Explain why selecting on a measured score can stop selecting on merit once the selected gain advantages."
+  ],
+  "prediction": {
+    "prompt": "Measure merit perfectly (noise 0) but keep the advantage passed to the elite's children (Stress). Does the elite stay meritocratic?",
+    "choices": [
+      "No: inherited advantage alone makes elite status largely hereditary",
+      "Yes: perfect measurement guarantees selection on merit",
+      "It becomes more meritocratic than with no advantage"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The score measures merit plus advantage; perfect measurement of that sum still rewards the advantage, so elite children keep their places.",
+      "The score is measured perfectly, but it isn't merit alone: it includes the advantage passed on by elite status.",
+      "The advantage can only pull selection away from merit; without it, selection would be on merit."
+    ],
+    "try": "Run Baseline, then Contrast (no inherited advantage), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Strong advantage, noisy scores", "values": {"gamma": 2.5, "noise": 0.7, "seed": 128},
+     "note": "The page's defaults: elite status gives children a 2.5-sd boost, and scores are noisy."},
+    {"id": "contrast", "label": "No inherited advantage", "values": {"gamma": 0, "noise": 0.7, "seed": 128},
+     "note": "Elite status passes nothing on: about 10% of the elite have elite parents, as chance predicts."},
+    {"id": "stress", "label": "Perfect measurement, strong advantage", "values": {"gamma": 2.5, "noise": 0, "seed": 128},
+     "note": "Scores measure merit exactly, but the advantage still makes elite status hereditary."}
+  ],
+  "metrics": [
+    {"id": "inherited", "label": "Elite with elite parents, generation 10", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of the generation-10 elite whose parents were elite; 10% means no inheritance."},
+    {"id": "cor10", "label": "Elite status vs merit, generation 10", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Correlation between being in the elite and true merit."},
+    {"id": "cor1", "label": "Elite status vs merit, generation 1", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "The same in the first generation, before any advantage is passed on."},
+    {"id": "elite_merit", "label": "Average merit of the elite, generation 10", "unit": "number", "digits": 2, "suffix": "sd", "origin": "Toy-model output",
+     "definition": "Average true merit of the generation-10 elite (the population average is 0)."}
+  ],
+  "explanation": "In the first generation, the score is merit plus noise, so the elite is chosen largely for merit. But elite status adds an advantage to their children's scores, and the next generation's merit is drawn fresh, unrelated to the parents'. So the children of the elite reach the top through the advantage rather than merit, and each generation the elite is selected more for inheritance and less for merit.",
+  "assumptions": [
+    "3,000 people per generation; merit is standard normal and drawn independently each generation.",
+    "Score = merit + γ (if the parent was elite) + noise.",
+    "The top 10% by score form the elite.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Without inherited advantage (Contrast), selection stays on merit, apart from noise. In reality merit is partly heritable and advantages vary, which the model leaves out; the argument is that any advantage conferred by elite status pulls selection away from merit, whatever the measurement.",
+  "takeaway": "Selecting on measured merit isn't enough: if selection confers advantages that feed back into the next measurement, the system drifts toward inheritance.",
+  "question": {
+    "prompt": "A firm promotes strictly on performance reviews, and managers write the reviews of the next cohort, including protégés. What does Flynn's argument predict?",
+    "choices": [
+      "Promotions will track merit ever more closely over time.",
+      "Nothing changes, as long as each review is accurate.",
+      "Promotion will increasingly reflect connection to current managers."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Feedback works the other way: those selected gain power over the next selection.",
+      "Even accurate reviews of performance reflect the opportunities managers gave their protégés.",
+      "Right. Status gained by merit becomes advantage in the next round, so selection drifts from merit toward connection."
+    ]
+  },
+  "apply": {
+    "scenario": "You run a selection process based on a measured score, such as admissions or hiring.",
+    "action": "Track over time how often selected people are connected to previously selected ones (children, protégés, alumni), and look for advantages that feed back into the score, such as coaching, access and referrals."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "One row per generation (10 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (128).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "generation": "Generation.",
+      "elite_with_elite_parents": "Share of the elite whose parents were elite.",
+      "status_merit_correlation": "Correlation of elite status with true merit.",
+      "elite_mean_merit": "Average true merit of the elite."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {inherited: merit.at(-1).inherited, cor10: merit.at(-1).meritCor, cor1: merit[0].meritCor, elite_merit: merit.at(-1).meanMeritElite},",
+    "  rows: merit.map(d => ({generation: d.gen, elite_with_elite_parents: lx.round(d.inherited, 4), status_merit_correlation: lx.round(d.meritCor, 4), elite_mean_merit: lx.round(d.meanMeritElite, 4)}))",
+    "})"
+  ]
+}

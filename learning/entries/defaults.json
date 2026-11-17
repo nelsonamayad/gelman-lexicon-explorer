@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "defaults",
+  "entry_order": 37,
+  "mode": "DECISION",
+  "limitation": "One kind of default, a prior scale for a normal mean, judged on a simulated population of problems. Real defaults, in Stan, rstanarm or a graphing library, face messier populations, and the users' problems are unknown in advance.",
+  "minutes": 4,
+  "at_a_glance": "Statistics is the science of defaults: most analyses run with whatever settings the software ships with. So the quality of a default, judged across all the problems it will meet, decides the quality of thousands of analyses.",
+  "practice_context": "A statistical software team has to choose the default prior for regression coefficients, which thousands of users will never change.",
+  "objectives": [
+    "Predict how the best default prior scale depends on the typical effect size across a population of problems.",
+    "Judge a default by its average performance across the problems it will meet, not by any single problem."
+  ],
+  "prediction": {
+    "prompt": "Make effects large across users (Stress: typical effect size 3). How will the flat prior's error compare with the best default's?",
+    "choices": [
+      "Much worse, as in Baseline",
+      "Nearly the same: when effects are large, shrinkage matters little",
+      "Better than any finite default"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With large effects relative to the noise, the best default shrinks very little, so it behaves almost like a flat prior.",
+      "Right. Shrinkage weight is s²/(s² + se²); when typical effects dwarf the noise, the best s is large and the flat prior is close to it.",
+      "A flat prior never beats the best default on average; at best it ties it, when shrinkage has nothing to gain."
+    ],
+    "try": "Run Baseline, then Contrast (small effects), then Stress (large effects)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Moderate effects", "values": {"spread": 1, "seed": 37},
+     "note": "The page's defaults: users' effects have a typical size of about 1, against noise of about 0.7."},
+    {"id": "contrast", "label": "Small effects everywhere", "values": {"spread": 0.2, "seed": 37},
+     "note": "Typical effects are small relative to the noise: a modest default scale helps a lot, and a flat prior hurts."},
+    {"id": "stress", "label": "Large effects everywhere", "values": {"spread": 3, "seed": 37},
+     "note": "Effects dwarf the noise: almost any wide default works, and the flat prior is nearly as good as the best."}
+  ],
+  "metrics": [
+    {"id": "best_s", "label": "Best default scale", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The prior scale s, among those tried, with the lowest error averaged over all users."},
+    {"id": "rmse_best", "label": "Error, best default", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error averaged over the 3,000 users' problems, at the best s."},
+    {"id": "rmse_flat", "label": "Error, flat prior", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same error with s = 100, which is essentially no shrinkage."},
+    {"id": "rmse_tiny", "label": "Error, mis-scaled default (s = 0.1)", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same error with a default far too small for most problems."}
+  ],
+  "explanation": "Each user's estimate is shrunk toward zero by s²/(s² + se²). Too small an s shrinks real effects away; too large an s, like a flat prior, leaves noisy estimates untouched. The best default is a compromise across the population of problems, and it depends on the typical effect size that users meet.",
+  "assumptions": [
+    "3,000 users, each with a problem whose effect scale and noise level vary log-normally.",
+    "Every user applies a normal prior centered at zero with the same scale s.",
+    "Accuracy is root-mean-square error averaged over all users' problems.",
+    "s = 100 stands in for a flat prior."
+  ],
+  "boundary": "When effects are large relative to the noise (Stress), shrinkage matters little and a flat prior is nearly as good as the best default. A badly scaled default, such as s = 0.1 when effects are around 1, hurts every user at once, which is why defaults deserve the scrutiny that individual analyses get.",
+  "takeaway": "Judge a default across the problems it will meet: most users will never change it.",
+  "question": {
+    "prompt": "You're choosing a default prior scale for a software package that thousands of analysts will use. How should you judge the candidates?",
+    "choices": [
+      "By average performance across the range of problems users will bring.",
+      "By performance on the developer's favorite example.",
+      "Pick a flat prior, since it makes no assumptions."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A default is used across many problems, so its quality is its average performance over them; a good default is rarely optimal for any single one.",
+      "One example says little about the problems users will actually bring; a default tuned to it can be badly scaled for most of them.",
+      "A flat prior is a default too, and on average it does worse than a sensible scale unless effects are large everywhere."
+    ]
+  },
+  "apply": {
+    "scenario": "You maintain an analysis template used across your organization.",
+    "action": "List the kinds of problems it is used for, simulate or collect examples of each, compare candidate defaults by their average error across them, and document the default and how to change it."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The shrinkage formula is the standard normal–normal posterior mean.",
+  "data": {
+    "description": "Average error for each candidate default scale (12 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (37).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "prior_scale": "Default prior scale s.",
+      "rmse": "Root-mean-square error averaged over all users."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const best = risk.reduce((a, b) => a.err < b.err ? a : b);",
+    "  return {",
+    "    metrics: {best_s: best.s, rmse_best: best.err, rmse_flat: risk.at(-1).err, rmse_tiny: risk[0].err},",
+    "    rows: risk.map(d => ({prior_scale: d.s, rmse: lx.round(d.err, 5)}))",
+    "  };",
+    "}"
+  ]
+}

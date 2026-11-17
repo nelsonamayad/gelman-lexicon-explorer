@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "until-it-runs-twice",
+  "entry_order": 129,
+  "mode": "STAT",
+  "editorial_note": "Filed by Gelman as an aphorism; the reading of running twice as a convergence check is ours (see the source note), and the simulation shows a real property of MCMC, so the lesson treats it as a statistical mechanism.",
+  "limitation": "A one-dimensional bimodal target and a random-walk Metropolis sampler with two chains. Real posteriors are higher-dimensional, and two chains can both get stuck in the same mode, so agreement is evidence, not proof.",
+  "minutes": 4,
+  "at_a_glance": "I don't trust anything until it runs, and in fact not until it runs twice. A result that appears once may be luck: a lucky seed, a starting point, hidden state. A second run from a different start tests whether the result belongs to the problem or to the run.",
+  "practice_context": "An analyst runs a single MCMC chain on a mixture model, gets a tight posterior and reports it, without trying a second chain from another starting point.",
+  "objectives": [
+    "Predict when two runs of a sampler from different starting points disagree on a bimodal posterior.",
+    "Apply multiple runs as a diagnostic for computations that can get stuck."
+  ],
+  "prediction": {
+    "prompt": "Keep the two modes 5 apart but let the sampler take big steps (Stress: step size 3). Do the two runs still disagree?",
+    "choices": [
+      "Yes, as much as before",
+      "No, they now agree",
+      "They disagree more"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With small steps the sampler can't cross the low-density gap between modes; with big steps it can.",
+      "Right. Large proposals jump the gap, so each run visits both modes and the two runs agree.",
+      "Bigger steps help the sampler cross between modes, which brings the runs together."
+    ],
+    "try": "Run Baseline, then Contrast (overlapping modes), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Separated modes, small steps", "values": {"gap": 5, "step": 0.5, "seed": 1},
+     "note": "The page's defaults: each run can get stuck in the mode where it starts."},
+    {"id": "contrast", "label": "Overlapping modes", "values": {"gap": 1, "step": 0.5, "seed": 1},
+     "note": "The two modes merge into one hump: both runs explore it, and they agree."},
+    {"id": "stress", "label": "Separated modes, big steps", "values": {"gap": 5, "step": 3, "seed": 1},
+     "note": "Big proposals let each run hop between modes."}
+  ],
+  "metrics": [
+    {"id": "m1", "label": "Run 1 mean (second half)", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average of run 1's last 1,000 draws. The true posterior mean is 0."},
+    {"id": "m2", "label": "Run 2 mean (second half)", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The same for run 2, started from a different random point."},
+    {"id": "diff", "label": "Difference between runs", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Absolute difference of the two runs' means; the readout flags differences above 1."},
+    {"id": "verdict", "label": "Do the runs agree?", "unit": "text", "origin": "Monte Carlo",
+     "definition": "Whether the two runs' means are within 1 of each other."}
+  ],
+  "explanation": "A random-walk sampler with small steps rarely proposes a move across the low-density valley between two well-separated modes, so it stays near the mode where it started. Each run alone reports a confident, unimodal answer. A second run started elsewhere may land in the other mode, and the disagreement between runs is the signal that neither has explored the whole posterior.",
+  "assumptions": [
+    "The target is an equal mixture of N(−gap/2, 0.7²) and N(gap/2, 0.7²).",
+    "Random-walk Metropolis with normal proposals of the chosen step size.",
+    "Two runs of 2,000 iterations, each started uniformly between −gap and gap."
+  ],
+  "boundary": "When the modes overlap (Contrast) or proposals are big enough to jump between them (Stress), the runs agree. Agreement isn't proof: two runs can start in the same mode and both get stuck. More runs from dispersed starting points, and samplers suited to the geometry, make the check stronger.",
+  "takeaway": "Run it twice, from different starts: disagreement between runs is the cheapest diagnostic for a computation that got stuck.",
+  "question": {
+    "prompt": "Four MCMC chains from dispersed starting points give R-hat of 1.8 for a key parameter. What does that tell you?",
+    "choices": [
+      "The chains disagree and haven't converged, so the results can't be trusted yet.",
+      "The model is wrong and has to be respecified before anything else.",
+      "The posterior is precise around its mode."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. R-hat well above 1 means the chains disagree, the running-twice check in numerical form.",
+      "It could reflect a problem with the model, but first it says the computation hasn't converged; the model may be fine.",
+      "R-hat measures disagreement between chains, not the posterior's width."
+    ]
+  },
+  "apply": {
+    "scenario": "You're fitting a model by MCMC or optimization.",
+    "action": "Run at least four chains (or optimizer starts) from dispersed initial values, check that they agree (R-hat, or the same optimum), and rerun your whole script in a fresh session before trusting the result."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; dnorm is unit-tested against R.",
+  "outcome": [
+    "{",
+    "  const m = l => lx.mean(twice.filter(d => d.label === l && d.t >= 1000).map(d => d.x));",
+    "  const a = m(\"Run 1\"), b = m(\"Run 2\");",
+    "  return {metrics: {m1: a, m2: b, diff: Math.abs(a - b), verdict: Math.abs(a - b) > 1 ? \"No: they disagree\" : \"Yes\"}};",
+    "}"
+  ]
+}

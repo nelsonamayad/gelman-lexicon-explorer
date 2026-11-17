@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "dark-room-dollar-bills",
+  "entry_order": 140,
+  "mode": "TOY",
+  "toy_scope": "any real person, idea or field, including the economists Gelman names",
+  "limitation": "A toy model, our own reading of Gelman's image: 200 ideas, and a covering of rival lights that can favor hiding brighter rivals. It shows how hiding alternatives inflates apparent standing, not anyone's actual standing.",
+  "minutes": 3,
+  "at_a_glance": "In a dark room with many of the lights covered up by dollar bills, even a weak and intermittent beam can appear brilliant if you look right at it. Perceived brilliance is relative to what's visible, and money and prestige can hide the comparisons.",
+  "practice_context": "A field teaches its history through a few celebrated figures, and alternative approaches from the same era are rarely taught or cited.",
+  "objectives": [
+    "Predict, in the toy model, how covering rival lights changes a middling idea's apparent standing, and when it doesn't.",
+    "Judge an idea's quality by asking what the comparison would look like if hidden alternatives were visible."
+  ],
+  "prediction": {
+    "prompt": "Suppose the covering hits rivals at random, not favoring weaker ones (Contrast). What happens to the focal idea's apparent standing as the room darkens?",
+    "choices": [
+      "It rises, as in Baseline",
+      "It stays about where it truly is",
+      "It falls"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Baseline's inflation comes from covering brighter rivals more; random covering removes rivals above and below alike.",
+      "Right. When covering is unrelated to brightness, the visible rivals are a fair sample, so the focal idea's rank among them stays near its true rank.",
+      "Random covering removes rivals on both sides equally, so there's no systematic drop."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a weak idea, brighter rivals always covered)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "A middling idea, biased covering", "values": {"truePct": 0.4, "favored": 0.7, "seed": 140},
+     "note": "The page's defaults: the focal idea is truly at the 40th percentile, and covering tends to hide its brighter rivals."},
+    {"id": "contrast", "label": "Random covering", "values": {"truePct": 0.4, "favored": 0, "seed": 140},
+     "note": "Rivals are hidden regardless of brightness: the focal idea looks about as good as it is."},
+    {"id": "stress", "label": "A weak idea, brighter rivals hidden", "values": {"truePct": 0.1, "favored": 1, "seed": 140},
+     "note": "A truly weak idea whose brighter rivals are the ones covered: in a dark enough room it looks outstanding."}
+  ],
+  "metrics": [
+    {"id": "true_pct", "label": "True standing", "unit": "percent", "origin": "User choice",
+     "definition": "Share of all rivals the focal idea truly outshines."},
+    {"id": "lit", "label": "Apparent standing, all lights on", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of visible rivals it outshines with every light uncovered."},
+    {"id": "dark", "label": "Apparent standing, 95% covered", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of visible rivals it outshines when 95% of the room is covered, averaged over 200 coverings."},
+    {"id": "inflation", "label": "Inflation from the darkness", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Apparent standing in the dark room minus true standing, in percentage points."}
+  ],
+  "explanation": "The focal idea is judged by how many visible rivals it outshines. If covering is unrelated to brightness, the visible rivals are a fair sample and its rank stays honest. If covering falls more heavily on the brighter rivals, the ones that would threaten the incumbent, the visible comparison set is weaker than the real one, and the darker the room, the more the idea seems to shine.",
+  "assumptions": [
+    "199 rivals with normally distributed brightness; the focal idea sits at the chosen percentile.",
+    "A rival is covered with probability equal to the darkness, multiplied by (1 + favoring) if brighter than the focal idea and (1 − favoring) if dimmer.",
+    "200 random coverings at each level of darkness.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When covering is random (Contrast), darkness adds noise but no bias. The model leaves out why lights get covered, which is Gelman's point: money, prestige and tradition decide which alternatives stay visible, and they tend to favor the incumbents.",
+  "takeaway": "Before calling an idea or a person brilliant, ask what the comparison would look like with the hidden alternatives uncovered.",
+  "question": {
+    "prompt": "A textbook presents one school's methods as the field's great achievements and barely mentions competing approaches. How should a reader judge those methods?",
+    "choices": [
+      "As the best available, since the textbook chose to focus on them.",
+      "As worse than the alternatives, since the textbook is biased.",
+      "By comparing them directly with the competing approaches the textbook leaves out."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Focus isn't evidence of quality; the alternatives may simply be out of view.",
+      "Selection inflates apparent standing; it doesn't show the methods are worse.",
+      "Right. Uncovering the other lights is the only way to see how bright this one really is."
+    ]
+  },
+  "apply": {
+    "scenario": "You're evaluating a celebrated method, paper or researcher in your field.",
+    "action": "Find the strongest competing approaches from the same period, including ones that were less funded or less cited, and compare on the merits before accepting the reputation."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Apparent standing at each level of darkness (20 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (140).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "visible": "Share of rival lights left uncovered.",
+      "apparent_standing": "Share of visible rivals the focal idea outshines."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {true_pct: truePct, lit: room[0].apparent, dark: room.at(-1).apparent, inflation: room.at(-1).apparent - truePct},",
+    "  rows: room.map(d => ({visible: lx.round(d.visible, 3), apparent_standing: lx.round(d.apparent, 4)}))",
+    "})"
+  ]
+}

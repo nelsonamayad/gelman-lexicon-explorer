@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "two-sides-no-vig",
+  "entry_order": 137,
+  "mode": "TOY",
+  "toy_scope": "any real theory, research program or the paper whose abstract the entry quotes",
+  "limitation": "A toy model, our own: a committed theory that predicts a positive effect with probability 0.8 and a two-sided theory that explains either sign. The reading of the title is ours, as the source note says.",
+  "minutes": 3,
+  "at_a_glance": "Two sides, no vig: social scientists can reason generatively (from preferences to behavior) or inferentially (from behavior to preferences), and by choosing the mode after the fact, reach opposite conclusions for free. A theory that can explain either outcome risks nothing and so gains nothing.",
+  "practice_context": "A researcher's theory explains why a policy raised turnout in one study and why it lowered turnout in another, and both studies are cited as support.",
+  "objectives": [
+    "Predict, in the toy model, how counts of confirmations and actual evidence diverge for a theory that explains either outcome.",
+    "Distinguish a theory that makes a risky prediction from one that accommodates any result."
+  ],
+  "prediction": {
+    "prompt": "Make the true effect negative (Stress: −0.3). What happens to the two-sided theory's confirmations and to its evidence?",
+    "choices": [
+      "Confirmations rise, but its evidence stays at 50%",
+      "Both fall",
+      "Both rise"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A negative effect produces many noticeable results, and the two-sided theory claims every one; but since it would have claimed the opposite too, none of them is evidence.",
+      "The two-sided theory never loses a confirmation: it explains negative results as readily as positive ones.",
+      "The confirmations rise, but the evidence can't: a theory that predicts both outcomes gains nothing from either."
+    ],
+    "try": "Run Baseline (no effect), then Contrast (a positive effect), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "No true effect", "values": {"trueEffect": 0, "seed": 137},
+     "note": "The page's defaults: noise alone gives the two-sided theory a stream of confirmations."},
+    {"id": "contrast", "label": "A positive effect", "values": {"trueEffect": 0.3, "seed": 137},
+     "note": "The committed theory, which predicted a positive effect, gains real support."},
+    {"id": "stress", "label": "A negative effect", "values": {"trueEffect": -0.3, "seed": 137},
+     "note": "The committed theory is refuted, while the two-sided theory claims every result."}
+  ],
+  "metrics": [
+    {"id": "two_conf", "label": "Two-sided theory's confirmations", "unit": "count", "suffix": "of 30", "origin": "Toy-model output",
+     "definition": "Studies with a noticeable result (|z| > 1) of either sign, all of which it claims."},
+    {"id": "commit_conf", "label": "Committed theory's confirmations", "unit": "count", "suffix": "of 30", "origin": "Toy-model output",
+     "definition": "Studies with a noticeable positive result."},
+    {"id": "commit_p", "label": "Evidence for the committed theory", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Posterior probability of the committed theory, starting from 50%."},
+    {"id": "two_p", "label": "Evidence for the two-sided theory", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Posterior probability of the two-sided theory, which can't move."}
+  ],
+  "explanation": "Evidence is the ratio of how likely an outcome is under a theory to how likely it is otherwise. The committed theory says positive results are likely, so positive results support it and negative ones count against it. The two-sided theory says every result is likely, so the ratio is 1 for every study: its confirmations accumulate, but its credibility can't change.",
+  "assumptions": [
+    "30 studies, each with z drawn around the true effect divided by a standard error of 0.2.",
+    "A noticeable result has |z| > 1.",
+    "The committed theory predicts a positive noticeable result with probability 0.8 against 0.5 otherwise.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "A theory gains evidence only from outcomes it said were more likely (Contrast) and loses it from outcomes it said were less likely (Stress). Gelman's suggested remedy is to integrate data and theory before seeing which way the answer goes, which turns a two-sided explanation into a committed prediction.",
+  "takeaway": "Count only the predictions a theory could have gotten wrong; a theory that explains either outcome has gained nothing from either.",
+  "question": {
+    "prompt": "A theory explained why a policy raised turnout in one study and why it lowered it in another. What should you conclude?",
+    "choices": [
+      "Strong support: it explained both results.",
+      "The theory is refuted, since the results conflict.",
+      "Neither study is evidence for it, since it would have explained any result."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Explaining both outcomes means it risked nothing on either; that's accommodation, not prediction.",
+      "Conflicting results don't refute a theory that never committed to a direction; they just don't support it.",
+      "Right. A theory gains evidence only when it predicted the outcome and could have been wrong."
+    ]
+  },
+  "apply": {
+    "scenario": "You're presenting a theory's support from several studies.",
+    "action": "For each study, write down what the theory predicted before the result was known; count as support only the results it predicted, count the misses against it, and say so explicitly."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Running counts and evidence after each study (30 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (137).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "study": "Study number.",
+      "committed_confirmations": "Committed theory's confirmations so far.",
+      "two_sided_confirmations": "Two-sided theory's confirmations so far.",
+      "committed_evidence": "Posterior probability of the committed theory."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {two_conf: vig.at(-1).twoConf, commit_conf: vig.at(-1).commitConf, commit_p: vig.at(-1).commitP, two_p: vig.at(-1).twoP},",
+    "  rows: vig.map(d => ({study: d.k, committed_confirmations: d.commitConf, two_sided_confirmations: d.twoConf, committed_evidence: lx.round(d.commitP, 5)}))",
+    "})"
+  ]
+}

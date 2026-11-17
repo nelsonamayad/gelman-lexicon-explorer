@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "slug": "capacity-to-be-upset",
+  "entry_order": 146,
+  "mode": "STAT",
+  "limitation": "A stream of standardized residuals with one block-shaped anomaly, flagged by a fixed threshold. Real anomalies come in many shapes, and investigating a flag has a cost the model doesn't count.",
+  "minutes": 3,
+  "at_a_glance": "The capacity to be upset is an important characteristic of a good scientist: to recognize anomalies for what they are and track them down. Never upset, you miss real problems; upset by everything, you drown in noise.",
+  "practice_context": "A monitoring dashboard shows a cluster of residuals larger than usual, and the analyst has to decide whether it is noise or a sign that something in the data pipeline broke.",
+  "objectives": [
+    "Predict how the threshold for being upset trades missed anomalies against false alarms.",
+    "Choose a threshold for flagging anomalies and commit to investigating what it flags."
+  ],
+  "prediction": {
+    "prompt": "Make the researcher hard to upset (Contrast: flag only beyond 4 sd). How many of the anomaly's 40 points get flagged?",
+    "choices": [
+      "About half",
+      "Almost none",
+      "All 40"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "A shift of 1.2 sd puts the anomaly's points mostly between −1 and 3 sd; very few exceed 4.",
+      "Right. With a 1.2-sd shift, a point exceeds 4 sd only about 0.3% of the time, so the problem goes unnoticed.",
+      "Only the most extreme points of a 1.2-sd shift could clear 4 sd."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (easily upset)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Calibrated, k = 2", "values": {"k": 2, "shift": 1.2, "seed": 146},
+     "note": "The page's defaults: flag residuals beyond 2 sd, with a real anomaly of 1.2 sd."},
+    {"id": "contrast", "label": "Hard to upset, k = 4", "values": {"k": 4, "shift": 1.2, "seed": 146},
+     "note": "The researcher shrugs off almost everything, including the real anomaly."},
+    {"id": "stress", "label": "Upset by everything, k = 1", "values": {"k": 1, "shift": 1.2, "seed": 146},
+     "note": "Most of the anomaly is flagged, buried among about 80 false alarms."}
+  ],
+  "metrics": [
+    {"id": "hits", "label": "Anomaly points flagged", "unit": "count", "suffix": "of 40", "origin": "Monte Carlo",
+     "definition": "Points in the real anomaly that exceed the threshold."},
+    {"id": "false", "label": "False alarms", "unit": "count", "suffix": "of 260", "origin": "Monte Carlo",
+     "definition": "Points outside the anomaly that exceed the threshold."},
+    {"id": "precision", "label": "Flags that are real", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of flagged points that belong to the real anomaly.",
+     "na": "Undefined when nothing is flagged."}
+  ],
+  "explanation": "Residuals from a good model are mostly within a couple of standard deviations. A real problem shifts some of them. A high threshold flags only the most extreme points, so a moderate shift passes unnoticed; a low threshold flags the shifted points but also a large fraction of ordinary noise. Being upset in the right places means a threshold where flags are frequent enough to catch problems and rare enough to investigate.",
+  "assumptions": [
+    "300 standardized residuals; points 200 to 239 are shifted by the chosen anomaly size.",
+    "A point is flagged when its absolute residual exceeds k."
+  ],
+  "boundary": "A large anomaly is caught at almost any threshold; a subtle one can't be separated from noise point by point, and needs aggregation, such as a running mean or a test over a window. The capacity to be upset includes following up: a flag nobody investigates is no better than no flag.",
+  "takeaway": "Be upset by deviations bigger than the noise can explain, and track them down; calibrate the threshold so the flags are worth investigating.",
+  "question": {
+    "prompt": "A model fits well except for a handful of large residuals from one data source. What does the capacity to be upset suggest?",
+    "choices": [
+      "Drop those points as outliers and move on with the analysis.",
+      "Investigate what's different about that source: it may reveal a data error or a model gap.",
+      "Ignore them, since the overall fit of the model is good."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Dropping them explains the anomaly away without learning why it happened.",
+      "Right. A cluster of anomalies from one source is exactly the kind of surprise worth tracking down.",
+      "A good overall fit can hide a real problem confined to one part of the data."
+    ]
+  },
+  "apply": {
+    "scenario": "You're checking a model's fit before reporting.",
+    "action": "Plot residuals by every grouping you have (time, source, site), flag any cluster beyond what noise explains, and trace each to a cause before deciding whether to fix the data, the model or neither."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario.",
+  "outcome": [
+    "{",
+    "  const hits = lx.count(upset, d => d.real && d.flagged), fa = lx.count(upset, d => !d.real && d.flagged);",
+    "  return {metrics: {hits, false: fa, precision: lx.ratio(hits, hits + fa)}};",
+    "}"
+  ]
+}

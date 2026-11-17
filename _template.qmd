@@ -31,6 +31,18 @@
 #              build_groups.py turns verified/source-note into the "Source
 #              check" line in the callout.
 #
+# Guided experiment: every entry also needs learning/entries/<slug>.json, a
+#              lesson written to learning/schema.json (mode, at a glance,
+#              objectives, prediction, three presets that change more than
+#              the seed, labelled metrics, explanation, assumptions,
+#              boundary, question with feedback per choice, application,
+#              and an `outcome` expression over this page's OJS cells).
+#              build_groups.py inserts the At a glance, prediction,
+#              experiment, Check your learning and Try it in research
+#              blocks; don't write them by hand. Copy a lesson of the same
+#              mode as a starting point, then run scripts/check_learning.py
+#              and node tests/browser/lessons.mjs <slug> after rendering.
+#
 # After creating or reclassifying an entry, run: python scripts/build_groups.py
 # ---------------------------------------------------------------------------
 title: "Entry Name"
@@ -49,25 +61,11 @@ verified: false
 Entry **#0** in Andrew Gelman's [Handy Statistical Lexicon](https://statmodeling.stat.columbia.edu/2009/05/24/handy_statistic/). Original discussion: [source post](https://statmodeling.stat.columbia.edu/...).
 :::
 
-## What it is
-
-<!-- Two short paragraphs: the idea in plain language, then the precise
-     statistical (or practical) statement behind the slogan. -->
-
-## Why it matters
-
-<!-- The concrete mistake people make without this idea, and who pays for it.
-     Name a realistic setting (a study, a survey, a dashboard, a model fit). -->
-
-## How it works
-
-<!-- The mechanism. Use a small formula or a numbered chain of reasoning where
-     it helps. For aphorisms about research culture, state the mechanism the
-     slogan points at and say plainly that the simulation is a toy model. -->
-
 ## Simulated example
 
-<!-- One sentence on what the simulation sets up and what to try. Then OJS
+<!-- This section comes first: the guided experiment wraps it, and the
+     explanation follows. One sentence on what the simulation sets up and
+     what to try. Then OJS
      cells, in this order:
        1. import helpers from ../js/stats.js
        2. viewof controls (Inputs.range / Inputs.radio / Inputs.checkbox),
@@ -133,6 +131,22 @@ Plot.plot({
 //| echo: false
 html`<div class="sim-readout">${md`The sample mean is **${fmt(mean(sim.map(d => d.y)))}**.`}</div>`
 ```
+
+## What it is
+
+<!-- Two short paragraphs: the idea in plain language, then the precise
+     statistical (or practical) statement behind the slogan. -->
+
+## Why it matters
+
+<!-- The concrete mistake people make without this idea, and who pays for it.
+     Name a realistic setting (a study, a survey, a dashboard, a model fit). -->
+
+## How it works
+
+<!-- The mechanism. Use a small formula or a numbered chain of reasoning where
+     it helps. For aphorisms about research culture, state the mechanism the
+     slogan points at and say plainly that the simulation is a toy model. -->
 
 ## Key takeaways
 

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "slug": "strongest-link-fallacy",
+  "entry_order": 84,
+  "mode": "DECISION",
+  "limitation": "The links' probabilities are judgments, not data, and multiplying them assumes they fail independently. Real arguments have dependent links; the calculation is a way to make the logic of the chain explicit, not a measurement of a study's reliability.",
+  "minutes": 3,
+  "at_a_glance": "A chain of reasoning is as strong as its weakest link, not its strongest. A study praised for one excellent feature, typically randomization, can still support its conclusion only as well as its measurement, power and generalization allow.",
+  "practice_context": "A policy brief recommends scaling up a program because a randomized trial showed it works, without discussing the trial's outcome measure, sample size or setting.",
+  "objectives": [
+    "Estimate how reliable a conclusion is when it needs several links to hold, under stated independence.",
+    "Identify the weakest links in an argument that rests on one praised feature."
+  ],
+  "prediction": {
+    "prompt": "Make every link 90% likely or better (Stress). How reliable is the whole chain?",
+    "choices": [
+      "About 90%, as reliable as each link",
+      "About 70%: small doubts at every link multiply",
+      "About 98%, like the randomization"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Each link's 10% chance of failing adds up across four links; the chain is weaker than any one of them.",
+      "Right. 0.98 × 0.9 × 0.9 × 0.9 ≈ 0.71: no weak link, and the chain still fails almost three times in ten.",
+      "The randomization's reliability is one factor in a product; it can't lift the chain above its other links."
+    ],
+    "try": "Run Baseline, then Contrast (every link strong), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Excellent randomization, weak rest", "values": {"pRand": 0.98, "pMeas": 0.75, "pPower": 0.6, "pTransport": 0.65},
+     "note": "The page's defaults: randomization almost surely sound, but measurement, power and generalization are each doubtful."},
+    {"id": "contrast", "label": "Every link strong", "values": {"pRand": 0.98, "pMeas": 0.97, "pPower": 0.97, "pTransport": 0.97},
+     "note": "A study strong on every link: the chain holds about 90% of the time."},
+    {"id": "stress", "label": "No weak link, many good ones", "values": {"pRand": 0.98, "pMeas": 0.9, "pPower": 0.9, "pTransport": 0.9},
+     "note": "Every link at 90% or better: the chain still holds only about 70% of the time."}
+  ],
+  "metrics": [
+    {"id": "strongest", "label": "Strongest link", "unit": "percent", "origin": "User choice",
+     "definition": "The most reliable link, which the fallacy treats as the chain's reliability."},
+    {"id": "weakest", "label": "Weakest link", "unit": "percent", "origin": "User choice",
+     "definition": "The least reliable link, an upper bound on the chain's reliability."},
+    {"id": "chain", "label": "Whole chain", "unit": "percent", "origin": "Analytical",
+     "definition": "Product of the four links' probabilities: the chance the conclusion holds if links fail independently."}
+  ],
+  "explanation": "A conclusion that needs every link to hold can be no more reliable than its weakest link, and with independent links it is the product of all of them. Praising the strongest link describes one factor of that product; the conclusion's reliability depends just as much on the others.",
+  "assumptions": [
+    "The conclusion holds only if all four links hold.",
+    "Links fail independently, so their probabilities multiply.",
+    "The probabilities are judgments set by the sliders, not estimates from data.",
+    "There is no randomness: the calculation is exact."
+  ],
+  "boundary": "When every link is strong (Contrast), the conclusion is well supported; even then, the chain is weaker than any single link (Stress). If links fail together rather than independently, the product understates the chain's reliability, but it can never exceed the weakest link.",
+  "takeaway": "Judge an argument by its weakest links, not its strongest one.",
+  "question": {
+    "prompt": "A policy brief says the evidence is strong because it was a randomized trial. Which question tests for the strongest-link fallacy?",
+    "choices": [
+      "Was the randomization concealed from the staff?",
+      "How many participants were randomized?",
+      "Do the outcome, the sample and the setting carry over to the policy?"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That probes the strongest link again. The fallacy is ignoring the others.",
+      "Sample size is one link (power), but the question that tests the fallacy asks about all the links beyond randomization.",
+      "Right. The conclusion depends on measurement, power and generalization as much as on randomization; asking about them tests the whole chain."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing the evidence section of a policy proposal based on one trial.",
+    "action": "List every link from the trial to the recommendation (randomization, measurement, power, population, implementation), rate each honestly, and address the weakest ones explicitly instead of resting the case on the design."
+  },
+  "simulation_type": "analytic",
+  "validation_status": "runtime-tested",
+  "validation_note": "Exact arithmetic; the browser test runs every scenario.",
+  "data": {
+    "description": "Each link's probability and the whole chain's (5 rows, no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (84).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic'.",
+      "link": "The link, or the whole chain.",
+      "probability": "Probability it holds."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {strongest: Math.max(pRand, pMeas, pPower, pTransport), weakest: Math.min(pRand, pMeas, pPower, pTransport), chain: links[4].p},",
+    "  rows: links.map(d => ({link: d.link, probability: lx.round(d.p, 5)}))",
+    "})"
+  ]
+}

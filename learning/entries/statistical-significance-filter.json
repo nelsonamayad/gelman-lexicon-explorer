@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "slug": "statistical-significance-filter",
+  "entry_order": 32,
+  "mode": "STAT",
+  "limitation": "The mechanism follows directly from the stated model, but the model is simplified: one true effect, a known standard error and nothing but the significance filter. Real literatures add forking paths and publication selection, which usually make exaggeration worse; how much exaggeration a given field has is an empirical question the simulation cannot answer.",
+  "minutes": 4,
+  "at_a_glance": "When studies are noisy, the estimates that pass a significance test are the ones that happened to come out large. Looking only at significant results therefore exaggerates effects, sometimes several-fold.",
+  "practice_context": "You read a small experiment that reports a statistically significant effect of 0.6 standard deviations, from a sample too small to reliably detect anything but very large effects.",
+  "objectives": [
+    "Predict how the exaggeration of significant estimates changes as a study's standard error grows, with the true effect held fixed.",
+    "Distinguish the unbiased estimates from all replications from the exaggerated subset that survives a significance filter."
+  ],
+  "prediction": {
+    "prompt": "The true effect stays at 0.2. Compare the Baseline (standard error 0.25) with the Contrast (standard error 0.05). In which scenario do the statistically significant estimates exaggerate the true effect more?",
+    "choices": [
+      "In the noisier Baseline, with standard error 0.25",
+      "In the more precise Contrast, with standard error 0.05",
+      "About the same in both: the filter doesn't depend on the noise"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "With standard error 0.25 the study has about 13% power, so only estimates pushed far from zero by noise pass the 1.96-standard-error bar. The exaggeration ratio comes out around 3.",
+      "With standard error 0.05 the study has about 98% power: nearly every estimate is significant, so the filter removes almost nothing and the significant estimates average close to 0.2 (a ratio near 1).",
+      "The bar for significance is 1.96 standard errors, so it moves with the noise. With a small true effect and a large standard error, only the tails get through, and the tails are far from the truth."
+    ],
+    "try": "Run Baseline, then Contrast, and watch the exaggeration ratio. Then try Stress."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Low power",
+      "values": {
+        "theta": 0.2,
+        "se": 0.25,
+        "seed": 42
+      },
+      "note": "The page's defaults: a small true effect (0.2) measured with standard error 0.25, about 13% power."
+    },
+    {
+      "id": "contrast",
+      "label": "High precision",
+      "values": {
+        "theta": 0.2,
+        "se": 0.05,
+        "seed": 42
+      },
+      "note": "Same true effect and seed, but standard error 0.05: about 98% power, so the filter has almost nothing to select."
+    },
+    {
+      "id": "stress",
+      "label": "No true effect",
+      "values": {
+        "theta": 0,
+        "se": 0.25,
+        "seed": 42
+      },
+      "note": "The true effect is exactly 0. Every significant estimate is a false positive, and exaggeration and wrong signs are undefined."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "power",
+      "label": "Power",
+      "unit": "percent",
+      "origin": "Analytical",
+      "definition": "Probability that one replication is significant (|estimate| > 1.96 standard errors), from the normal distribution."
+    },
+    {
+      "id": "sig_rate",
+      "label": "Significant replications",
+      "unit": "percent",
+      "origin": "Monte Carlo",
+      "definition": "Share of the 400 simulated replications that were significant; it should be close to the power."
+    },
+    {
+      "id": "type_m",
+      "label": "Exaggeration ratio (Type M)",
+      "unit": "ratio",
+      "digits": 1,
+      "origin": "Monte Carlo",
+      "definition": "Average |estimate| among significant replications, divided by the true effect.",
+      "na": "Undefined when the true effect is 0 or no replication is significant."
+    },
+    {
+      "id": "type_s",
+      "label": "Wrong sign among significant (Type S)",
+      "unit": "percent",
+      "digits": 1,
+      "origin": "Monte Carlo",
+      "definition": "Share of significant replications whose sign is opposite to the true effect.",
+      "na": "Undefined when the true effect is 0 (no sign is right) or no replication is significant."
+    }
+  ],
+  "explanation": "An estimate is significant only when it lands more than 1.96 standard errors from zero. When the true effect is small relative to the standard error, the only estimates that get that far are the ones noise pushed outward, so conditioning on significance selects overestimates. With a small standard error almost every estimate is significant, so the filter removes little and the significant estimates average close to the truth.",
+  "assumptions": [
+    "Each replication's estimate is unbiased and normally distributed around the true effect.",
+    "The standard error is known and the same in every replication.",
+    "Significance means a two-sided test at the 5% level: |estimate| > 1.96 standard errors.",
+    "Replications are independent, with no forking paths or other selection besides the filter."
+  ],
+  "boundary": "At a true effect of exactly 0 (the Stress scenario), every significant estimate is a false positive. The exaggeration ratio and the wrong-sign rate are then undefined, not zero: there is no true magnitude to exaggerate and no right sign. At high power (the Contrast scenario) the filter has little to select, and the significant estimates are nearly unbiased.",
+  "takeaway": "Significance selects for luck. The lower a study's power, the more a significant estimate overstates the truth, even though the estimator itself is unbiased.",
+  "question": {
+    "prompt": "A study with about 13% power reports a significant estimate of 0.6. Under this simulation's assumptions (unbiased, normally distributed estimates), which statement is right?",
+    "choices": [
+      "The estimator itself is biased upward, and a better estimator would remove the exaggeration.",
+      "The estimator is unbiased; selecting only the significant results is what inflates them.",
+      "The result is significant, so the true effect is probably at least as large as 0.6."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Each replication's estimate is centered on the true effect, so the estimator is unbiased. The bias appears only when you condition on significance, which a different estimator applied after the same filter would not fix.",
+      "The average of all 400 estimates is close to the truth; the average of the significant ones is not. Selecting on significance is what creates the exaggeration.",
+      "Significance says the estimate is far from zero relative to its standard error, not that the truth is that large. At low power a significant 0.6 is more likely an overestimate of a smaller effect."
+    ]
+  },
+  "apply": {
+    "scenario": "A colleague plans a follow-up study and wants to use the significant effect from a small pilot as the expected effect size in the power calculation.",
+    "action": "Before using it, work out the pilot's power under a plausible smaller effect taken from prior studies. If power was low, expect the pilot estimate to be exaggerated by roughly the Type M ratio, plan the new study for a smaller effect, and report the design's Type M and Type S errors along with its power."
+  },
+  "advanced": {
+    "question": "A field studies effects of about 0.1 standard units with studies whose standard error is 0.25. If only significant results are published, how far do published estimates overstate the truth, and how often is the sign wrong?",
+    "design": "Many simulated replications of one study design; no real data. The same design is also computed exactly, following Gelman and Carlin's design calculations.",
+    "estimand": "The true effect; the quantities of interest are power, the Type S error rate and the Type M (exaggeration) ratio among significant results.",
+    "assumptions": "The estimate is normal around the true effect with known standard error, significance means |z| > 1.96, and studies are independent.",
+    "evaluation": "Simulated power, Type S and Type M are compared with the exact values: power about 7%, about 13% of significant results with the wrong sign, and an exaggeration ratio of about 6.",
+    "interpretation": "With low power, a significant estimate is mostly noise: large, and sometimes of the wrong sign. Design calculations like these belong in the planning of a study, using a plausible effect size from outside the study.",
+    "script": "learning/applications/statistical-significance-filter.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "reference-tested",
+  "validation_note": "The power formula is checked against R's pnorm values in tests/learning-reference.test.mjs, and the browser test checks that the simulated significance rate across many seeds agrees with the analytical power within Monte Carlo error.",
+  "data": {
+    "description": "One row per simulated replication (400 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (32).",
+      "scenario": "Scenario id (baseline, contrast, stress) or custom.",
+      "seed": "Random seed of the run.",
+      "replication": "Replication number, 1 to 400.",
+      "true_effect": "The true effect, theta.",
+      "standard_error": "The study's standard error.",
+      "estimate": "The replication's estimate.",
+      "significant": "true when |estimate| > 1.96 standard errors."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const n = sigOnly.length;",
+    "  const avgSig = lx.mean(sigOnly.map(d => Math.abs(d.est)));",
+    "  return {",
+    "    metrics: {",
+    "      power,",
+    "      sig_rate: n / reps.length,",
+    "      type_m: theta > 0 && n ? avgSig / theta : NaN,",
+    "      type_s: theta > 0 && n ? lx.share(sigOnly, d => d.est < 0) : NaN",
+    "    },",
+    "    na: {",
+    "      type_m: theta === 0 ? \"Undefined: the true effect is 0, so there is no magnitude to exaggerate.\" : n === 0 ? \"No replication was significant, so there is nothing to average.\" : undefined,",
+    "      type_s: theta === 0 ? \"Undefined: with a true effect of 0, no sign is right or wrong.\" : n === 0 ? \"No replication was significant.\" : undefined",
+    "    },",
+    "    rows: reps.map(d => ({replication: d.i + 1, true_effect: theta, standard_error: se, estimate: lx.round(d.est, 5), significant: d.sig}))",
+    "  };",
+    "}"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "uncertainty-interval",
+  "entry_order": 54,
+  "mode": "DECISION",
+  "limitation": "A single normal mean with a known form of clustering. The lesson is about naming and interpretation; the simulation shows when classical and Bayesian intervals agree and when both fail, not which framework is better.",
+  "minutes": 3,
+  "at_a_glance": "Gelman suggests saying uncertainty interval instead of confidence interval or credible interval. Neither confidence nor credibility is guaranteed; what an interval does is express the uncertainty the model knows about.",
+  "practice_context": "A report states that the authors are 95% confident the effect lies between 0.2 and 0.6, from a model that ignores the clustering of students within schools.",
+  "objectives": [
+    "Predict when classical and Bayesian intervals agree, and when both fail together.",
+    "Interpret an interval as an expression of model-based uncertainty rather than a guarantee."
+  ],
+  "prediction": {
+    "prompt": "Turn on unmodeled clustering (Stress). What happens to the two intervals' coverage?",
+    "choices": [
+      "Both fall well below 95%",
+      "Only the classical interval fails",
+      "Only the Bayesian interval fails"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Both intervals assume independent observations; ignoring the clustering makes both standard errors too small, so both fail in the same way.",
+      "The Bayesian interval here is built on the same estimate and standard error, so it inherits the same mistake.",
+      "With a weak prior the Bayesian interval is almost identical to the classical one, and both are too narrow."
+    ],
+    "try": "Run Baseline, then Contrast (a strong prior), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Weak prior, independent data", "values": {"priorSd": 5, "clustered": false, "seed": 54},
+     "note": "The page's defaults: a weakly informative prior and data that really are independent. The two intervals nearly coincide and both cover about 95%."},
+    {"id": "contrast", "label": "Strong prior at zero", "values": {"priorSd": 0.1, "clustered": false, "seed": 54},
+     "note": "A confident prior centered at 0 while the truth is 1: here the frameworks diverge, and the Bayesian interval is pulled away from the truth."},
+    {"id": "stress", "label": "Unmodeled clustering", "values": {"priorSd": 5, "clustered": true, "seed": 54},
+     "note": "Observations come in clusters the model ignores: both intervals are far too narrow."}
+  ],
+  "metrics": [
+    {"id": "cov_classical", "label": "Coverage, classical", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of 400 replications whose estimate ± 1.96 se interval contains the truth."},
+    {"id": "cov_bayes", "label": "Coverage, Bayesian", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share whose 95% posterior interval contains the truth."},
+    {"id": "width_ratio", "label": "Bayesian width ÷ classical width", "unit": "ratio", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average width of the Bayesian interval relative to the classical one."}
+  ],
+  "explanation": "With a weak prior, the posterior is essentially the likelihood, so the classical and Bayesian intervals are numerically almost the same; arguing over the names exaggerates a small difference. Both are built from the model's standard error, so when the model is wrong, as with ignored clustering, both are too narrow together.",
+  "assumptions": [
+    "The true mean is 1; each replication has 100 observations.",
+    "With clustering on, observations come in 10 clusters with a shared shift of sd 0.8.",
+    "Both intervals use the naive standard error that ignores clustering.",
+    "The Bayesian interval uses a normal prior centered at 0 with the chosen sd."
+  ],
+  "boundary": "The frameworks diverge when the prior is strong relative to the data (Contrast): then the Bayesian interval reflects the prior, for better or worse. And no label fixes a wrong model (Stress); the interval only expresses the uncertainty the model knows about.",
+  "takeaway": "Call it an uncertainty interval: it expresses the model's uncertainty, which is only as good as the model.",
+  "question": {
+    "prompt": "A report says 'we are 95% confident the effect lies between 0.2 and 0.6', from a model that ignores the clustering of students within schools. What is the best description of that interval?",
+    "choices": [
+      "A guaranteed 95% range for the effect.",
+      "A credible interval, so it carries a 95% probability.",
+      "The model's uncertainty, likely too narrow because clustering is ignored."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "No interval is guaranteed; its coverage depends on the model, and this one ignores a known source of variation.",
+      "Calling it credible doesn't change how it was computed; a Bayesian interval from the same flawed model would be just as narrow.",
+      "Right. The interval expresses the uncertainty the model knows about. Ignoring clustering hides some of the real uncertainty."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing up a result with a 95% interval from a regression.",
+    "action": "Call it an uncertainty interval, say in one sentence what it does and doesn't account for (sampling variation under the model, but not the clustering or measurement error you couldn't model), and widen or qualify it where those matter."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; normalPosterior is unit-tested in tests/stats.test.mjs.",
+  "data": {
+    "description": "One row per replication (400 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (54).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "replication": "Replication number.",
+      "estimate": "Sample mean.",
+      "classical_low": "Lower end of the classical interval.",
+      "classical_high": "Upper end.",
+      "bayes_low": "Lower end of the Bayesian interval.",
+      "bayes_high": "Upper end."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const cov = (lo, hi) => lx.share(intervals, d => d[lo] <= d.truth && d.truth <= d[hi]);",
+    "  return {",
+    "    metrics: {cov_classical: cov(\"lo\", \"hi\"), cov_bayes: cov(\"bLo\", \"bHi\"), width_ratio: lx.mean(intervals.map(d => (d.bHi - d.bLo) / (d.hi - d.lo)))},",
+    "    rows: intervals.map(d => ({replication: d.k + 1, estimate: lx.round(d.est, 4), classical_low: lx.round(d.lo, 4), classical_high: lx.round(d.hi, 4), bayes_low: lx.round(d.bLo, 4), bayes_high: lx.round(d.bHi, 4)}))",
+    "  };",
+    "}"
+  ]
+}

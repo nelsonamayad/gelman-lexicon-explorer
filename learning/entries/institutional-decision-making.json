@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "slug": "institutional-decision-making",
+  "entry_order": 4,
+  "mode": "DECISION",
+  "limitation": "The dollar values are hypothetical, the model is correct by construction and tests are perfect. The point is how a decision rule turns predictions and stated values into a policy, not what radon policy any agency should adopt.",
+  "minutes": 4,
+  "at_a_glance": "Formal decision analysis, with explicit utilities and probabilities, fits best when an institution makes the same kind of decision many times and has to justify its rule. Small gains per case add up, and the tradeoffs are on the table.",
+  "practice_context": "A state health agency must decide which of 50,000 homes to test or remediate for radon, with a fixed budget and a statistical model of radon levels.",
+  "objectives": [
+    "Predict which blanket policy comes closest to a decision-analytic rule as the costs change.",
+    "Weigh what a model-based decision rule gains over blanket rules, and what it depends on."
+  ],
+  "prediction": {
+    "prompt": "Make tests free (Contrast). Which blanket policy comes closest to the decision-analytic rule?",
+    "choices": [
+      "Test all",
+      "Remediate all",
+      "Do nothing"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "With free tests, testing every home reveals each true level, and remediating only where it pays is exactly what the decision rule would do. The two policies give nearly the same value.",
+      "Remediating every home pays the remediation cost even in homes with low radon. Free tests make that waste avoidable, so remediating everything falls further behind.",
+      "Doing nothing forgoes the health value in the high-radon homes. When tests cost nothing, finding those homes is pure gain."
+    ],
+    "try": "Run Baseline and note the gap between the decision rule and the best blanket policy; then run Contrast and Stress."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Moderate costs",
+      "values": {
+        "testCost": 50,
+        "fixCost": 1500,
+        "benefitPerUnit": 700,
+        "seed": 5
+      },
+      "note": "The page's defaults: a 50-dollar test, 1,500-dollar remediation and 700 dollars of health value per unit of radon removed."
+    },
+    {
+      "id": "contrast",
+      "label": "Free tests",
+      "values": {
+        "testCost": 0,
+        "fixCost": 1500,
+        "benefitPerUnit": 700,
+        "seed": 5
+      },
+      "note": "Tests cost nothing, so testing everyone and acting on the result is as good as any rule can be."
+    },
+    {
+      "id": "stress",
+      "label": "Low health value",
+      "values": {
+        "testCost": 50,
+        "fixCost": 3000,
+        "benefitPerUnit": 200,
+        "seed": 5
+      },
+      "note": "Remediation is expensive and the stated health value is low: almost no home is worth acting on, and the formal analysis has little to add over doing nothing."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "da_value",
+      "label": "Decision rule, net value",
+      "unit": "number",
+      "digits": 0,
+      "suffix": "dollars per home",
+      "origin": "Monte Carlo",
+      "definition": "Average net benefit per home of the decision-analytic rule, using the stated (hypothetical) dollar values."
+    },
+    {
+      "id": "best_blanket",
+      "label": "Best blanket policy, net value",
+      "unit": "number",
+      "digits": 0,
+      "suffix": "dollars per home",
+      "origin": "Monte Carlo",
+      "definition": "Average net benefit per home of the best of: do nothing, remediate all, test all."
+    },
+    {
+      "id": "gain",
+      "label": "Gain from the decision rule",
+      "unit": "number",
+      "digits": 0,
+      "suffix": "dollars per home",
+      "origin": "Monte Carlo",
+      "definition": "Decision rule minus the best blanket policy, per home."
+    },
+    {
+      "id": "best_name",
+      "label": "Best blanket policy",
+      "unit": "text",
+      "origin": "Monte Carlo",
+      "definition": "Which blanket policy does best under these values."
+    }
+  ],
+  "explanation": "The decision rule uses each home's prediction and its uncertainty: remediate when the expected benefit beats the cost, test when the value of finding out beats the test's price, and otherwise do nothing. Blanket rules ignore what the model knows about each home, so they waste money on low-radon homes or miss high-radon ones. Over thousands of homes the per-home difference becomes a large total.",
+  "assumptions": [
+    "Each home's log radon is normal around the model's prediction with sd 0.6, and the model is right.",
+    "Remediation brings radon down to level 1, and the health value is linear in the reduction.",
+    "A test reveals the true level exactly.",
+    "The dollar values for costs and health are hypothetical and set by the sliders."
+  ],
+  "boundary": "When tests are free (Contrast), testing everyone matches the decision rule; when remediation is costly and the stated health value low (Stress), doing nothing is nearly optimal and the formal analysis adds little. The rule's advantage also rests on the model: biased predictions or understated uncertainty would make it wrong systematically, at institutional scale.",
+  "takeaway": "Decision analysis earns its keep when an institution repeats a decision many times: it turns predictions and explicit values into an auditable rule.",
+  "question": {
+    "prompt": "A health agency will decide, home by home, which of 50,000 homes to test for radon. Which justification for a model-based decision rule is strongest?",
+    "choices": [
+      "Decision analysis guarantees the best outcome for every individual home.",
+      "A formal model removes the need to choose costs and health values.",
+      "The decision repeats many times, so small gains per home add up, and the rule can be stated and audited."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "It maximizes expected value given the model. Some individual homes will still be tested needlessly or missed, because their true levels differ from the predictions.",
+      "The opposite: decision analysis forces the costs and values into the open. The sliders are those choices, and changing them changes the best policy.",
+      "Right. Repetition is what makes expected values meaningful in practice, and an explicit rule lets the public see and debate the tradeoffs."
+    ]
+  },
+  "apply": {
+    "scenario": "Your hospital wants a rule for which emergency patients get a CT scan, based on a risk model.",
+    "action": "Write down the costs and benefits explicitly (scan cost, radiation risk, value of a correct diagnosis), compute the expected value of each action across the risk scores, compare the resulting rule with blanket rules on past data, and publish the values used so others can challenge them."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The expected-value integrals are computed numerically on a grid and have not been checked against an independent implementation.",
+  "data": {
+    "description": "One row per policy (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (4).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "policy": "The policy.",
+      "net_benefit_per_home": "Average net benefit per home, in the stated dollars."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const v = Object.fromEntries(policies.map(d => [d.policy, d.perHome]));",
+    "  const blanket = policies.filter(d => d.policy !== \"Decision analysis\").reduce((a, b) => a.perHome >= b.perHome ? a : b);",
+    "  return {",
+    "    metrics: {da_value: v[\"Decision analysis\"], best_blanket: blanket.perHome, gain: v[\"Decision analysis\"] - blanket.perHome, best_name: blanket.policy},",
+    "    rows: policies.map(d => ({policy: d.policy, net_benefit_per_home: lx.round(d.perHome, 2)}))",
+    "  };",
+    "}"
+  ]
+}

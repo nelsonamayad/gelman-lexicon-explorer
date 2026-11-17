@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "slug": "panglossian-fallacy",
+  "entry_order": 116,
+  "mode": "TOY",
+  "toy_scope": "real bookmakers' odds or Leicester City's actual title odds",
+  "limitation": "A toy calibration check, our own: a bookmaker whose model underprices long shots by a fixed factor. It shows how a track record can reveal bad odds, not whether any real odds were wrong.",
+  "minutes": 4,
+  "at_a_glance": "The Panglossian fallacy is the flip side of the hindsight fallacy: instead of deciding a surprise was predictable all along, it assumes the prospective odds must have been right, so the outcome was a freak. Forecasts can be wrong too, and a track record can show it.",
+  "practice_context": "After a 5000-to-1 long shot wins, commentators say the bookmakers' odds were right and this was just the one season in 5,000.",
+  "objectives": [
+    "Predict, in the toy model, when a track record of priced events can show that long-shot odds were wrong.",
+    "Distinguish what a single surprising outcome can and can't say about a forecast."
+  ],
+  "prediction": {
+    "prompt": "Long shots are underpriced by a factor of 2, but the track record has only 1,000 priced events (Stress). Can it show that the odds were wrong?",
+    "choices": [
+      "Yes, clearly: any miscalibration shows up",
+      "Probably not: too few long shots come in to tell a factor of 2 from chance",
+      "Yes, because one long shot came in"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Miscalibration shows up only with enough events; long shots win so rarely that a short record has only a handful of wins to compare.",
+      "Right. With a few expected wins, twice as many is within chance; the odds are wrong, but this record can't show it.",
+      "A single long shot coming in says almost nothing; it would happen now and then even with perfect odds."
+    ],
+    "try": "Run Baseline, then Contrast (calibrated odds), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Long shots underpriced 4×, 20,000 events", "values": {"k": 4, "nEvents": 20000, "seed": 116},
+     "note": "The page's defaults: long shots really happen four times as often as priced, and the track record is long."},
+    {"id": "contrast", "label": "Calibrated odds", "values": {"k": 1, "nEvents": 20000, "seed": 116},
+     "note": "The odds are right: here the Panglossian assumption is true, and a long shot that came in was just rare."},
+    {"id": "stress", "label": "Underpriced 2×, short record", "values": {"k": 2, "nEvents": 1000, "seed": 116},
+     "note": "The odds are wrong, but a short track record can't show it."}
+  ],
+  "metrics": [
+    {"id": "long_wins", "label": "Long shots that came in", "unit": "count", "origin": "Toy-model output",
+     "definition": "Events priced at under 1 in 50 that happened."},
+    {"id": "long_expected", "label": "Expected if the odds were right", "unit": "number", "digits": 1, "origin": "Toy-model output",
+     "definition": "Sum of the implied probabilities of those events."},
+    {"id": "ratio", "label": "Observed ÷ expected", "unit": "ratio", "digits": 1, "origin": "Toy-model output",
+     "definition": "How many times more often long shots came in than the odds implied (1 = calibrated)."},
+    {"id": "verdict", "label": "What the track record shows", "unit": "text", "origin": "Toy-model output",
+     "definition": "Whether the ratio is more than two standard errors above 1."}
+  ],
+  "explanation": "A calibration check groups priced events by their implied probability and compares how often they happened with how often the odds said they would. One long shot coming in is consistent with almost any odds, so it can't settle the question. A record of many long shots can: if they come in four times as often as priced, the odds were wrong, however carefully they were set.",
+  "assumptions": [
+    "Implied probabilities spread evenly on the log scale from 1 in 5,000 to 1 in 2.",
+    "True odds are k times the implied odds.",
+    "Long shots are events priced at under 1 in 50; the verdict uses a Poisson standard error.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "When the odds are right (Contrast), the Panglossian view is correct, and when the record is short (Stress), neither view can be checked. The fallacy is assuming the odds were right without checking; a forecast's quality is an empirical question.",
+  "takeaway": "Don't assume a forecast was right because it was made carefully; check its track record, grouped by how likely it said things were.",
+  "question": {
+    "prompt": "A risk model rated a rare failure at 1 in 10,000, and the failure happened. What's the best next step?",
+    "choices": [
+      "Conclude the model was right and this was simply bad luck.",
+      "Conclude the model was wrong, since the failure happened.",
+      "Check the model's record on many low-probability predictions."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That's the Panglossian fallacy: it may have been bad luck, but assuming so skips the question of whether the model was any good.",
+      "That's the hindsight fallacy: one rare event can happen under a correct model.",
+      "Right. One event can't settle it either way; a calibration check on many predictions, and a look at how the rare-event estimates were made, can."
+    ]
+  },
+  "apply": {
+    "scenario": "Your organization's forecast missed a rare event badly.",
+    "action": "Pull the record of past forecasts, group them by stated probability, and compare stated with observed frequencies, paying particular attention to the low-probability groups and to whether anyone had an incentive to get those right."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Calibration by implied-probability bin (5 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (116).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "implied": "Average implied probability in the bin.",
+      "observed": "Observed win rate.",
+      "events": "Events in the bin.",
+      "wins": "Events that happened."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const c = calibration, ratio = lx.ratio(c.longWins, c.longExpected), se = Math.sqrt(Math.max(c.longWins, 1)) / c.longExpected;",
+    "  return {",
+    "    metrics: {long_wins: c.longWins, long_expected: c.longExpected, ratio, verdict: ratio - 2 * se > 1 ? \"The odds were wrong\" : \"Consistent with calibrated odds\"},",
+    "    rows: c.bins.map(b => ({implied: lx.round(b.implied, 6), observed: lx.round(b.observed, 6), events: b.n, wins: b.wins}))",
+    "  };",
+    "}"
+  ]
+}

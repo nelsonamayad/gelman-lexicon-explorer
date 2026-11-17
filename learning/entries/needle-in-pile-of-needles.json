@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "slug": "needle-in-pile-of-needles",
+  "entry_order": 88,
+  "mode": "STAT",
+  "limitation": "A stylized version of the 1918 flu example: 43 cities, one confounding background trend and a linear model. It reproduces the placebo pattern the replicators found, not the actual data or estimates.",
+  "minutes": 4,
+  "at_a_glance": "A needle in a haystack is hard to find but obvious once found; a needle in a pile of needles can't be picked out at all. When a small treatment effect sits on top of large pre-existing differences between units, the data can't single it out.",
+  "practice_context": "An observational study claims that cities with stronger public-health interventions in 1918 grew faster afterwards, and a replication finds the interventions also 'predict' growth from before 1918.",
+  "objectives": [
+    "Predict how confounding by background differences shows up in a placebo test on pre-treatment outcomes.",
+    "Diagnose when an observational estimate can't separate a small effect from pre-existing differences."
+  ],
+  "prediction": {
+    "prompt": "Set the correlation between the intervention and background growth to 0 (Contrast). What happens to the placebo 'effect' on pre-1918 growth?",
+    "choices": [
+      "It collapses to about zero",
+      "It stays as large as the claimed effect",
+      "It becomes clearly negative"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The placebo picks up only the confounding: with no link between intervention and background growth, there is nothing for it to find, and the post-1918 estimate is centered on the true effect.",
+      "The placebo was large only because interventions tracked cities' background growth. Remove that link and it vanishes.",
+      "Nothing pushes it negative; the placebo estimate is centered on zero, with noise."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a large true effect)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Small effect, strong confounding", "values": {"beta": 0.05, "confound": 0.6, "seed": 88},
+     "note": "The page's defaults: a true effect of 0.05, and interventions correlated 0.6 with each city's background growth."},
+    {"id": "contrast", "label": "No confounding", "values": {"beta": 0.05, "confound": 0, "seed": 88},
+     "note": "Interventions unrelated to background growth: the placebo is zero and the estimate is centered on the truth, though noisy."},
+    {"id": "stress", "label": "A big effect", "values": {"beta": 0.5, "confound": 0.6, "seed": 88},
+     "note": "The same confounding with a true effect ten times larger: the claimed effect now stands clearly above the placebo, so the needle can be found."}
+  ],
+  "metrics": [
+    {"id": "claimed", "label": "Average claimed effect", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average slope of post-1918 growth on intervention intensity, over 500 simulated datasets."},
+    {"id": "placebo", "label": "Average placebo 'effect'", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average slope of pre-1918 growth on the later intervention: pure confounding."},
+    {"id": "gap", "label": "Claimed minus placebo", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The part of the claimed effect not shared with the placebo; it should be close to the true effect."},
+    {"id": "spread", "label": "Spread of claimed estimates", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Standard deviation of the claimed estimate across datasets: how noisy one study's estimate is."}
+  ],
+  "explanation": "Each city's growth is mostly its own background tendency, and the cities that intervened strongly happen to have higher tendencies. Regressing growth on intervention picks up that correlation, before and after 1918 alike; the true effect is a small addition on top. When the confounding term dwarfs the effect, the post-1918 and pre-1918 estimates look the same, and the data can't tell the needle from the pile.",
+  "assumptions": [
+    "43 cities, each with a background growth tendency that persists across periods.",
+    "Intervention intensity is correlated with background growth by the chosen amount.",
+    "Post-1918 growth adds the true effect times intervention intensity.",
+    "500 simulated datasets."
+  ],
+  "boundary": "Without confounding (Contrast), the placebo is zero and the estimate is noisy but centered on the truth; with a large effect (Stress), the needle stands out. The placebo test is the useful diagnostic either way: if the treatment 'explains' the past, the estimate is mostly the pile.",
+  "takeaway": "When a small effect rides on large pre-existing differences, check a placebo outcome: if the treatment explains the past too, the data can't find the effect.",
+  "question": {
+    "prompt": "A study finds that places with a policy grew faster afterwards, and a replicator finds the policy also 'predicts' growth from before it existed. What does that suggest?",
+    "choices": [
+      "The policy somehow worked retroactively.",
+      "The policy works, since both estimates are positive.",
+      "The estimate mostly reflects pre-existing differences, so the effect can't be isolated."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "A policy can't change the past; a placebo association points to something else that differs between the places.",
+      "The pre-period association is the warning sign: the same differences that predict earlier growth can produce the later association without any policy effect.",
+      "Right. The placebo shows how much of the association comes from the places themselves; when it's as big as the claimed effect, the data can't separate the two."
+    ]
+  },
+  "apply": {
+    "scenario": "You're estimating the effect of a county-level program from observational data.",
+    "action": "Run the same analysis on outcomes from before the program existed; if the program 'predicts' them, report that the estimate is confounded, and look for a design (a discontinuity, a staggered rollout, a comparison group with parallel pre-trends) that can isolate the effect."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the slopes use the shared lm helper, unit-tested against R.",
+  "outcome": [
+    "{",
+    "  const est = p => needles.filter(d => d.period.startsWith(p)).map(d => d.est);",
+    "  const c = lx.mean(est(\"Claimed\")), pl = lx.mean(est(\"Placebo\"));",
+    "  return {metrics: {claimed: c, placebo: pl, gap: c - pl, spread: lx.sd(est(\"Claimed\"))}};",
+    "}"
+  ]
+}

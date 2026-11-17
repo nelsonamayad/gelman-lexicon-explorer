@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "disbelief",
+  "entry_order": 103,
+  "mode": "STAT",
+  "limitation": "A stylized literature: no true effect, publication only when z > 1.96, and a fixed alternative of a 2.5-unit z-shift. Real literatures have partial publication bias and forking paths too, which the selection-aware reader would also need to model.",
+  "minutes": 4,
+  "at_a_glance": "Disbelief remains an option. Kahneman wrote that disbelief in published priming results was not an option; Gelman disagreed. When only significant results get published, a stack of significant studies can come from a world with no effect at all.",
+  "practice_context": "A review article says a dozen published studies all found significant effects, so the evidence is overwhelming and skeptics must accept the finding.",
+  "objectives": [
+    "Predict how a naive reader and a selection-aware reader update on a literature of only significant results.",
+    "Explain why conditioning on publication can reverse what a stack of significant studies seems to show."
+  ],
+  "prediction": {
+    "prompt": "There is no true effect, and only significant studies are published. After 8 of them (Baseline), where does the selection-aware reader's belief end up, starting from 10%?",
+    "choices": [
+      "Below 10%: the published z-scores look like selected noise",
+      "Near 100%, like the naive reader",
+      "Exactly at 10%: published studies carry no information"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Selected noise clusters just above 1.96, while a real effect would produce larger z-scores; conditioning on selection, those small significant z's point toward no effect.",
+      "That's the naive reader, who treats each published result as an unselected draw.",
+      "The published z-scores do carry information, once you account for selection: their sizes, not their significance, are the evidence."
+    ],
+    "try": "Run Baseline, then Contrast (one study), then Stress (15 studies, 50% prior)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "8 studies, skeptical prior", "values": {"nPub": 8, "prior": 0.1, "seed": 103},
+     "note": "The page's defaults: eight published significant studies of an effect that doesn't exist, read with a 10% prior."},
+    {"id": "contrast", "label": "One study", "values": {"nPub": 1, "prior": 0.1, "seed": 103},
+     "note": "A single significant study: the naive reader's belief jumps from 10% to about 40%, while the selection-aware reader's falls to about 2%."},
+    {"id": "stress", "label": "15 studies, open mind", "values": {"nPub": 15, "prior": 0.5, "seed": 103},
+     "note": "A larger literature and a 50–50 prior: the naive reader is certain, while the selection-aware reader becomes more skeptical."}
+  ],
+  "metrics": [
+    {"id": "naive", "label": "Naive reader's belief", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Posterior probability that the effect is real, treating published z-scores as unselected."},
+    {"id": "aware", "label": "Selection-aware reader's belief", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Posterior probability conditioning on publication only when z > 1.96."},
+    {"id": "gap", "label": "Difference between the readers", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Naive belief minus selection-aware belief, in percentage points."}
+  ],
+  "explanation": "The naive reader compares how likely each published z is under no effect and under a real effect, as if every study had been published. Any z above 2 is more likely under a real effect of 2.5, so belief climbs fast. The selection-aware reader asks how likely each z is given that it cleared 1.96: selected noise piles up just above the threshold, and a real effect would put z's higher, so the observed z's favor no effect.",
+  "assumptions": [
+    "No true effect: every study's z is N(0, 1).",
+    "Only studies with z > 1.96 are published.",
+    "The alternative is a z-shift of 2.5.",
+    "Both readers update by Bayes' rule from the chosen prior."
+  ],
+  "boundary": "If publication didn't depend on significance, the naive calculation would be right; if the alternative were a small effect, selected noise and selected signal would look alike and even the selection-aware reader would learn little. The point is not that published results are false, but that their evidential weight depends on how they were selected.",
+  "takeaway": "Before calling evidence overwhelming, ask how it reached print; conditioning on selection can turn a stack of significant results into evidence against an effect.",
+  "question": {
+    "prompt": "Twelve published studies all report significant effects with z-scores between 2.0 and 2.4. What does the entry suggest?",
+    "choices": [
+      "The evidence is overwhelming, since twelve independent studies agree.",
+      "With only significant results published, these z's look like selected noise; disbelief is reasonable.",
+      "Each study should be discounted by exactly half, to allow for publication bias."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Twelve significant studies are overwhelming only if they're an unselected sample; under publication bias, a world with no effect produces them too.",
+      "Right. Selected noise piles up just above z = 1.96; a real effect strong enough to be found reliably would produce larger z's.",
+      "There's no fixed discount: the right adjustment comes from modeling how studies were selected."
+    ]
+  },
+  "apply": {
+    "scenario": "You're asked to summarize the evidence for a well-published effect.",
+    "action": "Plot the published z-scores (or p-values) and look for a pile-up just past significance, check for preregistered replications, and weigh the literature with a model of selection (or a selection-aware meta-analysis) before calling it conclusive."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; dnorm and pnorm are unit-tested against R.",
+  "data": {
+    "description": "Each reader's belief after each published study (2 × (studies + 1) rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (103).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "studies_read": "Published studies read so far.",
+      "reader": "Naive or selection-aware.",
+      "belief": "Posterior probability that the effect is real."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = w => disbelief.filter(d => d.reader === w).at(-1).p;",
+    "  const n = end(\"Naive (no selection)\"), a = end(\"Selection-aware\");",
+    "  return {",
+    "    metrics: {naive: n, aware: a, gap: n - a},",
+    "    rows: disbelief.map(d => ({studies_read: d.k, reader: d.reader, belief: lx.round(d.p, 6)}))",
+    "  };",
+    "}"
+  ]
+}

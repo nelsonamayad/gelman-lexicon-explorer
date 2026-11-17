@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "slug": "conservatism",
+  "entry_order": 9,
+  "mode": "STAT",
+  "limitation": "The entry is about the social side of statistics, a preference for familiar methods. The simulation shows one consequence in one setting, many group means, where the familiar choice happens to be the less cautious one; it does not show that familiar methods are generally worse, and it says nothing about how methods get adopted.",
+  "minutes": 4,
+  "at_a_glance": "Conservatism in statistics can mean sticking with methods that have been used before, or it can mean being cautious about results. The two can diverge: estimating every group separately is the familiar method, and it is the one most likely to overclaim.",
+  "practice_context": "A reviewer asks you to replace the multilevel model in your paper with separate estimates for each hospital, because that is what the field has always done.",
+  "objectives": [
+    "Distinguish conservatism as familiarity from conservatism as caution about results.",
+    "Predict when the familiar no-pooling estimates overclaim and when partial pooling barely changes them."
+  ],
+  "prediction": {
+    "prompt": "Shrink the groups to about 3 observations each (Contrast). Compared with Baseline, how far will the no-pooling estimate for the top-ranked group be from that group's true mean?",
+    "choices": [
+      "Much further: with tiny groups the top raw mean is mostly noise",
+      "Closer, because extreme groups carry the most information",
+      "Exactly right, since each group is estimated from its own data"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "With three observations a group mean has a standard error near 0.6, twice the spread of the true means. The group that comes out on top is usually the luckiest, not the best, and its raw estimate overstates its true mean.",
+      "Extreme raw means are the least trustworthy when groups are small: they are extreme partly because of noise. That is exactly what partial pooling corrects.",
+      "Each estimate is unbiased on its own, but ranking selects the largest, and the largest of 40 noisy estimates is biased upward. Picking the top group is a selection step."
+    ],
+    "try": "Run Baseline, then Contrast. Then try Stress, where the familiar method is fine."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Small groups, similar means", "values": {"tau": 0.3, "avgN": 10, "seed": 19},
+     "note": "The page's defaults: 40 groups of about 10, whose true means differ by an sd of 0.3."},
+    {"id": "contrast", "label": "Tiny groups", "values": {"tau": 0.3, "avgN": 3, "seed": 19},
+     "note": "About 3 observations per group: the separate estimates are mostly noise, and the familiar method overclaims badly."},
+    {"id": "stress", "label": "Big groups that really differ", "values": {"tau": 1.5, "avgN": 100, "seed": 19},
+     "note": "Groups of about 100 whose true means differ a lot: partial pooling barely moves anything, and the familiar method is as good."}
+  ],
+  "metrics": [
+    {"id": "rmse_raw", "label": "Error, no pooling", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error of the 40 separate group means around the true means."},
+    {"id": "rmse_pooled", "label": "Error, partial pooling", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error of the partially pooled estimates."},
+    {"id": "top_est", "label": "Top group's raw estimate", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The highest of the 40 separate group means: the familiar method's best group."},
+    {"id": "top_true", "label": "That group's true mean", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "The true mean of the group the familiar method ranks first."}
+  ],
+  "explanation": "Separate estimates take every group's sample mean at face value. When groups are small and truly similar, the most extreme sample means are mostly noise, so the familiar method reports them with misplaced confidence. Partial pooling shrinks each estimate toward the overall mean, more for small groups and less when groups really differ, which is caution in the sense that matters.",
+  "assumptions": [
+    "Group true means are normal around 0 with sd τ; observations have sd 1.",
+    "Group sizes are Poisson around the average size, with at least 2 per group.",
+    "Partial pooling uses an empirical-Bayes estimate of τ from the same data.",
+    "Accuracy is judged by root-mean-square error against the simulated truth."
+  ],
+  "boundary": "When groups are large, or truly differ a lot (Stress), partial pooling hardly moves the estimates and the familiar method is fine: caution about adopting a new method costs nothing there. The cost of the familiar method shows up when data per group are thin (Contrast).",
+  "takeaway": "Familiar is not the same as cautious: judge a method by how often it overclaims, not by how often it has been used.",
+  "question": {
+    "prompt": "A school district ranks 40 schools by the average score of a few tested students each and plans to reward the top school. Which approach is conservative in the sense that matters?",
+    "choices": [
+      "Each school's raw average, because it is the standard method.",
+      "Partial pooling toward the district mean, to temper small-sample extremes.",
+      "Raw averages, but only for schools with at least one tested student."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "That is conservative only in the sense of familiar. With a few students per school, the top raw average is likely to belong to a lucky school, so the reward rests on noise.",
+      "Right. Shrinking small schools' averages toward the district mean is cautious about results: it avoids crowning a school because of a few lucky test scores.",
+      "Dropping empty schools doesn't address the problem: schools with three tested students still produce extreme, noisy averages that dominate the ranking."
+    ]
+  },
+  "apply": {
+    "scenario": "A reviewer insists on separate mortality estimates for each hospital instead of your multilevel model.",
+    "action": "Show both: plot each hospital's raw and partially pooled estimate against its sample size, point out which rankings change, and explain that the pooled estimates are the cautious ones for small hospitals. Keep the raw estimates in an appendix for comparability."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The empirical-Bayes pooling is a standard simplified estimator and has not been checked against a full multilevel fit.",
+  "editorial_note": "The entry is a 'Law or aphorism', but its simulation demonstrates a real statistical mechanism (pooling), so the lesson is in STAT mode; the use of group means as the example comes from the page, not from the source post.",
+  "data": {
+    "description": "One row per group (40 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (9).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "group": "Group number.",
+      "n": "Observations in the group.",
+      "true_mean": "The group's true mean.",
+      "no_pooling": "The group's sample mean.",
+      "partial_pooling": "The partially pooled estimate."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const rm = k => lx.rmse(groups.map(d => d[k] - d.theta));",
+    "  const top = groups.slice().sort((a, b) => b.ybar - a.ybar)[0];",
+    "  return {",
+    "    metrics: {rmse_raw: rm(\"ybar\"), rmse_pooled: rm(\"pooled\"), top_est: top.ybar, top_true: top.theta},",
+    "    rows: groups.map(d => ({group: d.j + 1, n: d.nj, true_mean: lx.round(d.theta, 4), no_pooling: lx.round(d.ybar, 4), partial_pooling: lx.round(d.pooled, 4)}))",
+    "  };",
+    "}"
+  ]
+}

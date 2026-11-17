@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "slug": "multiple-comparisons",
+  "entry_order": 25,
+  "mode": "STAT",
+  "limitation": "Effects are exchangeable normal draws, and every standard error is known and equal: the ideal case for partial pooling. It shows the mechanism behind Gelman, Hill and Yajima's argument, not error rates for any particular application.",
+  "minutes": 4,
+  "at_a_glance": "Testing many effects produces some spurious significant results. The classical fix widens every interval; Gelman's fix is to model the effects together, so noisy estimates shrink toward each other and most spurious discoveries vanish without any correction.",
+  "practice_context": "A randomized trial reports its main result plus effects in 20 subgroups, and two of the subgroups come out significant.",
+  "objectives": [
+    "Predict how many spurious claims no pooling and a multilevel model make when there is nothing to find.",
+    "Explain why partial pooling handles multiple comparisons by moving the estimates rather than widening the intervals."
+  ],
+  "prediction": {
+    "prompt": "Set every true effect to zero (Stress: pure noise). Among 50 groups, how many effects will no pooling claim, and how many will the multilevel model claim?",
+    "choices": [
+      "Both claim none, since there is nothing to find",
+      "Both claim a handful, about 5% each",
+      "No pooling about 5%; the multilevel model about none"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "No pooling tests each group at the 5% level, so with 50 groups of pure noise it expects about 2 or 3 false claims.",
+      "The multilevel model estimates from the data that the true effects hardly vary, shrinks every estimate to the common mean, and makes no claims.",
+      "Right. Five percent of 50 is 2.5 spurious claims for no pooling. The multilevel model learns that the spread of true effects is about zero and collapses the estimates."
+    ],
+    "try": "Run Baseline, then Stress, then Contrast."
+  },
+  "presets": [
+    {
+      "id": "baseline",
+      "label": "Small real differences",
+      "values": {
+        "tau": 0.1,
+        "sigma": 0.5,
+        "seed": 25
+      },
+      "note": "The page's defaults: true effects vary a little (sd 0.1), and each is estimated with standard error 0.5."
+    },
+    {
+      "id": "contrast",
+      "label": "Big, precise effects",
+      "values": {
+        "tau": 1,
+        "sigma": 0.2,
+        "seed": 25
+      },
+      "note": "Effects vary a lot and are measured precisely: the multilevel model shrinks little and agrees with no pooling."
+    },
+    {
+      "id": "stress",
+      "label": "Pure noise",
+      "values": {
+        "tau": 0,
+        "sigma": 0.5,
+        "seed": 25
+      },
+      "note": "Every true effect is zero: any claim is spurious."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "claims_classic",
+      "label": "Claims, no pooling",
+      "unit": "count",
+      "origin": "Monte Carlo",
+      "definition": "Groups whose raw estimate is more than 1.96 standard errors from zero."
+    },
+    {
+      "id": "wrong_classic",
+      "label": "Wrong-sign claims, no pooling",
+      "unit": "count",
+      "origin": "Monte Carlo",
+      "definition": "Of those, claims whose sign is opposite to the true effect's (all claims count when the true effect is zero)."
+    },
+    {
+      "id": "claims_ml",
+      "label": "Claims, multilevel",
+      "unit": "count",
+      "origin": "Monte Carlo",
+      "definition": "Groups whose 95% posterior interval excludes zero."
+    },
+    {
+      "id": "wrong_ml",
+      "label": "Wrong-sign claims, multilevel",
+      "unit": "count",
+      "origin": "Monte Carlo",
+      "definition": "Of those, claims whose sign is opposite to the true effect's."
+    }
+  ],
+  "explanation": "No pooling takes each noisy estimate at face value, so with many groups some land beyond 1.96 standard errors by chance, with exaggerated sizes and sometimes the wrong sign. The multilevel model learns from all 50 estimates how much the true effects vary; when they vary little relative to the noise, it shrinks every estimate hard toward the mean, and the spurious claims disappear.",
+  "assumptions": [
+    "Fifty true effects drawn from normal(0, τ), each estimated with the same standard error σ.",
+    "No pooling claims an effect when |estimate| > 1.96σ.",
+    "The multilevel model uses an empirical-Bayes estimate of τ and claims an effect when its 95% interval excludes zero.",
+    "The groups are exchangeable: draws from one common distribution."
+  ],
+  "boundary": "When effects really differ and are measured precisely (Contrast), the multilevel model shrinks little and agrees with no pooling. Partial pooling also relies on the groups being exchangeable: if a few groups are genuinely different in kind, pooling them with the rest can over-shrink exactly the effects you care about.",
+  "takeaway": "Model a structured set of effects together, and multiple comparisons largely take care of themselves.",
+  "question": {
+    "prompt": "Twenty subgroup effects are estimated with large standard errors, and two come out significant. Which response fixes the problem at its source?",
+    "choices": [
+      "Apply a Bonferroni correction to widen every interval.",
+      "Fit a multilevel model that shrinks the estimates in proportion to their noise.",
+      "Report the two significant subgroups and note that others were tested."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Bonferroni keeps the noisy, exaggerated point estimates and only stretches their intervals, losing power for every effect.",
+      "Right. Partial pooling moves the estimates themselves, toward each other, by an amount learned from how much the true effects vary.",
+      "Disclosure helps, but the two reported estimates are still the luckiest of twenty and are likely exaggerated."
+    ]
+  },
+  "apply": {
+    "scenario": "Your trial's analysis across 20 subgroups found two significant effects.",
+    "action": "Fit a multilevel model with the subgroup effects drawn from a common distribution, report the partially pooled estimates and intervals for all 20, and present the two raw significant ones as likely exaggerated unless they survive pooling."
+  },
+  "advanced": {
+    "question": "With 30 schools' estimated program effects, how should each school's effect be estimated, and which differences between schools can be trusted?",
+    "design": "500 simulated replications of 30 groups with true effects from N(0.1, 0.1²), each estimated with standard error 0.2.",
+    "estimand": "Each group's true effect, and the sign of each pairwise difference.",
+    "assumptions": "Exchangeable groups with normal effects; the between-group spread is estimated by the method of moments.",
+    "evaluation": "RMSE: no pooling 0.20, complete pooling 0.10, partial pooling 0.10 (slightly the best). Raw estimates yield about 35 significant pairwise differences per study, 5 of them with the wrong sign; partial pooling yields about 2, almost never wrong.",
+    "interpretation": "Partial pooling does the work that multiple-comparison corrections attempt: estimates are better on average and confident claims are rarely of the wrong sign, because the model accounts for the noise.",
+    "script": "learning/applications/multiple-comparisons.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The empirical-Bayes posterior is the standard normal–normal formula; it is not compared with a full Bayesian fit.",
+  "data": {
+    "description": "One row per group (50 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (25).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "group": "Group number.",
+      "true_effect": "The true effect.",
+      "estimate": "The raw estimate.",
+      "posterior_mean": "The multilevel model's estimate.",
+      "posterior_sd": "Its posterior standard deviation."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {",
+    "    claims_classic: lx.count(mc, d => d.claimClassic), wrong_classic: lx.count(mc, d => d.wrongClassic),",
+    "    claims_ml: lx.count(mc, d => d.claimML), wrong_ml: lx.count(mc, d => d.wrongML)",
+    "  },",
+    "  rows: mc.map(d => ({group: d.j + 1, true_effect: lx.round(d.theta, 4), estimate: lx.round(d.y, 4), posterior_mean: lx.round(d.pm, 4), posterior_sd: lx.round(d.psd, 4)}))",
+    "})"
+  ]
+}

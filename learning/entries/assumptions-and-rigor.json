@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "assumptions-and-rigor",
+  "entry_order": 86,
+  "mode": "STAT",
+  "limitation": "The post is a song parody; the reading of it and the difference-in-differences example are ours. One design and one assumption; every rigorous method has its own assumptions, which fail in their own ways.",
+  "minutes": 3,
+  "at_a_glance": "Assumptions and rigor go together: you can't have one without the other. Every rigorous guarantee, such as unbiasedness or nominal coverage, is conditional on assumptions, so a method can't be both rigorous and assumption-free.",
+  "practice_context": "A difference-in-differences paper describes its design as assumption-free compared with a model-based analysis, without discussing whether trends were parallel before the policy.",
+  "objectives": [
+    "Predict how the coverage of rigorous-looking intervals changes when their key assumption fails, and when the sample grows.",
+    "Identify the assumption behind a design's guarantee and the evidence that would support it."
+  ],
+  "prediction": {
+    "prompt": "Keep the violation of parallel trends, but use 500 units per group instead of 100 (Stress). What happens to the coverage of the 95% intervals?",
+    "choices": [
+      "It gets worse: narrower intervals around the same biased estimate",
+      "It improves toward 95%, since there is more data",
+      "It stays the same"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. More data shrink the intervals but not the bias of 0.4, so the intervals miss the true effect more often, not less.",
+      "More data cure noise, not bias. The estimate stays centered on 1.4 while the intervals tighten around it.",
+      "Coverage depends on how the bias compares with the interval width; as the width shrinks, coverage falls."
+    ],
+    "try": "Run Baseline, then Contrast (parallel trends hold), then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Trends not parallel", "values": {"delta": 0.4, "n": 100, "seed": 86},
+     "note": "The page's defaults: the treated group's trend differs by 0.4, with 100 units per group."},
+    {"id": "contrast", "label": "Parallel trends hold", "values": {"delta": 0, "n": 100, "seed": 86},
+     "note": "The assumption holds: the estimator is unbiased and its intervals cover about 95% of the time."},
+    {"id": "stress", "label": "More data, same violation", "values": {"delta": 0.4, "n": 500, "seed": 86},
+     "note": "Five times the units: the intervals tighten around the biased estimate, and coverage collapses."}
+  ],
+  "metrics": [
+    {"id": "coverage", "label": "Coverage of nominal 95% intervals", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of 300 replications whose interval contains the true effect of 1."},
+    {"id": "mean_est", "label": "Average estimate", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average difference-in-differences estimate; the true effect is 1."},
+    {"id": "width", "label": "Average interval width", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Average width of the 95% intervals."}
+  ],
+  "explanation": "The difference-in-differences estimator removes each group's level and the common trend, so it is unbiased exactly when the groups would have trended in parallel without treatment. If the treated group's trend differs by δ, the estimate is off by δ. The standard error knows nothing about this, so the interval looks just as rigorous whether the assumption holds or not.",
+  "assumptions": [
+    "Two groups observed before and after; the true treatment effect is 1.",
+    "The treated group's untreated trend differs from the control group's by δ.",
+    "The interval uses the usual standard error, which assumes parallel trends.",
+    "300 replications."
+  ],
+  "boundary": "When parallel trends hold (Contrast), the method's guarantee holds too. When it fails, more data make things worse (Stress), because they shrink the interval around a biased estimate. Pre-period trends, placebo tests and sensitivity analyses are how you earn the assumption, not the design's name.",
+  "takeaway": "Every rigorous guarantee is conditional: state the assumption, and check it, along with the result.",
+  "question": {
+    "prompt": "A difference-in-differences paper calls its design assumption-free. What should you ask?",
+    "choices": [
+      "Whether the sample is large enough.",
+      "What evidence supports parallel trends, such as pre-period trends.",
+      "Whether the standard errors are clustered."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "A large sample makes the interval narrower around whatever the estimate is centered on; if trends aren't parallel, that makes the error more confident, not smaller.",
+      "Right. The design's guarantee rests on parallel trends; pre-treatment trends, placebo outcomes and sensitivity analysis are how that assumption is checked.",
+      "Clustering matters for the standard error, but no standard error corrects the bias from non-parallel trends."
+    ]
+  },
+  "apply": {
+    "scenario": "You're presenting a difference-in-differences estimate of a policy's effect.",
+    "action": "Plot both groups' outcomes for several pre-policy periods, state the parallel-trends assumption in words, and report how the estimate changes under plausible violations (for example, extrapolating any pre-trend)."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "With δ = 0 the coverage should be near 95%, a built-in check; the browser test runs every scenario.",
+  "editorial_note": "The post is a song parody; the reading of it and the DiD example are ours, as the page says.",
+  "data": {
+    "description": "One row per replication (300 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (86).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "replication": "Replication number.",
+      "estimate": "Difference-in-differences estimate.",
+      "low": "Lower end of the 95% interval.",
+      "high": "Upper end."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {coverage: lx.share(did, d => d.lo <= 1 && 1 <= d.hi), mean_est: lx.mean(did.map(d => d.est)), width: lx.mean(did.map(d => d.hi - d.lo))},",
+    "  rows: did.map(d => ({replication: d.k + 1, estimate: lx.round(d.est, 4), low: lx.round(d.lo, 4), high: lx.round(d.hi, 4)}))",
+    "})"
+  ]
+}

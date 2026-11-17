@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "brilliance",
+  "entry_order": 105,
+  "mode": "TOY",
+  "toy_scope": "any real person's reasoning or how often brilliant people are wrong",
+  "limitation": "A toy model, our own: reasoning quality is brilliance times one minus how compromised the thinker is on the question. It shows why brilliance is a ceiling, not a floor, not how often real experts err.",
+  "minutes": 3,
+  "at_a_glance": "Brilliance is an upper bound on the quality of your reasoning, but there is no lower bound. R. A. Fisher, perhaps the greatest statistician of his century, argued confidently and wrongly about smoking and lung cancer.",
+  "practice_context": "A famous scientist, writing far outside their field, dismisses a body of evidence, and commentators defer because of who they are.",
+  "objectives": [
+    "Predict, in the toy model, how being compromised on a question breaks the link between brilliance and good reasoning.",
+    "Judge an argument on its merits rather than on its author's reputation."
+  ],
+  "prediction": {
+    "prompt": "Suppose nobody is compromised on the question (Contrast). How many of the most brilliant thinkers reason worse than 0.3?",
+    "choices": [
+      "About as many as in Baseline",
+      "More than in Baseline",
+      "Essentially none"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "In Baseline the poor reasoners among the brilliant are the compromised ones; remove that and they disappear.",
+      "Fewer, not more: being compromised is what drags brilliant people's reasoning down in the model.",
+      "Right. When nobody is motivated or out of their field, reasoning stays close to brilliance, so the brilliant reason well; the absence of a floor comes from being compromised."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (everyone compromised)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "30% compromised", "values": {"compromised": 0.3, "seed": 105},
+     "note": "The page's defaults: three in ten thinkers are motivated or out of their field on this question."},
+    {"id": "contrast", "label": "Nobody compromised", "values": {"compromised": 0, "seed": 105},
+     "note": "Everyone reasons close to their ability: the brilliant reason well."},
+    {"id": "stress", "label": "Everyone compromised", "values": {"compromised": 1, "seed": 105},
+     "note": "A question where everyone has a stake: about two-thirds of the most brilliant thinkers reason badly, and brilliance predicts reasoning much less well."}
+  ],
+  "metrics": [
+    {"id": "top_bad", "label": "Brilliant thinkers reasoning badly", "unit": "count", "origin": "Toy-model output",
+     "definition": "Thinkers with brilliance above 0.8 whose reasoning quality on this question is below 0.3."},
+    {"id": "top_bad_share", "label": "Share of the brilliant reasoning badly", "unit": "percent", "origin": "Toy-model output",
+     "definition": "The same as a share of all thinkers with brilliance above 0.8.",
+     "na": "Undefined if no thinker has brilliance above 0.8."},
+    {"id": "cor_bq", "label": "Correlation of brilliance and reasoning", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Correlation between brilliance and reasoning quality across all 1,000 thinkers."}
+  ],
+  "explanation": "Reasoning quality is brilliance scaled down by how compromised the thinker is, so it can never exceed brilliance. A thinker who isn't compromised reasons close to their ability; one who is motivated, stubborn or out of their field can reason arbitrarily badly, however brilliant. The more people are compromised on a question, the less brilliance predicts who reasons well.",
+  "assumptions": [
+    "1,000 thinkers with brilliance drawn from Beta(2, 2).",
+    "Compromised thinkers have M from Beta(4, 1.5) (mostly high); others from Beta(1, 8) (mostly low).",
+    "Quality = brilliance × (1 − M).",
+    "Every number is hypothetical."
+  ],
+  "boundary": "The model makes brilliance a strict ceiling, which is itself a simplification: careful method can let ordinary people reason well. And reputation isn't worthless evidence when you can't evaluate an argument yourself; the point is that it can't substitute for the argument when you can.",
+  "takeaway": "Judge the argument, not the genius: brilliance limits how good reasoning can be, but nothing limits how bad it can be.",
+  "question": {
+    "prompt": "A Nobel laureate in physics publishes a confident critique of a vaccine trial. How should you weigh it?",
+    "choices": [
+      "Accept it, given the author's record of brilliant work.",
+      "Dismiss it, since the author is outside their field.",
+      "Judge the argument and evidence on their merits, noting the author is out of field."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Brilliance is a ceiling, not a floor: outside their field, a brilliant person can reason as badly as anyone.",
+      "Being out of one's field raises the risk of error but doesn't make the argument wrong; judge it.",
+      "Right. Brilliance doesn't guarantee good reasoning, especially out of field, but an argument has to be judged on its content."
+    ]
+  },
+  "apply": {
+    "scenario": "A senior colleague with an excellent record dismisses your result.",
+    "action": "Ask for the specific reasons, check them against the data as you would anyone's, and consider whether they have a stake in the question or are outside their expertise; don't let the reputation settle it either way."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the Beta sampler and cor are unit-tested in tests/stats.test.mjs.",
+  "data": {
+    "description": "One row per thinker (1,000 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (105).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "brilliance": "Brilliance.",
+      "quality": "Reasoning quality on this question.",
+      "group": "Compromised or not."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const top = thinkers.filter(d => d.B > 0.8);",
+    "  const bad = lx.count(top, d => d.Q < 0.3);",
+    "  return {",
+    "    metrics: {top_bad: bad, top_bad_share: lx.ratio(bad, top.length), cor_bq: lx.cor(thinkers.map(d => d.B), thinkers.map(d => d.Q))},",
+    "    rows: thinkers.map(d => ({brilliance: lx.round(d.B, 4), quality: lx.round(d.Q, 4), group: d.comp}))",
+    "  };",
+    "}"
+  ]
+}

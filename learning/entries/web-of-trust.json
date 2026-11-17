@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "web-of-trust",
+  "entry_order": 106,
+  "mode": "STAT",
+  "limitation": "Bugs are either caught by each check independently or sit in a blind spot every check shares; real checks have partial, varied overlaps. The product rule and the floor are the two extremes of that.",
+  "minutes": 3,
+  "at_a_glance": "It's not enough to get the right answer; you also want to know it's right. A web of trust, made of simulations with known answers, alternative computations and sanity checks, catches errors that any single check misses, as long as the checks differ.",
+  "practice_context": "An analyst's only check on a new model is that the sampler converged and the coefficients have the expected signs.",
+  "objectives": [
+    "Predict how many bugs get through as independent checks are added, and how shared blind spots change that.",
+    "Choose a set of checks whose blind spots don't overlap."
+  ],
+  "prediction": {
+    "prompt": "Put 30% of bugs in a blind spot that every check shares (Contrast). With eight checks, what share of bugs gets through?",
+    "choices": [
+      "About 30%: the shared blind spot sets a floor that more checks can't lower",
+      "Under 2%, as with independent checks",
+      "None"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Bugs in the shared blind spot pass every check; more checks only catch the other 70%.",
+      "That's the independent-checks ideal; it assumes no bug can fool every check at once.",
+      "Eight checks can't catch bugs that none of them can see."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (weak checks)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Independent checks of modest power", "values": {"pCatch": 0.4, "shared": 0, "seed": 106},
+     "note": "The page's defaults: each check catches 40% of bugs, independently of the others."},
+    {"id": "contrast", "label": "A shared blind spot", "values": {"pCatch": 0.4, "shared": 0.3, "seed": 106},
+     "note": "30% of bugs sit where no check can see them, for example in a function every check reuses."},
+    {"id": "stress", "label": "Weak checks", "values": {"pCatch": 0.1, "shared": 0, "seed": 106},
+     "note": "Each check catches only 10% of bugs: even eight independent checks let many through."}
+  ],
+  "metrics": [
+    {"id": "miss1", "label": "Bugs through one check", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of 4,000 simulated bugs that pass a single check."},
+    {"id": "miss5", "label": "Bugs through five checks", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share that pass five checks."},
+    {"id": "miss8", "label": "Bugs through eight checks", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share that pass eight checks."},
+    {"id": "ideal8", "label": "Independent ideal, eight checks", "unit": "percent", "digits": 1, "origin": "Analytical",
+     "definition": "(1 − power)^8, the miss rate if the checks had no shared blind spots."}
+  ],
+  "explanation": "If each check independently catches a bug with probability p, a bug escapes all K checks with probability (1 − p)^K, which shrinks fast: five 40% checks miss under 8%. But a bug that sits in a blind spot common to every check, such as an error in shared code, escapes them all, so the share of such bugs is a floor on the miss rate however many checks you add.",
+  "assumptions": [
+    "4,000 simulated bugs for each number of checks.",
+    "A bug is in the shared blind spot with the chosen probability; otherwise each check catches it independently.",
+    "All checks have the same power."
+  ],
+  "boundary": "With weak checks (Stress), even many strands leave large gaps, and with a shared blind spot (Contrast) adding similar checks is wasted effort. The web is strongest when its strands are different in kind: a simulation with a known answer, an independent implementation, a comparison with a simpler model.",
+  "takeaway": "Build checks that fail in different ways; several independent weak checks beat many that share a blind spot.",
+  "question": {
+    "prompt": "You've written three tests for your model-fitting code, all of which call the same data-loading function. What's the main weakness?",
+    "choices": [
+      "Three tests are too few to catch anything.",
+      "A bug in the shared data-loading function could pass all three tests.",
+      "None: three tests catch almost all bugs."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Three independent tests can catch most bugs; the problem is that these aren't independent.",
+      "Right. Code that every test relies on is a shared blind spot; a test that loads the data another way, or checks it against a known summary, would cover it.",
+      "That holds only if the tests' blind spots don't overlap; here they share the loading code."
+    ]
+  },
+  "apply": {
+    "scenario": "You're about to report results from a new model.",
+    "action": "Check it in at least three different ways that don't share code or assumptions: fit it to data simulated with known parameters, reproduce a key number with a simpler method or another tool, and compare the predictions with what outside knowledge says is plausible."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; with no shared blind spot the simulated miss rates agree with the product formula to within Monte Carlo error.",
+  "data": {
+    "description": "Miss rate by number of checks, simulated and ideal (9 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (106).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "checks": "Number of checks.",
+      "missed": "Share of simulated bugs that got through.",
+      "independent_ideal": "(1 − power)^checks."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {miss1: web[1].missed, miss5: web[5].missed, miss8: web[8].missed, ideal8: web[8].theory},",
+    "  rows: web.map(d => ({checks: d.K, missed: lx.round(d.missed, 5), independent_ideal: lx.round(d.theory, 5)}))",
+    "})"
+  ]
+}

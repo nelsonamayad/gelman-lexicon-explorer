@@ -1,0 +1,29 @@
+<script>
+// When the browser blocks localStorage (for example, cookies disabled for
+// this site), reading it throws. Quarto's own scripts (dark mode, reader
+// mode, remembered code tabs) don't catch that, so give the page an in-memory
+// stand-in instead. It lasts only until the reader leaves the page, so
+// js/learning.js treats it as no storage and says progress can't be saved.
+(function () {
+  try {
+    var s = window.localStorage, k = "__lx_probe__";
+    s.setItem(k, "1");
+    s.removeItem(k);
+  } catch (e) {
+    var data = {};
+    var has = function (key) { return Object.prototype.hasOwnProperty.call(data, key); };
+    var memory = {
+      getItem: function (key) { return has(key) ? data[key] : null; },
+      setItem: function (key, value) { data[key] = String(value); },
+      removeItem: function (key) { delete data[key]; },
+      clear: function () { data = {}; },
+      key: function (i) { return Object.keys(data)[i] || null; },
+      get length() { return Object.keys(data).length; }
+    };
+    try {
+      Object.defineProperty(window, "localStorage", { configurable: true, value: memory });
+      window.__lxMemoryStorage = true;
+    } catch (e2) { /* leave it: the lesson still works without storage */ }
+  }
+})();
+</script>

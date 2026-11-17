@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "honesty-and-transparency",
+  "entry_order": 77,
+  "mode": "STAT",
+  "limitation": "Measurement noise and sample size are the only design features here. The column's point is broader: data can be remote from the question through unrepresentative samples, incomparable groups or unrealistic conditions, none of which more honesty fixes either.",
+  "minutes": 3,
+  "at_a_glance": "Honesty and transparency are not enough. A preregistered, fully open study can still be useless if its measurements are too noisy or its sample too small to learn anything about the question.",
+  "practice_context": "A preregistered study with open data reports an estimate whose interval runs from a large harm to a large benefit, and its authors call it a rigorous null result.",
+  "objectives": [
+    "Predict how measurement quality and sample size determine whether an honest study is informative.",
+    "Distinguish an honest, uninformative study from evidence of no effect."
+  ],
+  "prediction": {
+    "prompt": "Compare Contrast (measurement sd 0.5, 60 per arm) with Stress (measurement sd 3, 2,000 per arm). Which gives narrower intervals?",
+    "choices": [
+      "Contrast, by far",
+      "Stress, by far",
+      "About the same"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Better measurement helps a lot, but 2,000 participants per arm also shrink the standard error; the two end up nearly equal.",
+      "A larger sample helps only with the square root of n, so 33 times the participants buys about a sixfold reduction, which is what the better measurement already gives.",
+      "Right. The standard error is the noise times √(2/n): 0.5 × √(2/60) ≈ 0.091 and 3 × √(2/2000) ≈ 0.095. Better measurement is usually the cheaper route."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Noisy measure, small sample", "values": {"measNoise": 3, "n": 60, "seed": 77},
+     "note": "The page's defaults: measurement noise sd 3 against a true effect of 0.2, with 60 per arm, all honestly reported."},
+    {"id": "contrast", "label": "Better measurement", "values": {"measNoise": 0.5, "n": 60, "seed": 77},
+     "note": "The same sample with a measure six times less noisy: many studies become informative."},
+    {"id": "stress", "label": "Brute-force sample size", "values": {"measNoise": 3, "n": 2000, "seed": 77},
+     "note": "The noisy measure with 2,000 per arm: about as informative as better measurement, at 33 times the cost."}
+  ],
+  "metrics": [
+    {"id": "width", "label": "Interval width", "unit": "number", "digits": 2, "origin": "Analytical",
+     "definition": "Width of each study's 95% interval, 2 × 1.96 × standard error, against a true effect of 0.2."},
+    {"id": "informative", "label": "Informative studies", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of 200 honest studies whose interval excludes either negligible effects (below 0.05) or meaningful ones (at or above 0.05)."},
+    {"id": "se", "label": "Standard error", "unit": "number", "digits": 3, "origin": "Analytical",
+     "definition": "Measurement noise × √(2/n)."}
+  ],
+  "explanation": "Every study here is honest: preregistered, fully reported, no selection. But each one's interval width is set by its design, the measurement noise divided by the square root of the sample size. When that width dwarfs the effect of interest, the honest interval says only that the effect could be anything, and no amount of transparency changes that.",
+  "assumptions": [
+    "The true effect is 0.2; every study is reported, whatever its result.",
+    "Each study's standard error is the measurement noise × √(2/n).",
+    "An effect below 0.05 counts as negligible.",
+    "200 studies per setting."
+  ],
+  "boundary": "Better measurement (Contrast) or a much larger sample (Stress) makes honest studies informative; honesty is what lets readers see which is which. The column's broader point applies too: a study can be remote from the question in ways other than noise, such as an unrepresentative sample or unrealistic conditions.",
+  "takeaway": "Honesty makes a study's limits visible; only better design makes the study informative.",
+  "question": {
+    "prompt": "A preregistered, fully open study reports an estimate of 0.1 with interval [−0.9, 1.1] for an effect plausibly around 0.2. What is the right assessment?",
+    "choices": [
+      "Honest and uninformative: it can't tell meaningful from negligible effects.",
+      "Strong evidence of no effect, since it was preregistered.",
+      "Strong evidence of an effect, since it was transparent."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The interval spans large harms and large benefits; the study's honesty lets us see that it can't answer the question.",
+      "Preregistration guards against selective reporting; it doesn't make a noisy estimate precise. The interval is consistent with a meaningful effect.",
+      "Transparency is about process; the estimate itself is far too uncertain to support any claim."
+    ]
+  },
+  "apply": {
+    "scenario": "You're designing a preregistered study of an intervention with a modest expected effect.",
+    "action": "Before preregistering, compute the interval width your design will produce and compare it with the smallest effect that would matter; if it's wider, improve the measurement or the design (within-person, better instruments) before adding participants."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The interval width is closed-form; the browser test runs every scenario.",
+  "data": {
+    "description": "One row per honest study (200 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (77).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "study": "Study number.",
+      "estimate": "The study's estimate.",
+      "low": "Lower end of its 95% interval.",
+      "high": "Upper end."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {width: 2 * 1.96 * honest[0].se, informative: lx.share(honest, d => d.lo > 0.05 || d.hi < 0.05), se: honest[0].se},",
+    "  rows: honest.map(d => ({study: d.k + 1, estimate: lx.round(d.est, 4), low: lx.round(d.lo, 4), high: lx.round(d.hi, 4)}))",
+    "})"
+  ]
+}

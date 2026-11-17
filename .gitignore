@@ -22,3 +22,12 @@ __pycache__/
 
 # Local planning notes, not published.
 TODO.md
+
+# Planning spec for the learning layer (local only)
+LEARNING.md
+
+# Test dependencies (npm install)
+node_modules/
+
+# Test outputs read by scripts/learning_report.py
+learning/reports/

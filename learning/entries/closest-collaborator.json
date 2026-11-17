@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "closest-collaborator",
+  "entry_order": 104,
+  "mode": "TOY",
+  "toy_scope": "how fast real analysts forget or how much documentation real projects need",
+  "limitation": "A toy forgetting model, our own: 40 decisions, documented ones always recoverable, undocumented ones remembered with a probability that halves every few months. It shows why documentation sets a floor, not how much any analyst forgets.",
+  "minutes": 3,
+  "at_a_glance": "Your closest collaborator is you, six months ago, and you don't reply to email (Karl Broman, via Erin Jonaitis). Documentation, scripts and version control are messages to the person who will most need to understand your analysis: yourself, later.",
+  "practice_context": "Eight months after submitting a paper, reviewers ask why 14 observations were dropped, and the analyst can't remember.",
+  "objectives": [
+    "Predict, in the toy model, how much of an undocumented analysis can be reconstructed months later.",
+    "Choose what to document so that a revision a year later doesn't depend on memory."
+  ],
+  "prediction": {
+    "prompt": "With 30% of decisions documented and a memory half-life of 4 months (Baseline), how many of the 40 decisions can you reconstruct after two years?",
+    "choices": [
+      "About 30",
+      "About 12: little more than the documented ones",
+      "About 20"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "After six half-lives, memory of undocumented decisions has almost entirely gone; only the documented ones remain.",
+      "Right. The 12 documented decisions are the floor; after two years, memory adds less than one more.",
+      "Two years is six half-lives: undocumented decisions are remembered about 1.6% of the time."
+    ],
+    "try": "Run Baseline, then Contrast (everything documented), then Stress (nothing documented, fast forgetting)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "30% documented", "values": {"docFrac": 0.3, "tau": 4, "seed": 104},
+     "note": "The page's defaults: 12 of 40 decisions written down, and memory of the rest halving every 4 months."},
+    {"id": "contrast", "label": "Everything documented", "values": {"docFrac": 1, "tau": 4, "seed": 104},
+     "note": "Every decision written down: all 40 can be reconstructed, however long it's been."},
+    {"id": "stress", "label": "Nothing documented, fast forgetting", "values": {"docFrac": 0, "tau": 1, "seed": 104},
+     "note": "No notes and a one-month half-life: within half a year, almost nothing can be reconstructed."}
+  ],
+  "metrics": [
+    {"id": "at6", "label": "Reconstructable after 6 months", "unit": "number", "digits": 0, "suffix": "of 40", "origin": "Toy-model output",
+     "definition": "Expected number of the 40 decisions you can still reconstruct after six months."},
+    {"id": "at24", "label": "Reconstructable after 2 years", "unit": "number", "digits": 0, "suffix": "of 40", "origin": "Toy-model output",
+     "definition": "The same after 24 months."},
+    {"id": "floor", "label": "Floor from documentation", "unit": "number", "digits": 0, "suffix": "of 40", "origin": "Toy-model output",
+     "definition": "Decisions documented, which can always be recovered."}
+  ],
+  "explanation": "Documented decisions can always be recovered. Undocumented ones survive only in memory, which fades: with a half-life of four months, half are gone after four months and seven-eighths after a year. So over time, what you can reconstruct converges to what you wrote down, and every decision you can't reconstruct has to be guessed or redone.",
+  "assumptions": [
+    "An analysis involves 40 decisions; the chosen fraction is documented.",
+    "An undocumented decision is remembered after t months with probability 2^(−t/half-life).",
+    "Documented decisions are always recoverable.",
+    "Every number is hypothetical."
+  ],
+  "boundary": "Documentation helps only if it's findable and records the reason, not just the action (a script that drops 14 rows without saying why recovers what, not why). Full documentation (Contrast) is the ideal; in practice, document the decisions that are hard to reconstruct from the code itself.",
+  "takeaway": "Write down every decision that you'd need to explain later, with its reason: memory fades to the floor that documentation sets.",
+  "question": {
+    "prompt": "Which practice best helps the collaborator who will reopen your analysis in a year?",
+    "choices": [
+      "A script that runs the whole analysis, with comments explaining each non-obvious choice.",
+      "A detailed memory of the project, refreshed by rereading the paper.",
+      "Saving the final dataset only."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The script records what was done and the comments record why, so neither depends on memory.",
+      "Memory is what fades; the paper records results, not the dozens of decisions behind them.",
+      "The final dataset hides every decision made to produce it, which is what you'll be asked about."
+    ]
+  },
+  "apply": {
+    "scenario": "You're about to submit a paper.",
+    "action": "Before submitting, make the analysis rerun from raw data with one script under version control, and add a short decision log saying what was excluded, recoded or chosen, and why, so that a revision in eight months doesn't depend on memory."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; the expected curve is the closed-form formula on the page.",
+  "data": {
+    "description": "Decisions reconstructed after each month, simulated and expected (25 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (104).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "months": "Months since the analysis.",
+      "recovered": "Decisions reconstructed in this simulated run.",
+      "expected": "Expected number from the formula."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {at6: memory[6].expected, at24: memory[24].expected, floor: Math.ceil(docFrac * 40)},",
+    "  rows: memory.map(d => ({months: d.t, recovered: d.recovered, expected: lx.round(d.expected, 4)}))",
+    "})"
+  ]
+}

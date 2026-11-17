@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "slug": "uncertainty-greases-commerce",
+  "entry_order": 134,
+  "mode": "STAT",
+  "limitation": "A straight line fit to slightly curved data with very precise early bins, sampled by a simple Metropolis algorithm, as a stand-in for Gelman's golf model in Stan. The added error term is, as Gelman says, a hack; better is a model that fits.",
+  "minutes": 4,
+  "at_a_glance": "Uncertainty greases the wheels of commerce. When data are very precise and the model slightly wrong, the posterior becomes a narrow ridge that samplers can't explore; adding an error term for model misfit lets the computation move and the fit balance all the data.",
+  "practice_context": "A model fit to a few huge-sample data points and many smaller ones gives MCMC chains that barely move, with warnings about effective sample size.",
+  "objectives": [
+    "Predict how adding a small error term changes a sampler's acceptance rate and the fitted line.",
+    "Diagnose a posterior made unworkable by treating a slightly wrong model as exact."
+  ],
+  "prediction": {
+    "prompt": "Add a small error term (Contrast: τ = 0.03). What happens to the sampler?",
+    "choices": [
+      "It accepts far more proposals and the chains move freely",
+      "Nothing changes: the error term only affects the fit",
+      "It gets stuck even more"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The extra variance widens the likelihood, so the posterior is no longer a razor-thin ridge and proposals are accepted.",
+      "The error term changes the likelihood the sampler explores, which is exactly what unsticks it.",
+      "Adding variance makes the posterior wider, not narrower, so the sampler moves more easily."
+    ],
+    "try": "Run Baseline (no error term), then Contrast, then Stress (a large error term)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "No room for model error", "values": {"tau": 0, "seed": 134},
+     "note": "The page's defaults: the precise first bins pin the line, and the chains crawl."},
+    {"id": "contrast", "label": "A little model error", "values": {"tau": 0.03, "seed": 134},
+     "note": "A small error term: the chains move, and the line balances all the bins."},
+    {"id": "stress", "label": "A lot of model error", "values": {"tau": 0.08, "seed": 134},
+     "note": "A large error term: the chains move freely, but the precise data now count for little more than the imprecise."}
+  ],
+  "metrics": [
+    {"id": "acc", "label": "Proposals accepted", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of Metropolis proposals accepted, averaged over two chains."},
+    {"id": "bhat", "label": "Fitted slope", "unit": "number", "digits": 4, "origin": "Monte Carlo",
+     "definition": "Posterior mean of the slope from the second half of both chains."},
+    {"id": "late_misfit", "label": "Misfit of the later bins", "unit": "number", "digits": 4, "origin": "Monte Carlo",
+     "definition": "Average absolute distance between the fitted line and the data in bins 11 to 19, which the precise early bins can crowd out."}
+  ],
+  "explanation": "With tiny standard errors on the first bins, a straight line that can't follow the slight curve is forced through those bins almost exactly, so the posterior for the line is a needle-thin ridge. A random-walk sampler rejects nearly every proposal off the ridge. Adding τ² to each bin's variance admits that the model is approximate: the ridge widens, proposals are accepted, and no single bin dominates the fit.",
+  "assumptions": [
+    "19 distance bins with true outcomes following a slight curve; standard errors from 0.003, growing with distance.",
+    "A straight-line model with likelihood variance se² + τ².",
+    "Two Metropolis chains of 3,000 iterations from different starting points."
+  ],
+  "boundary": "Too much added error (Stress) throws away the information in the precise bins. The error term is a patch: the better long-run fix, which Gelman pursued for golf, is a model that captures the structure the error term is absorbing.",
+  "takeaway": "When precise data make sampling impossible, the model is probably being treated as more exact than it is; admit some model error, then work toward a better model.",
+  "question": {
+    "prompt": "Your Stan model has a few data points with enormous sample sizes and the chains won't mix. What does the entry suggest trying?",
+    "choices": [
+      "Run the chains ten times longer, until they mix.",
+      "Drop the big-sample points, which dominate the fit.",
+      "Add an error term for model misfit, so no point must be fit exactly."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Longer chains crawl along the same ridge; the problem is the posterior's shape, not the run length.",
+      "Dropping data throws away information; the trouble is the model's claim to fit those points exactly.",
+      "Right. The added uncertainty acknowledges that the model is approximate, which widens the ridge and lets the sampler move."
+    ]
+  },
+  "apply": {
+    "scenario": "A model with very precise data won't sample well.",
+    "action": "Check whether the model systematically misses the most precise points; if so, add an error term to acknowledge misfit, refit, then look at the residuals for the structure the error term is absorbing and improve the model."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario.",
+  "outcome": [
+    "{",
+    "  const late = grease.xs.map((x, j) => Math.abs(grease.y[j] - grease.aHat - grease.bHat * x)).slice(9);",
+    "  return {metrics: {acc: grease.acc, bhat: grease.bHat, late_misfit: lx.mean(late)}};",
+    "}"
+  ]
+}

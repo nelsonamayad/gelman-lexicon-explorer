@@ -5,15 +5,15 @@ author:
   - name: Nelson Amaya D
     url: https://github.com/nelsonamayad
   - name: Claude Fable 5.1
-  - name: Codex
-  - name: Gemini
+  - name: GPT Sol 6.1 (Codex)
+  - name: Argon 4 (Gemini)
 sidebar: false
 toc: true
 ---
 
 ## What is this?
 
-The **Andrew Gelman Statistical Lexicon Explorer** is a study aid built around Andrew Gelman's [Handy Statistical Lexicon](https://statmodeling.stat.columbia.edu/2009/05/24/handy_statistic/), created by [Nelson Amaya D](https://github.com/nelsonamayad) with Claude Fable 5.1, Codex and Gemini.
+The **Andrew Gelman Statistical Lexicon Explorer** is a study aid built around Andrew Gelman's [Handy Statistical Lexicon](https://statmodeling.stat.columbia.edu/2009/05/24/handy_statistic/), created by [Nelson Amaya D](https://github.com/nelsonamayad) with Claude Fable 5.1, GPT Sol 6.1 (Codex) and Argon 4 (Gemini).
 
 ::: {.callout-warning title="Not affiliated with Andrew Gelman"}
 This is an independent project. It is not affiliated with, endorsed by or reviewed by Andrew Gelman. The entry names and definitions are his; the explanations and simulations are ours, and so are any mistakes in them.
@@ -33,6 +33,7 @@ Quotation marks on these pages are kept for words someone actually said or wrote
 
 ## How to browse
 
+- **[I want to understand…](problems.qmd)** starts from a problem you have, such as exaggerated effects, choosing priors, survey nonresponse or misleading graphs, and points to the entries and the tour that address it.
 - **[Start here](start-here.qmd)** is a twelve-stop tour of the ideas the rest of the lexicon builds on. Three shorter tours follow paths through it [for reviewers and editors](tours/reviewers.qmd), [for survey researchers](tours/surveys.qmd) and [for Bayesian beginners](tours/bayesian-beginners.qmd).
 - **Levels.** Every entry is tagged *Introductory* (no statistics needed), *Intermediate* (p-values, power, regression) or *Advanced* (Bayesian computation, multilevel models). Click a level tag to see all entries at that level.
 - **[Browse by theme](index.qmd#themes)** puts every entry in one of six themes, from *Noise and evidence* to *How science behaves*.
@@ -40,6 +41,7 @@ Quotation marks on these pages are kept for words someone actually said or wrote
 - **[Every entry](index.qmd#all-entries)** is a searchable, sortable table in Gelman's order.
 - On any entry page, the **sidebar** lists all 155 entries grouped by theme, and the **previous/next** links step through a theme in Gelman's order. Each entry's *Filed under* line links to its theme and kind.
 - **[Random entry](random.qmd)** takes you somewhere unexpected.
+- **[Your progress](progress.qmd)** lists the entries you have completed in this browser, and each tour shows how much of it you have done.
 
 ## How the simulations work
 
@@ -48,6 +50,21 @@ Every simulation runs in your browser with [Observable JS](https://quarto.org/do
 The code comes in three languages, on tabs: the Observable JS that runs on the page, and the same simulation written in R and in Python, so you can copy it and run it on your own computer, or run it right there with the **Run in your browser** button, which loads R ([webR](https://docs.r-wasm.org/webr/latest/)) or Python ([Pyodide](https://pyodide.org)) only when you click it. The R versions use only base R. The Python versions use NumPy and Matplotlib. Each one prints the result in words and draws the chart. Where a simulation draws random numbers, each language uses its own random number generator, so the exact numbers differ a little from the page's, but they show the same pattern. The tab you pick is remembered on every page.
 
 A few entries also have hands-on R simulation labs on separate **[Try it in R](r/index.qmd)** pages. These run R itself in your browser with [webR](https://docs.r-wasm.org/webr/latest/), with step-by-step experiments and coding exercises that you can edit and check on the spot. webR is a large download, so it loads only on those pages.
+
+## How the guided experiments work
+
+Every entry has a short guided experiment built around its simulation. It works the same way on every page:
+
+1. **At a glance** says what the idea is and when it matters, with three tags: the level, the kind of lesson and the time it takes. There are three kinds. A *statistical mechanism* simulates a stated statistical model. A *decision exercise* compares defensible choices and their consequences. A *toy model* is a deliberately simple, hypothetical model of an aphorism about research culture: its numbers show how the model behaves, and they are not evidence about real people or institutions. Each page says which it is, what the numbers come from, and how the lesson was tested.
+2. **Predict first.** Before running anything, you pick what you expect to happen. The answer is revealed only after you commit, with feedback on every choice.
+3. **Scenarios.** Three preset scenarios, Baseline, Contrast and Stress, set the controls to show the entry's point, a case where it changes, and a case that tests its limits. Each scenario changes the model, not just the random seed.
+4. **Observe and compare.** Up to four labeled results appear under the chart, each with its unit and whether it comes from a formula, a Monte Carlo simulation, a toy model or your own choice. Results that can't be computed say *N/A* and why. **Compare** freezes one run as A so you can set up another as B and see them side by side.
+5. **Explain.** A short explanation says why the result comes out as it does, the assumptions behind it, and where it stops holding.
+6. **Check your learning** asks one question about a new situation, with feedback on every answer. You can try again; a right answer isn't needed to complete the entry.
+7. **Try it in research** suggests one concrete thing to do in your own work.
+8. **Share and reproduce.** The address bar records the scenario and settings, so a copied link reopens the same experiment. You can also download the settings and results as CSV or JSON, the simulated data where there are any, and the R and Python versions with your settings filled in.
+
+The lessons are written for this site, like the explanations, and are not Gelman's. Each lesson's numbers were checked in a browser for every scenario, and the text was checked against them; a few lessons with an exact answer are also tested against reference values.
 
 ## Corrections
 
@@ -63,13 +80,15 @@ We have not asked Andrew Gelman or the other quoted authors for permission to re
 
 ## Privacy
 
-The site uses Google Analytics to count visits and see which entries people read. It loads only if you accept analytics cookies in the banner shown on your first visit, and you can change your choice at any time with the **Cookie preferences** link in the footer. The site collects no other personal data and has no accounts or forms.
+The site uses Google Analytics to count visits and see which entries people read. It loads only if you accept analytics cookies in the banner shown on your first visit, and you can change your choice at any time with the **Cookie preferences** link in the footer. The site collects no other personal data and has no accounts or forms. If you accepted analytics, the guided experiments also count, at most once per page, when someone starts an experiment, makes a prediction, compares two runs, attempts the knowledge check or completes the entry. These counts carry only the entry's number: never your answers, settings, seeds or anything that identifies you.
+
+Your learning progress is kept only in your browser's local storage, under the key `gelman-lexicon-learning:v1`. It records, for each entry, which steps you have done and when, and nothing you type. It is never sent anywhere. [Your progress](progress.qmd) has a button that clears it.
 
 Like any web page, these pages are fetched from third-party servers that see your IP address: the site's host (Netlify), Google Fonts, public code libraries (jsDelivr) and, on the [Try it in R](r/index.qmd) pages only, webR's own servers.
 
 ## How this site was built
 
-The site was built in November 2026 by [Nelson Amaya D](https://github.com/nelsonamayad) working alongside three AI models and their coding environments: **Claude Fable 5.1** (in Anthropic's Claude Code), **Codex** (in OpenAI Codex), and **Gemini** (in Google Antigravity). Nelson chose what to build and how it should be organized, set the editorial rules, and reviewed the results; the three models drafted, audited, and refined the prose, simulations, and tooling in a rotating loop.
+The site was built in November 2026 by [Nelson Amaya D](https://github.com/nelsonamayad) working alongside three AI models and their coding environments: **Claude Fable 5.1** (in Anthropic's Claude Code), **GPT Sol 6.1** (OpenAI's model, in OpenAI Codex), and **Argon 4** (Google's model, in Google Antigravity). Nelson chose what to build and how it should be organized, set the editorial rules, and reviewed the results; the three models drafted, audited, and refined the prose, simulations, and tooling in a rotating loop.
 
 ```{=html}
 <figure class="model-loop" aria-label="How Nelson and three AI coding tools build, review, and improve the site">
@@ -89,12 +108,12 @@ The site was built in November 2026 by [Nelson Amaya D](https://github.com/nelso
     </div>
     <div class="model-node model-codex" role="listitem">
       <span class="model-badge"><i class="bi bi-search-heart" aria-hidden="true"></i> OpenAI Codex</span>
-      <strong>Codex</strong>
+      <strong>GPT Sol 6.1</strong>
       <span>Audited all 155 entries against the live lexicon and archived sources, checked chart contrast, and built the incremental renderer.</span>
     </div>
     <div class="model-node model-gemini" role="listitem">
       <span class="model-badge"><i class="bi bi-mortarboard" aria-hidden="true"></i> Google Antigravity</span>
-      <strong>Gemini</strong>
+      <strong>Argon 4</strong>
       <span>Reviewed site architecture and interactive UX, expanded the automated checks, and turned <em>Try it in R</em> into interactive webR labs.</span>
     </div>
   </div>
@@ -120,6 +139,8 @@ The work went in seven stages:
 5. **Try it in R.** Four core simulations rewritten as interactive R labs that run in your browser with webR, complete with guided experiments, coding exercises, hints and solutions.
 6. **R and Python versions.** Every simulation was translated into base R and into Python, and each entry's code now has a tab for each language. Every translation was run to check that it works and shows the entry's point. Where a language's own random draws happened not to show it, that version's default seed was changed.
 7. **Toward version 1.0.** Every entry is now checked against its source; the last one was a scanned magazine column, read page by page. Each simulation got **Reset to defaults**, a CSV download and buttons that let you edit and run its R and Python versions in the browser. The site gained three more guided tours, a reading level on every entry, other names for each idea in the site search, entry numbers in the sidebar, preview cards for sharing, unit tests for the shared simulation code, and stricter automatic checks.
+
+8. **Version 2.0: learning.** Every one of the 155 entries gained a guided experiment, described [above](#how-the-guided-experiments-work): a prediction, three scenarios, labeled results, a side-by-side comparison, an explanation of limits, a knowledge check, a research application and shareable settings. The site also gained the [I want to understand…](problems.qmd) page, progress tracking on the tours, and a [progress](progress.qmd) page. Where a lesson needed it, a simulation gained a control (for example, readers who can't tell colors apart on the Stroop page), always in the Observable JS, R and Python versions together. Version numbers count features: 1.0 is the site before the learning layer, which was labeled 0.9 to 0.11 at the time.
 
 ::: {.callout-note title="How the site gets better: a cross-model review loop"}
 No model grades its own work. One AI model reviews the whole site and writes a report: every entry against its source, every simulation's code and default settings, the links, the accessibility of the charts, and the live deployment. Another model, working with Nelson, fixes what the report found, extends the automated checks so the same class of mistake cannot return, and records what changed. The reports are in the repository's `reviews/` folder, so anyone can see what was found and how it was handled. Nothing is corrected silently.

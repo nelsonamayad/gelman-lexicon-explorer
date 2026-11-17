@@ -8,7 +8,8 @@ sims/r/<slug>.R and sims/python/<slug>.py. The interactive labs in r/<slug>.qmd
 also contain runnable `{webr}` cells (including `#| setup: true` and
 `#| solution: true` exercise blocks). This runs every Python script (needs
 numpy and matplotlib) and, if Rscript is on the PATH, every R script and every
-webR lab (base R only), with plotting sent to a file-less backend. A script
+webR lab and advanced application (learning/applications/*.R; base R only),
+with plotting sent to a file-less backend. A script
 passes if it finishes without an error within the time limit.
 """
 import glob
@@ -91,6 +92,17 @@ def main():
             ran += 1
             if not ok:
                 failed.append(f"r-lab/{slug}: {msg.strip()}")
+        # The advanced applications: reproducible base-R mini-studies linked
+        # from some entries' "Try it in research" section.
+        for path in sorted(glob.glob(os.path.join(ROOT, "learning", "applications", "*.R"))):
+            slug = os.path.basename(path)[:-2]
+            if only and slug not in only:
+                continue
+            code = f'pdf(NULL); source("{path.replace(os.sep, "/")}", echo = FALSE)'
+            ok, msg = run([rscript, "-e", code])
+            ran += 1
+            if not ok:
+                failed.append(f"application/{slug}: {msg.strip()}")
     else:
         print("Rscript not found: R scripts not run")
     for f in failed:

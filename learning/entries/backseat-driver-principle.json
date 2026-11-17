@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "slug": "backseat-driver-principle",
+  "entry_order": 10,
+  "mode": "DECISION",
+  "limitation": "A toy model, our own: one critique per round, free checks and invented probabilities. It illustrates why filtering criticism by tone can leave errors in place, not how often real critics are right or rude.",
+  "minutes": 3,
+  "at_a_glance": "Advice can be annoying and still be right. How irritating a critique is tells you little about whether it is correct, and checking is usually cheap compared with leaving an error in place.",
+  "practice_context": "A referee report is sarcastic and dismissive, but buried in it is a comment that your standard errors ignore clustering.",
+  "objectives": [
+    "Predict how filtering critiques by tone changes the number of errors left, depending on how tone relates to correctness.",
+    "Decide when checking every critique is worth it, from the share of correct critiques and the costs of checking and of errors."
+  ],
+  "prediction": {
+    "prompt": "Make correct critiques rude 90% of the time (Contrast). Compared with Baseline, how many errors will the analyst who ignores rude critics leave?",
+    "choices": [
+      "About the same: rudeness doesn't matter",
+      "Fewer, because rude critics are easier to dismiss",
+      "Many more: most real problems now arrive rudely and get ignored"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Rudeness matters a great deal to the analyst who filters on it. When correct critiques are mostly rude, the filter throws away most of the useful ones.",
+      "Dismissing is easy, but the errors stay. In the model, every ignored correct critique is an error that remains at the end.",
+      "The filter discards critiques by tone, so it discards correct critiques in proportion to how often they are rude. At 90%, very few real problems get through."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress, where rudeness does signal a wrong critique."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Tone barely related to truth", "values": {"precision": 0.25, "rudeCorrect": 0.6, "seed": 10},
+     "note": "The page's defaults: a quarter of critiques are right, and right ones are rude a little more often than wrong ones (60% vs 50%)."},
+    {"id": "contrast", "label": "The best critics are rude", "values": {"precision": 0.25, "rudeCorrect": 0.9, "seed": 10},
+     "note": "Correct critiques come rudely 90% of the time. Filtering on tone throws most of them away."},
+    {"id": "stress", "label": "Rudeness signals error", "values": {"precision": 0.25, "rudeCorrect": 0.05, "seed": 10},
+     "note": "Correct critiques are almost always polite, so rudeness does mark wrong ones. Here the tone filter loses little."}
+  ],
+  "metrics": [
+    {"id": "left_all", "label": "Errors left, listening to all", "unit": "count", "origin": "Toy-model output",
+     "definition": "Errors remaining after 40 rounds for the analyst who checks every critique (of 12 at the start)."},
+    {"id": "left_polite", "label": "Errors left, ignoring rude critics", "unit": "count", "origin": "Toy-model output",
+     "definition": "Errors remaining after 40 rounds for the analyst who checks only polite critiques."},
+    {"id": "extra", "label": "Extra errors from the tone filter", "unit": "count", "origin": "Toy-model output",
+     "definition": "How many more errors the tone-filtering analyst leaves."}
+  ],
+  "explanation": "Filtering by tone throws away correct critiques in proportion to how often correct critiques are rude. Unless rudeness is a strong sign that a critique is wrong, the filter discards real problems along with the noise, and those errors stay in the work.",
+  "assumptions": [
+    "Each round brings one critique, which points to a real remaining error with the chosen probability.",
+    "Wrong critiques are rude half the time; correct ones are rude with the chosen probability.",
+    "Checking a correct critique always fixes the error, and checking costs nothing here.",
+    "Twelve errors at the start; every number is hypothetical."
+  ],
+  "boundary": "If rudeness reliably marks wrong critiques (Stress), ignoring rude critics loses almost nothing, and when checks are costly that filter could even be sensible. The principle is that tone is usually a weak signal, not that it can never carry information.",
+  "takeaway": "Judge criticism by whether it's right, not by how it's delivered; checking is usually cheaper than leaving an error.",
+  "question": {
+    "prompt": "In this toy model, when would it be reasonable to skip rude critiques?",
+    "choices": [
+      "When rudeness reliably signals a wrong critique and checking is costly.",
+      "Never, under any circumstances.",
+      "Whenever most critiques turn out to be wrong."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Tone is worth using only if it actually predicts correctness, as in Stress, and only if checks cost enough to make filtering worthwhile.",
+      "Too strong. If tone really were a reliable signal and checks expensive, a filter could be a reasonable shortcut; the trouble is that tone usually isn't reliable.",
+      "Even when most critiques are wrong, checking pays whenever an unfixed error costs much more than a check. With a quarter of critiques correct, a check is worth it if an error costs over four times as much."
+    ]
+  },
+  "apply": {
+    "scenario": "A commenter says, in a hostile tone, that your published figure swaps the treatment and control labels.",
+    "action": "Separate the content from the tone: restate the claim neutrally, spend the few minutes it takes to check it against your code, and if it is right, correct it publicly and thank the commenter."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The model is our own illustration, so there is nothing external to validate it against.",
+  "data": {
+    "description": "Errors remaining after each round for each policy (82 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (10).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "policy": "Listen to everyone, or ignore rude critics.",
+      "round": "Round of feedback, 0 to 40.",
+      "errors_left": "Errors remaining after the round."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const end = p => driving.filter(d => d.policy === p).at(-1).errors;",
+    "  const all = end(\"Listen to everyone\"), polite = end(\"Ignore rude critics\");",
+    "  return {",
+    "    metrics: {left_all: all, left_polite: polite, extra: polite - all},",
+    "    rows: driving.map(d => ({policy: d.policy, round: d.round, errors_left: d.errors}))",
+    "  };",
+    "}"
+  ]
+}

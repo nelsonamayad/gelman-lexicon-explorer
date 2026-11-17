@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "slug": "preregistration",
+  "entry_order": 133,
+  "mode": "STAT",
+  "limitation": "A two-arm randomized trial with one baseline covariate and a true effect of 0.3. The adjusted analysis here is a standard, well-behaved improvement; exploratory analyses can also go wrong, which is why they must be labeled.",
+  "minutes": 4,
+  "at_a_glance": "Preregistration is a floor, not a ceiling. The preregistered analysis must be done and reported, whatever it shows, but you can and often should go beyond it with better analyses, clearly labeled as exploratory.",
+  "practice_context": "A team preregistered a simple difference in means, then realized a baseline test score strongly predicts the outcome; a co-author argues they're forbidden from using it.",
+  "objectives": [
+    "Predict how much a labeled, covariate-adjusted analysis improves on a preregistered difference in means.",
+    "Apply preregistration as a floor: report the plan in full, then add labeled improvements."
+  ],
+  "prediction": {
+    "prompt": "Suppose the baseline covariate doesn't predict the outcome (Contrast: ρ = 0). How much does the adjusted exploratory analysis improve precision?",
+    "choices": [
+      "A lot, as in Baseline",
+      "Not at all: adjusting for a useless covariate doesn't help",
+      "It makes the estimate biased"
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Baseline's gain comes from a covariate that explains much of the outcome; with ρ = 0, there's nothing to explain.",
+      "Right. The adjusted analysis helps only to the extent that the covariate predicts the outcome; here the two standard errors are about the same.",
+      "In a randomized trial, adjusting for a baseline covariate doesn't bias the estimate, even a useless one."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a small trial with a strong covariate)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "A strong covariate, 60 per arm", "values": {"rho": 0.7, "n": 60, "seed": 133},
+     "note": "The page's defaults: the baseline covariate correlates 0.7 with the outcome."},
+    {"id": "contrast", "label": "A useless covariate", "values": {"rho": 0, "n": 60, "seed": 133},
+     "note": "The covariate doesn't predict the outcome: adjusting gains nothing."},
+    {"id": "stress", "label": "A small trial, a very strong covariate", "values": {"rho": 0.9, "n": 20, "seed": 133},
+     "note": "Only 20 per arm, but the covariate correlates 0.9 with the outcome: adjusting more than halves the standard error."}
+  ],
+  "metrics": [
+    {"id": "se_floor", "label": "Standard error, preregistered", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Average standard error of the preregistered difference in means, over 500 replications."},
+    {"id": "se_adj", "label": "Standard error, adjusted", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Average standard error of the covariate-adjusted estimate."},
+    {"id": "cov_floor", "label": "Coverage, preregistered", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Share of replications whose 95% interval contains the true effect."},
+    {"id": "cov_adj", "label": "Coverage, adjusted", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "The same for the adjusted analysis."}
+  ],
+  "explanation": "In a randomized trial, the treatment and control groups are balanced on the baseline covariate on average, so adjusting for it doesn't change what is estimated. But it removes the part of the outcome's variation that the covariate explains, which shrinks the standard error by a factor of about √(1 − ρ²). Both analyses are honest; the adjusted one is simply more precise.",
+  "assumptions": [
+    "Two arms of n participants, with a true effect of 0.3.",
+    "Outcome = 0.3 × treatment + ρ × covariate + noise, with total variance 1.",
+    "The adjusted analysis is least squares on treatment and covariate; 500 replications."
+  ],
+  "boundary": "With a useless covariate (Contrast), adjustment gains nothing and costs little. The adjustment is safe here because it's a standard improvement chosen for a clear reason; exploratory analyses chosen because they give a nicer answer are the forking paths that preregistration guards against, which is why the preregistered result must always be reported alongside.",
+  "takeaway": "Report the preregistered analysis in full, then add better analyses, clearly labeled; preregistration is a floor, not a ceiling.",
+  "question": {
+    "prompt": "After preregistering a simple analysis, you realize a multilevel model across sites would be better. What should you do?",
+    "choices": [
+      "Report only the multilevel model, since it's the better analysis.",
+      "Report only the preregistered analysis; anything else is forbidden.",
+      "Report the preregistered analysis in full, plus the multilevel model, clearly labeled."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Dropping the preregistered analysis breaks the floor: readers can't see whether the change of plan mattered.",
+      "That treats preregistration as a ceiling and throws away a better analysis.",
+      "Right. The preregistered result is the floor; the labeled improvement adds information, and readers can compare the two."
+    ]
+  },
+  "apply": {
+    "scenario": "Your preregistered analysis plan turns out to be simpler than the data warrant.",
+    "action": "Run and report the preregistered analysis exactly as planned, then add the improved analyses in a clearly labeled section, explaining why each was added and whether it changes the conclusion."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; ols is unit-tested against R.",
+  "outcome": [
+    "{",
+    "  const cov = (e, s) => lx.share(prereg, d => Math.abs(d[e] - d.effect) < 1.96 * d[s]);",
+    "  return {metrics: {se_floor: lx.mean(prereg.map(d => d.floorSe)), se_adj: lx.mean(prereg.map(d => d.adjSe)), cov_floor: cov(\"floorEst\", \"floorSe\"), cov_adj: cov(\"adjEst\", \"adjSe\")}};",
+    "}"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "arrows-other-theorem-weak",
+  "entry_order": 33,
+  "mode": "TOY",
+  "toy_scope": "real publication practices",
+  "limitation": "A toy model, our own: repackaging is a coin flip with a fixed probability and a hard cap of five, taken from Tex's joke. It shows how paper counts overstate findings, not how often real results are republished.",
+  "minutes": 3,
+  "at_a_glance": "Tex's joke, as Gelman tells it: the weak form of Arrow's Other Theorem says any result can be published no more than five times. Behind it is the real habit of spreading one finding across several outlets.",
+  "practice_context": "A literature review counts nine published papers supporting an effect, and three of them describe the same dataset.",
+  "objectives": [
+    "Predict how the number of papers grows relative to the number of distinct findings as repackaging becomes more common.",
+    "Identify the question to ask when a review counts papers as evidence."
+  ],
+  "prediction": {
+    "prompt": "Set the chance of repackaging to 1 (Stress). How many publications will the 500 results produce in the toy model?",
+    "choices": [
+      "2,500: every result reaches the cap of five",
+      "About 1,000, twice the number of results",
+      "As many as the authors like: there's no limit"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. With p = 1 every result is repackaged at every step until the cap, so the redundancy ratio is exactly 5. That is the strong form of the theorem.",
+      "Two papers per result is the expected count when p is about 0.5. With p = 1 nothing stops a result before the cap.",
+      "The weak form is the cap: no result exceeds five. In the toy model, p = 1 makes every result hit that cap exactly."
+    ],
+    "try": "Run Baseline, then Contrast and Stress, and compare the redundancy ratio."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Even odds of repackaging", "values": {"p": 0.5, "seed": 33},
+     "note": "The page's defaults: each result has a 50% chance of being repackaged once more, up to five papers."},
+    {"id": "contrast", "label": "One paper per result", "values": {"p": 0, "seed": 33},
+     "note": "Nothing is repackaged: the number of papers equals the number of findings."},
+    {"id": "stress", "label": "Always repackaged", "values": {"p": 1, "seed": 33},
+     "note": "Every result is published five times, the strong form of the theorem."}
+  ],
+  "metrics": [
+    {"id": "total", "label": "Publications from 500 results", "unit": "count", "origin": "Toy-model output",
+     "definition": "Total papers produced by 500 distinct results."},
+    {"id": "ratio", "label": "Redundancy ratio", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "Publications per distinct result in the simulated literature."},
+    {"id": "ratio_theory", "label": "Expected ratio", "unit": "number", "digits": 2, "origin": "Toy-model output",
+     "definition": "The toy model's expected publications per result, (1 − p⁵)/(1 − p), which is 5 when p = 1."},
+    {"id": "at_cap", "label": "Results published five times", "unit": "percent", "origin": "Toy-model output",
+     "definition": "Share of results that reach the cap."}
+  ],
+  "explanation": "Each result starts as one paper and is repackaged again with probability p until the authors stop or reach five. Papers multiply faster than findings, so a count of papers overstates the evidence by the redundancy ratio, which is 1 when nothing is repackaged and 5 when everything is.",
+  "assumptions": [
+    "Each result starts with one publication.",
+    "After each publication, the result is repackaged once more with probability p.",
+    "No result is published more than five times (the weak form).",
+    "Every number is hypothetical."
+  ],
+  "boundary": "With no repackaging (Contrast), papers and findings coincide. The cap of five is the joke's, not a law: nothing stops a result from appearing more often. And some republication, such as a review or a reanalysis with new data, adds real information; the problem is counting copies as confirmations.",
+  "takeaway": "Count findings, not papers: one result in several outlets is still one result.",
+  "question": {
+    "prompt": "A review counts 15 papers supporting a finding. Before treating them as 15 independent confirmations, what should you check?",
+    "choices": [
+      "Whether the papers appeared in high-impact journals.",
+      "How many distinct datasets and analyses lie behind them.",
+      "Whether the 15 papers cite one another."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "Prestige doesn't tell you whether two papers report the same data; repackaged results often appear in good journals, as the Titanic example did.",
+      "Right. Fifteen papers built on three datasets are three pieces of evidence, not fifteen.",
+      "Citation patterns hint at connections but don't settle independence; the question is which data each paper analyzes."
+    ]
+  },
+  "apply": {
+    "scenario": "You're writing a systematic review and find several papers by the same team with overlapping samples.",
+    "action": "Map each paper to its underlying dataset, count independent datasets rather than papers, and include each dataset only once in any pooled analysis."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The page compares the simulated ratio with the closed form (1 − p⁵)/(1 − p); the browser test runs every scenario.",
+  "editorial_note": "The theorem is Tex's joke, as told in Gelman's post; the model is ours.",
+  "data": {
+    "description": "One row per distinct result (500 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (33).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "result": "Result number.",
+      "publications": "How many times the result was published, 1 to 5."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const total = lx.sum(pubs.map(d => d.k));",
+    "  return {",
+    "    metrics: {total, ratio: total / pubs.length, ratio_theory: p === 1 ? 5 : (1 - p ** 5) / (1 - p), at_cap: lx.share(pubs, d => d.k === 5)},",
+    "    rows: pubs.map(d => ({result: d.i + 1, publications: d.k}))",
+    "  };",
+    "}"
+  ]
+}

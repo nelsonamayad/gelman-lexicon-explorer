@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "slug": "stagecoach-business",
+  "entry_order": 28,
+  "mode": "DECISION",
+  "limitation": "An analogy, our own, between smoothing a noisy signal and padding prose: the error numbers are about the signal, not about readers. The writing point is Gelman's; the signal-processing picture is ours.",
+  "minutes": 3,
+  "at_a_glance": "Cutting every unnecessary word can make writing harder to read: some redundancy sets the rhythm and gives readers time to absorb a point. Remove all the padding from the seats and you get a bumpy ride.",
+  "practice_context": "An editor trims your paper's results section to the bare minimum, and readers start misreading the main finding.",
+  "objectives": [
+    "Predict, in the analogy, how the error changes from no smoothing to moderate to heavy smoothing.",
+    "Choose which redundancy in technical writing to keep and which to cut."
+  ],
+  "prediction": {
+    "prompt": "In the analogy, which gives the reader the most faithful version of the message: no padding, a moderate window, or a very wide window?",
+    "choices": [
+      "No padding: every detail of the signal comes through",
+      "A very wide window: the smoothest ride is the clearest",
+      "A moderate window: enough to absorb the bumps, not so much that the message is lost"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Every detail comes through, including all the noise. With no padding the reader gets the bumps along with the message.",
+      "A very wide window averages away the message's own ups and downs: a smooth ride to the wrong place.",
+      "Right. A moderate moving average cancels much of the noise and keeps the slow shape of the message; the error curve has its minimum in the middle."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress, and watch the red dot move along the error curve."
+  },
+  "presets": [
+    {"id": "baseline", "label": "No padding", "values": {"padding": 1, "seed": 28},
+     "note": "The page's defaults: no smoothing at all. Every bump of the noise reaches the reader."},
+    {"id": "contrast", "label": "Some padding", "values": {"padding": 13, "seed": 28},
+     "note": "A window of 13 positions: most of the noise is absorbed and the shape of the message survives."},
+    {"id": "stress", "label": "Far too much padding", "values": {"padding": 61, "seed": 28},
+     "note": "A window of 61 positions: the ride is smooth, but the message's own ups and downs are averaged away."}
+  ],
+  "metrics": [
+    {"id": "err_now", "label": "Error at this padding", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "Root-mean-square distance between what the reader receives and the true message."},
+    {"id": "best_w", "label": "Best window", "unit": "count", "origin": "Toy-model output",
+     "definition": "The window size, among 1 to 61, with the smallest error."},
+    {"id": "err_best", "label": "Error at the best window", "unit": "number", "digits": 3, "origin": "Toy-model output",
+     "definition": "The smallest achievable error."},
+    {"id": "excess", "label": "This padding ÷ best", "unit": "ratio", "digits": 2, "origin": "Toy-model output",
+     "definition": "How many times the best achievable error the current padding gives."}
+  ],
+  "explanation": "With no padding, every bump of the noise reaches the reader. A moving average cancels much of the noise while keeping the slow shape of the message; widen it too far and it averages away the message's own ups and downs. The error is lowest in between.",
+  "assumptions": [
+    "The message is a smooth curve; the reader receives the message plus noise.",
+    "Padding is a moving average of the given width.",
+    "Error is the root-mean-square distance between the smoothed curve and the true message.",
+    "This is an analogy for prose, not a model of reading."
+  ],
+  "boundary": "Too much padding (Stress) smooths away the message itself, and the error rises again. The analogy has limits: real redundancy in writing helps by giving readers time and structure, not by averaging noise, and the right amount depends on the reader.",
+  "takeaway": "Aim for the most understanding per minute of reading, not the fewest words: some padding makes the ride readable.",
+  "question": {
+    "prompt": "A reviewer says your methods section has redundant sentences that restate the main estimate. What does the stagecoach principle suggest?",
+    "choices": [
+      "Keep a restatement that helps readers follow; cut padding that only adds length.",
+      "Cut every sentence that adds no new information.",
+      "Add more restatements, since redundancy always helps."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. A restatement at the point where a reader needs the number again does real work; repetition that only fills space doesn't.",
+      "That is removing the padding from the seats: compressed prose where every sentence is new information is often the hardest to follow.",
+      "Like a very wide window, too much repetition buries the message. The point is the right amount, not the most."
+    ]
+  },
+  "apply": {
+    "scenario": "You're cutting a 12-page report to 8 pages.",
+    "action": "Cut repetition that adds nothing, but keep a one-sentence statement of the main finding at the start of each section, signposts between steps and one concrete example per key idea; then ask someone outside the project to read it and mark where they got lost."
+  },
+  "simulation_type": "toy-model",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario. The analogy is our own, so there is nothing external to validate it against.",
+  "editorial_note": "The signal-smoothing analogy is ours, as the page says.",
+  "data": {
+    "description": "Error at each window size, 1 to 61 (31 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (28).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "window": "Smoothing window (padding).",
+      "error": "Root-mean-square error against the true message."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const best = ride.curve.reduce((a, b) => a.err < b.err ? a : b);",
+    "  const now = ride.curve.find(d => d.w === padding).err;",
+    "  return {",
+    "    metrics: {err_now: now, best_w: best.w, err_best: best.err, excess: lx.ratio(now, best.err)},",
+    "    rows: ride.curve.map(d => ({window: d.w, error: lx.round(d.err, 5)}))",
+    "  };",
+    "}"
+  ]
+}

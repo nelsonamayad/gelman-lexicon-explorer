@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "slug": "bayesians-are-frequentists",
+  "entry_order": 24,
+  "mode": "STAT",
+  "limitation": "A one-parameter normal model in which everything is computed exactly, up to Monte Carlo error. It shows what calibration means for Bayesian intervals; it doesn't show whether real priors describe the problems people actually work on.",
+  "minutes": 4,
+  "at_a_glance": "A Bayesian 90% interval is a frequency statement too: it covers the truth 90% of the time across problems whose parameters follow the prior. Bayesians and frequentists both care about calibration; they use different reference sets.",
+  "practice_context": "A reviewer objects that your Bayesian intervals are subjective and come with no frequency guarantee.",
+  "objectives": [
+    "Distinguish calibration at a fixed parameter value from calibration averaged over the prior.",
+    "Predict how the precision of the data changes coverage across different true values."
+  ],
+  "prediction": {
+    "prompt": "Make the data very noisy (Stress: standard error 2). What happens to the coverage averaged over θ drawn from the prior?",
+    "choices": [
+      "It stays close to 90%",
+      "It falls well below 90%",
+      "It rises to nearly 100%"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. Averaged over the prior, the posterior interval is calibrated whatever the noise level, because θ really is drawn from the prior here. What changes is how unevenly coverage is spread across fixed values of θ.",
+      "Coverage falls below 90% only for fixed θ far from the prior mean. Those values are rare under the prior, and the over-coverage near the center makes up for them exactly.",
+      "Coverage near 100% happens only for θ near the prior mean. Averaged over the prior, the excess near the center balances the shortfall in the tails."
+    ],
+    "try": "Run Baseline, then Stress, and compare the blue line with the averaged coverage. Then try Contrast."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Data as informative as the prior", "values": {"se": 1, "seed": 24},
+     "note": "The page's defaults: prior N(0, 1) and data with standard error 1, so prior and data get equal weight."},
+    {"id": "contrast", "label": "Precise data", "values": {"se": 0.2, "seed": 24},
+     "note": "Standard error 0.2: the data dominate, so coverage is close to 90% at almost every fixed θ."},
+    {"id": "stress", "label": "Very noisy data", "values": {"se": 2, "seed": 24},
+     "note": "Standard error 2: the prior dominates, coverage is near 100% close to 0 and very low in the tails, yet it still averages 90%."}
+  ],
+  "metrics": [
+    {"id": "averaged", "label": "Coverage averaged over the prior", "unit": "percent", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Share of 5,000 problems, with θ drawn from the prior, whose 90% posterior interval contains θ."},
+    {"id": "cov_center", "label": "Coverage at θ = 0", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Coverage over 800 simulations with θ fixed at the prior mean."},
+    {"id": "cov_tail", "label": "Coverage at θ = 2.4", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "Coverage with θ fixed 2.4 prior standard deviations from the prior mean."},
+    {"id": "cov_min", "label": "Lowest coverage on the grid", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "The smallest fixed-θ coverage for θ from −3 to 3."}
+  ],
+  "explanation": "The posterior shrinks the estimate toward the prior mean. Near the prior mean that shrinkage helps, so intervals cover more than 90%; far out it pulls estimates the wrong way, so they cover less. When θ is drawn from the prior, those regions occur in exactly the proportions the prior implies, and coverage averages to 90%.",
+  "assumptions": [
+    "The prior is θ ~ N(0, 1), and it really describes how θ varies across problems.",
+    "The data are y ~ N(θ, se) with known se.",
+    "Intervals are the posterior mean ± 1.645 posterior sd.",
+    "Fixed-θ coverage uses 800 simulations; the average uses 5,000 draws of θ from the prior."
+  ],
+  "boundary": "Average calibration depends on the prior matching the reference set of problems. If the true values came from a wider distribution than the prior, averaged coverage would fall below 90%; and for any single θ far from the prior mean, coverage can be well below nominal, most of all when the data are weak (Stress).",
+  "takeaway": "Bayesian probability is calibrated over its reference set: check it by simulating from the prior and the model.",
+  "question": {
+    "prompt": "Your Bayesian 90% intervals cover the truth 90% of the time when θ is drawn from the prior. A colleague tests them at θ = 2.5, far from the prior mean, and finds 70% coverage. Is something broken?",
+    "choices": [
+      "Yes: Bayesian intervals should cover 90% at every θ.",
+      "Yes: the prior must be wrong.",
+      "Not necessarily: calibration holds on average over the prior, not at each fixed θ."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "That is the frequentist guarantee, which holds for every fixed θ. The Bayesian guarantee is averaged over the prior's reference set.",
+      "Low coverage at one unusual θ is expected even when the prior is right. It would signal a problem only if such θ values were common in the problems you actually face.",
+      "Right. Shrinkage toward the prior mean helps near the center and hurts in the tails; averaged over θ drawn from the prior, coverage is 90%."
+    ]
+  },
+  "apply": {
+    "scenario": "A reviewer says your Bayesian intervals have no frequency guarantees.",
+    "action": "Run a simulation-based calibration check: draw parameters from the prior, simulate data, fit the model and report coverage across draws. Show also how coverage varies with the true value, so readers see where the prior helps and where it costs."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; normalPosterior is unit-tested in tests/stats.test.mjs. The 90% average is an exact property of the model, which the Monte Carlo estimate should match within about one percentage point.",
+  "data": {
+    "description": "Coverage at each fixed θ on the grid (31 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (24).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "theta": "Fixed true value.",
+      "coverage": "Coverage of the 90% posterior interval at that θ.",
+      "prior_density": "Prior density at that θ."
+    }
+  },
+  "outcome": [
+    "{",
+    "  const at = t => coverage.grid.find(d => Math.abs(d.theta - t) < 1e-9).cov;",
+    "  return {",
+    "    metrics: {averaged: coverage.averaged, cov_center: at(0), cov_tail: at(2.4), cov_min: lx.min(coverage.grid.map(d => d.cov))},",
+    "    rows: coverage.grid.map(d => ({theta: lx.round(d.theta, 2), coverage: d.cov, prior_density: lx.round(d.prior, 5)}))",
+    "  };",
+    "}"
+  ]
+}

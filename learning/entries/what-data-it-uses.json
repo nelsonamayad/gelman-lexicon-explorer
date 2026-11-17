@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "what-data-it-uses",
+  "entry_order": 66,
+  "mode": "STAT",
+  "limitation": "One randomized experiment with one pre-test covariate and a weak normal prior. It shows the size of the gain from extra information relative to a change of inference method, not that methods never matter.",
+  "minutes": 3,
+  "at_a_glance": "The most important aspect of a statistical method is not what it does with the data but what data it uses. Adding relevant information, such as a pre-test score, usually matters far more than switching between Bayesian and frequentist inference.",
+  "practice_context": "Your team debates Bayesian versus frequentist analysis of a small trial while ignoring the participants' baseline scores, which you collected but didn't use.",
+  "objectives": [
+    "Compare the precision gained by adding a correlated covariate with that gained by changing the inference method.",
+    "Choose where to invest effort to improve an estimate: more relevant data or a different procedure."
+  ],
+  "prediction": {
+    "prompt": "Make the pre-test unrelated to the outcome (Contrast: correlation 0). How much does adjusting for it help?",
+    "choices": [
+      "As much as in Baseline",
+      "A lot, since more variables always help",
+      "Not at all: an unrelated covariate brings no information"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "The gain in Baseline came from the pre-test's correlation of 0.8 with the outcome. Remove the correlation and the gain disappears.",
+      "A covariate helps only to the extent it predicts the outcome. An unrelated one adds a parameter to estimate and no information.",
+      "Right. Adjustment reduces the residual variance by a factor 1 − ρ²; with ρ = 0, nothing is reduced."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (a tiny experiment)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Strong pre-test, 60 per arm", "values": {"rho": 0.8, "n": 60, "seed": 66},
+     "note": "The page's defaults: a pre-test correlated 0.8 with the outcome, 60 participants per arm."},
+    {"id": "contrast", "label": "Useless pre-test", "values": {"rho": 0, "n": 60, "seed": 66},
+     "note": "The pre-test is unrelated to the outcome: adjusting for it gains nothing."},
+    {"id": "stress", "label": "Tiny experiment", "values": {"rho": 0.8, "n": 20, "seed": 66},
+     "note": "Only 20 per arm: the weak prior starts to matter a little, but the pre-test still matters far more."}
+  ],
+  "metrics": [
+    {"id": "rmse_freq", "label": "Error, outcome only", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "Root-mean-square error of the difference in means over 300 replications. The true effect is 0.3."},
+    {"id": "rmse_bayes", "label": "Error, Bayesian, outcome only", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same with a weak N(0, 1) prior on the effect."},
+    {"id": "rmse_pre", "label": "Error, adjusting for the pre-test", "unit": "number", "digits": 3, "origin": "Monte Carlo",
+     "definition": "The same for a regression on treatment and pre-test."},
+    {"id": "gain_pre", "label": "Error saved by the pre-test", "unit": "percent", "origin": "Monte Carlo",
+     "definition": "How much smaller the adjusted error is than the outcome-only error, as a share of the latter."}
+  ],
+  "explanation": "A difference in means has a standard error proportional to the outcome's standard deviation. Adjusting for a pre-test correlated ρ with the outcome removes the part of that variation the pre-test predicts, shrinking the standard error by a factor √(1 − ρ²). A weak prior, by contrast, barely moves an estimate that the data already pin down.",
+  "assumptions": [
+    "A randomized experiment with a true effect of 0.3 and outcome sd 1.",
+    "The pre-test is standard normal and correlated ρ with the outcome.",
+    "The Bayesian analysis uses a N(0, 1) prior on the effect.",
+    "300 replications of the experiment."
+  ],
+  "boundary": "An unrelated covariate (Contrast) brings no gain; the principle is about relevant information. In very small samples (Stress), the choice of prior starts to matter, and a strong, well-founded prior is itself extra information; the point is that information, not the inference engine, does the work.",
+  "takeaway": "To improve an estimate, ask first what other relevant data you could bring in; the inference method matters less.",
+  "question": {
+    "prompt": "You can either switch your analysis to a Bayesian method with a weak prior, or add a pre-treatment measure correlated 0.7 with the outcome. Which is likely to improve precision more?",
+    "choices": [
+      "Switching to the Bayesian method.",
+      "Adding the pre-treatment measure.",
+      "Both about equally."
+    ],
+    "correct_index": 1,
+    "feedback": [
+      "With a weak prior and the same data, the Bayesian estimate is nearly identical to the classical one.",
+      "Right. A correlation of 0.7 cuts the residual variance in half, roughly like doubling the sample size; a weak prior does almost nothing.",
+      "They differ by a lot: one adds real information, the other mostly changes the label on the same estimate."
+    ]
+  },
+  "apply": {
+    "scenario": "You're planning the analysis of a randomized trial and have baseline measures you hadn't planned to use.",
+    "action": "Prespecify adjustment for the baseline measures most correlated with the outcome, and spend analysis effort on finding other relevant data (historical controls, related trials) before debating the inference framework."
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The browser test runs every scenario; ols and normalPosterior are unit-tested in tests/stats.test.mjs.",
+  "data": {
+    "description": "Error of each analysis (4 rows).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (66).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "analysis": "Which analysis.",
+      "uses": "Outcome only, or uses the pre-test.",
+      "rmse": "Root-mean-square error over 300 replications."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {rmse_freq: methods[0].rmse, rmse_bayes: methods[1].rmse, rmse_pre: methods[2].rmse, gain_pre: 1 - methods[2].rmse / methods[0].rmse},",
+    "  rows: methods.map(d => ({analysis: d.m, uses: d.data, rmse: lx.round(d.rmse, 5)}))",
+    "})"
+  ]
+}

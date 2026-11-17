@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "slug": "edlin-factor",
+  "entry_order": 51,
+  "mode": "STAT",
+  "limitation": "True effects are normal around zero, the case where one factor fits every estimate. Under more realistic priors, with many effects near zero and a few large ones, the right factor varies by estimate; the simulation can't show that.",
+  "minutes": 4,
+  "at_a_glance": "The Edlin factor is how much you should scale down a published estimate. Published results have passed through the significance filter, so the best guess for the true effect is smaller than the number in the abstract.",
+  "practice_context": "A government agency plans a national program using the effect size from one small, significant pilot study.",
+  "objectives": [
+    "Predict how the Edlin factor depends on the spread of true effects relative to the studies' noise.",
+    "Apply a defensible shrinkage factor to a published estimate instead of a one-size-fits-all rule."
+  ],
+  "prediction": {
+    "prompt": "Make true effects large relative to the noise (Contrast: τ = 1, se = 0.25). What will the Edlin factor be?",
+    "choices": [
+      "Close to 1: published estimates need little shrinking",
+      "About 0.4, as in Baseline",
+      "Close to 0"
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. The factor is τ²/(τ² + se²) = 1/1.0625 ≈ 0.94: when studies are precise relative to how much effects vary, the significance filter barely distorts them.",
+      "The factor depends on τ and se. In Baseline they are similar (0.2 and 0.25), which gives about 0.4; here τ is four times se.",
+      "A factor near 0 means published estimates are almost all noise, which happens when true effects are tiny relative to the standard error, the opposite of this setting."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (tiny effects, noisy studies)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Effects about the size of the noise", "values": {"tau": 0.2, "se": 0.25, "seed": 51},
+     "note": "The page's defaults: true effects vary with sd 0.2, and each study has standard error 0.25."},
+    {"id": "contrast", "label": "Large effects, precise studies", "values": {"tau": 1, "se": 0.25, "seed": 51},
+     "note": "Effects vary four times as much as the noise: published estimates need little scaling down."},
+    {"id": "stress", "label": "Tiny effects, noisy studies", "values": {"tau": 0.05, "se": 0.25, "seed": 51},
+     "note": "True effects are tiny relative to the noise: published estimates are mostly noise, and any generic rule such as halving them is far too generous."}
+  ],
+  "metrics": [
+    {"id": "n_pub", "label": "Studies published", "unit": "count", "origin": "Monte Carlo",
+     "definition": "Studies, out of 5,000, whose estimate was significant and so got published."},
+    {"id": "factor", "label": "Edlin factor (simulated)", "unit": "number", "digits": 2, "origin": "Monte Carlo",
+     "definition": "Slope of a line through the origin of true effect on published estimate."},
+    {"id": "theory", "label": "Edlin factor (theory)", "unit": "number", "digits": 2, "origin": "Analytical",
+     "definition": "τ²/(τ² + se²), the posterior-mean factor under the normal model."},
+    {"id": "exaggeration", "label": "Published ÷ true magnitude", "unit": "ratio", "digits": 1, "origin": "Monte Carlo",
+     "definition": "Average |published estimate| divided by the average |true effect| of the same studies."}
+  ],
+  "explanation": "Under a normal model of true effects, the best guess for an effect given an estimate is the estimate times τ²/(τ² + se²). Selection doesn't change that factor, but it guarantees that the estimates you see are the large ones, where the gap between the estimate and its shrunk value is biggest. That is why the published record overstates effects, and why the right factor depends on the field.",
+  "assumptions": [
+    "True effects in the literature are normal around zero with sd τ.",
+    "Every study has the same standard error.",
+    "Only significant estimates (|estimate| > 1.96 se) are published.",
+    "5,000 studies; the factor is fitted to the published ones."
+  ],
+  "boundary": "With tiny true effects (Stress), the factor is near 0.04: a generic rule of thumb such as halving would leave published estimates more than ten times too large. With large, precisely estimated effects (Contrast), the factor is close to 1. One number cannot fit every field; and under priors with many exact zeros, the right factor differs even between estimates in the same field.",
+  "takeaway": "Scale down published estimates by an amount that depends on how noisy the studies are relative to the effects they study.",
+  "question": {
+    "prompt": "A colleague proposes multiplying every published effect, in every field, by 0.5. What is the problem?",
+    "choices": [
+      "Nothing: 0.5 is a safe compromise for all fields.",
+      "Published estimates are unbiased, so no factor is needed.",
+      "The right factor depends on noise relative to true effects, so one number fits no field well."
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "In a noisy field the right factor may be 0.1 or less, so 0.5 would still overstate effects fivefold; in a precise field 0.5 would understate them.",
+      "Each estimate may be unbiased on its own, but the published ones were selected for being large, so as a group they overstate the truth.",
+      "Right. The factor is roughly τ²/(τ² + se²): close to 1 when studies are precise relative to the effects, close to 0 when they are noisy."
+    ]
+  },
+  "apply": {
+    "scenario": "You need an effect size for a power calculation and the only estimate is from a small, significant pilot.",
+    "action": "Estimate the pilot's standard error and a plausible spread of true effects from similar studies, compute an Edlin factor from them, scale the pilot estimate down accordingly, and plan the new study for that smaller effect."
+  },
+  "advanced": {
+    "question": "By how much should a published estimate be scaled down to predict the true effect, or a replication?",
+    "design": "A simulated literature of 200,000 studies with true effects from N(0, 0.2²), standard error 0.15 and publication only when significant; each study also gets a simulated replication.",
+    "estimand": "The Edlin factor: the least-squares slope of the true effect on the published estimate.",
+    "assumptions": "Normal true effects centered at zero, a common standard error, and publication on significance alone.",
+    "evaluation": "The Edlin factor among published estimates is about 0.64, equal to the normal–normal shrinkage factor; scaling published estimates by it cuts the error in predicting replications from 0.25 to 0.19.",
+    "interpretation": "Selection decides which estimates you see, not what a given estimate implies, so the factor depends on how large true effects are relative to study noise. Estimate it for your field rather than borrowing a number.",
+    "script": "learning/applications/edlin-factor.R"
+  },
+  "simulation_type": "monte-carlo",
+  "validation_status": "runtime-tested",
+  "validation_note": "The page shows the simulated factor next to the closed form τ²/(τ² + se²); the browser test runs every scenario.",
+  "data": {
+    "description": "One row per published study.",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (51).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Random seed of the run.",
+      "study": "Study number among the published.",
+      "true_effect": "The study's true effect.",
+      "estimate": "Its published estimate."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {n_pub: edlin.n, factor: edlin.factor, theory: edlin.theory, exaggeration: lx.ratio(edlin.absEst, edlin.absTrue)},",
+    "  rows: lit.filter(d => d.pub).map((d, i) => ({study: i + 1, true_effect: lx.round(d.theta, 4), estimate: lx.round(d.est, 4)}))",
+    "})"
+  ]
+}

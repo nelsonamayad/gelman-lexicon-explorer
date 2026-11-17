@@ -1,5 +1,6 @@
 # The Chris Rock Effect: births by day of year, averaged over weekdays.
-set.seed(42) # <1>
+noise <- 0.025 # day-to-day noise (sd of log births) # <1>
+set.seed(42)
 
 holidays <- c( # <2>
   "1" = -0.3, "185" = -0.3, "245" = -0.3, "304" = -0.05,
@@ -16,7 +17,7 @@ births <- do.call(rbind, lapply(0:4, function(k) { # five years # <3>
     weekend = dow >= 5,
     births = 10000 * exp(ifelse(dow >= 5, -0.22, 0) +
       0.05 * sin(2 * pi * (doy - 101) / 365) +
-      hol + near + rnorm(365, 0, 0.025))
+      hol + near + rnorm(365, 0, noise))
   )
 }))
 avg <- tapply( # <4>
@@ -41,7 +42,7 @@ cat(
 )
 
 # Annotations
-# 1. Fixes the random numbers so the run is reproducible. This script has no page control: the page's only control picks which panel to show.
+# 1. The page's control for the day-to-day noise (the display choice is the two panels below), and the seed that fixes the random numbers.
 # 2. Six holidays and how much they lower births, on the log scale.
 # 3. Five years of made-up daily births with a weekend dip, a seasonal wave, the holiday dips and noise.
 # 4. The display that produces the shock of recognition: each day of the year, averaged over weekdays only.

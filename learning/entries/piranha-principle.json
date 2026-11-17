@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "slug": "piranha-principle",
+  "entry_order": 74,
+  "mode": "STAT",
+  "limitation": "The calculation assumes independent predictors with equal correlations; correlated predictors loosen the bound somewhat, as the page notes. It is a consistency check on a set of claims, not evidence about any particular one.",
+  "minutes": 3,
+  "at_a_glance": "Large effects can't all coexist: if dozens of incidental factors each had a large effect on the same outcome, together they would explain more than all of its variation. The piranha argument is a joint check that needs no replication.",
+  "practice_context": "A literature reports that room temperature, a smiley face, the weather and a dozen other incidental cues each have a large effect on the same decision.",
+  "objectives": [
+    "Estimate whether a set of claimed independent effects fits in the outcome's variance budget.",
+    "Recognize when a literature's claims are jointly impossible, whatever each study shows."
+  ],
+  "prediction": {
+    "prompt": "Make each claimed effect small (Contrast: r = 0.1 for 20 factors). Can they all coexist?",
+    "choices": [
+      "No, it's still impossible",
+      "Only barely",
+      "Yes, easily: together they explain about 20% of the variance"
+    ],
+    "correct_index": 2,
+    "feedback": [
+      "Twenty factors with r = 0.1 explain 20 × 0.01 = 20% of the variance, comfortably within the budget.",
+      "At r = 0.1 the bound allows up to 100 such factors; 20 use only a fifth of the budget.",
+      "Right. R² = K r² = 20 × 0.01 = 0.2. Small effects can coexist in large numbers; it is large effects that crowd each other out."
+    ],
+    "try": "Run Baseline, then Contrast, then Stress (just inside the budget)."
+  },
+  "presets": [
+    {"id": "baseline", "label": "Twenty large effects", "values": {"r": 0.3, "K": 20},
+     "note": "The page's defaults: 20 independent factors, each claimed to correlate 0.3 with the outcome."},
+    {"id": "contrast", "label": "Twenty small effects", "values": {"r": 0.1, "K": 20},
+     "note": "The same number of factors with correlation 0.1 each: they fit easily."},
+    {"id": "stress", "label": "Just inside the budget", "values": {"r": 0.3, "K": 11},
+     "note": "Eleven factors at 0.3 explain 99% of the variance: possible only if nothing else in the world affects the outcome."}
+  ],
+  "metrics": [
+    {"id": "r2", "label": "Implied variance explained", "unit": "percent", "origin": "Analytical",
+     "definition": "K × r²: the share of the outcome's variance the claimed factors would jointly explain."},
+    {"id": "max_k", "label": "Most such factors possible", "unit": "count", "origin": "Analytical",
+     "definition": "⌊1/r²⌋: the largest number of independent factors of this size that fit in the budget."},
+    {"id": "verdict", "label": "Verdict", "unit": "text", "origin": "Analytical",
+     "definition": "Whether the claims fit within 100% of the variance."}
+  ],
+  "explanation": "For roughly independent predictors, the squared correlations add up to the share of variance they jointly explain, which can't exceed 1. Each large effect uses up a big piece of a fixed budget, so only a few can coexist. A literature claiming many large, independent effects on one outcome is claiming more explained variance than exists.",
+  "assumptions": [
+    "The claimed factors are roughly independent of each other.",
+    "Each has the same correlation r with the outcome.",
+    "R² = K r², which is exact for independent predictors.",
+    "There is no randomness: the calculation is exact."
+  ],
+  "boundary": "Small effects (Contrast) can coexist in large numbers. Claims just inside the budget (Stress) are possible only if nothing else matters. Correlated predictors loosen the constraint somewhat, but then the effects aren't separate, which undermines the claim that each one matters independently.",
+  "takeaway": "Check claims jointly: many large independent effects on one outcome can't all be true.",
+  "question": {
+    "prompt": "A literature reports 15 independent incidental factors, each correlated about 0.3 with the same behavior. What does the piranha argument imply?",
+    "choices": [
+      "They can't all be right: together they'd explain 135% of the variance.",
+      "Each must be replicated separately before anything can be said.",
+      "The factors must interact, so their effects add up to more."
+    ],
+    "correct_index": 0,
+    "feedback": [
+      "Right. 15 × 0.09 = 1.35: more than all the variance there is. At least some of the effects must be much smaller than reported.",
+      "Replication helps, but the joint argument already shows, without new data, that the set of claims is impossible as stated.",
+      "Interactions don't create variance out of nothing; the outcome's total variance is still the budget."
+    ]
+  },
+  "apply": {
+    "scenario": "You're reviewing a meta-analysis that catalogs many independent influences on the same outcome.",
+    "action": "Add up the squared correlations (or the implied shares of variance) of the reported effects; if they exceed what the outcome's variability allows, flag that the literature as a whole must be overstating effects, and ask which estimates are most likely inflated."
+  },
+  "simulation_type": "analytic",
+  "validation_status": "runtime-tested",
+  "validation_note": "Exact arithmetic; the browser test runs every scenario.",
+  "data": {
+    "description": "Implied variance explained for 1 to 50 factors (50 rows, no random draws).",
+    "columns": {
+      "entry_id": "Entry number in Gelman's list (74).",
+      "scenario": "Scenario id or custom.",
+      "seed": "Always 'deterministic'.",
+      "factors": "Number of claimed factors.",
+      "r_squared": "Implied share of variance explained."
+    }
+  },
+  "outcome": [
+    "({",
+    "  metrics: {r2: K * r * r, max_k: Math.floor(1 / (r * r)), verdict: K * r * r > 1 ? \"Impossible: R² above 100%\" : \"Fits in the budget\"},",
+    "  rows: budget.map(d => ({factors: d.k, r_squared: lx.round(d.r2, 5)}))",
+    "})"
+  ]
+}
