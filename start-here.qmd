@@ -19,7 +19,7 @@ Every entry has the same shape.
 2. **At a glance** says what the idea is and when it matters, with tags for the difficulty, the kind of lesson (a statistical mechanism, a decision exercise or a toy model) and how long it takes.
 3. **The simulation** comes with a guided experiment. Make a prediction, run the Baseline, Contrast and Stress scenarios, compare two runs side by side, and read why the result comes out as it does. **Reset to defaults** goes back to the start, and **Share** copies a link to your settings or downloads the data and code.
 4. **Check your learning** asks one question, with feedback on every answer. You can try again.
-5. **What it is, Why it matters and How it works** explain the idea, from plain words to the statistics behind it, and **Try it in research** suggests how to use it in your own work.
+5. **What it is, Why it matters and How it works** explain the idea, from plain words to the statistics behind it, and **Try it in research** suggests how to use it in your own work. The more technical material is folded into colored boxes that open when you click them: *How it works* in blue, the lesson's explanation in blue and its assumptions in orange, and the advanced mini-studies in green. The limits of each demonstration, in yellow, always stay open.
 6. **Show simulation code** has the same simulation in Observable JS, R and Python. Copy it, or run the R and Python versions in your browser.
 7. **Related entries** at the end are where to go next.
 

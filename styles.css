@@ -1153,9 +1153,22 @@ body:not(.quarto-dark) .lx-step { color: #2d6299; }
   border: 1px solid var(--bs-border-color);
   border-radius: 0.45rem;
 }
-.lx-explain > summary, .lx-advanced > summary { font-weight: 700; cursor: pointer; color: var(--bs-body-color); }
-.lx-explain[open] > summary { margin-bottom: 0.5rem; }
-.lx-advanced { margin: 1rem 0; padding: 0.6rem 0.9rem; border: 1px dashed var(--bs-border-color); border-radius: 0.45rem; }
+.lx-explain .callout { margin: 0.6rem 0; }
+.lx-explain > p:first-child { margin-bottom: 0.25rem; }
+
+/* Collapsible callouts (folded material: How it works, the lesson's
+   explanation and assumptions, the advanced mini-study). _a11y.html makes
+   each header a keyboard-operable button named by its title. */
+.callout-header[data-bs-toggle="collapse"] { cursor: pointer; }
+.callout-header[data-bs-toggle="collapse"]:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+/* Printed pages show the folded material. */
+@media print {
+  .callout-collapse.collapse { display: block !important; height: auto !important; }
+  .callout-btn-toggle { display: none !important; }
+}
 .lx-checklist { list-style: none; padding-left: 0; margin: 0.25rem 0; }
 .lx-checklist li { margin: 0.15rem 0; }
 .lx-checklist .lx-tick { display: inline-block; width: 1.2em; font-weight: 700; }

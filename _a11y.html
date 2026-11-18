@@ -23,6 +23,30 @@ document.addEventListener("DOMContentLoaded", function () {
       i.removeAttribute("role");
     }
   });
+  // Collapsible callouts: Quarto makes the header a plain <div> with a
+  // generic aria-label ("Toggle callout"), so keyboard users can't reach it
+  // and screen readers don't hear its title. Make it a button named by its
+  // type and title; Bootstrap keeps aria-expanded up to date.
+  document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (head) {
+    var title = head.querySelector(".callout-title-container");
+    head.setAttribute("role", "button");
+    head.setAttribute("tabindex", "0");
+    head.removeAttribute("aria-label");
+    if (title) {
+      var hidden = title.querySelector(".screen-reader-only");
+      var kind = hidden ? hidden.textContent.trim() : "";
+      var name = title.textContent.replace(kind, "").trim();
+      // "Note: Why it happens": the callout type, which sighted readers get
+      // from its color, then its title.
+      if (name) head.setAttribute("aria-label", (kind ? kind + ": " : "") + name);
+    }
+    head.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        head.click();
+      }
+    });
+  });
   // The listing filter box has a placeholder but no label.
   document.querySelectorAll("input.search").forEach(function (input) {
     if (!input.getAttribute("aria-label")) input.setAttribute("aria-label", "Filter entries by text");

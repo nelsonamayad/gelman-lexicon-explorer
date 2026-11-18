@@ -63,6 +63,13 @@ The learning release: every entry becomes a guided experiment.
 - Entry pages now put the simulation and its guided experiment first, then the
   explanation (*What it is*, *Why it matters*, *How it works*). Every original
   section keeps its heading and anchor.
+- The more technical material is folded into collapsed callouts, colored by
+  content, that readers open on request: *How it works* and the lesson's
+  explanation (blue notes), the lesson's assumptions and boundary cases
+  (orange caution), and the advanced mini-studies (green tips). The limits of
+  each demonstration stay visible (yellow warning). Callout headers are
+  keyboard-operable buttons named by their type and title, and the folded text
+  shows without JavaScript and when printing.
 - Simulations extended where a lesson needed a substantive third scenario,
   always in the Observable JS, R and Python versions together: Mister P, The
   Pinch-Hitter Syndrome, The Chris Rock Effect, The Status-Reversal Heuristic,

@@ -32,7 +32,7 @@ website:
   repo-url: https://github.com/nelsonamayad/gelman-lexicon-explorer
   repo-branch: main
   repo-actions: [edit, issue]
-  favicon: assets/logo.svg
+  favicon: assets/logo-curves.svg
   search:
     location: navbar
     type: overlay
@@ -55,7 +55,7 @@ website:
     policy-url: about.html#privacy
     prefs-text: "Cookie preferences"
   navbar:
-    logo: assets/logo.svg
+    logo: assets/logo-curves.svg
     logo-alt: "Lexicon Explorer logo"
     title: false
     # Icons are Bootstrap Icons (https://icons.getbootstrap.com). The theme and
@@ -169,6 +169,8 @@ format:
     include-in-header:
       # An in-memory localStorage stand-in when the browser blocks storage.
       - _storage.html
+      # Without JavaScript, show the contents of collapsed callouts.
+      - _noscript.html
       - _analytics.html
     include-after-body:
       - _a11y.html

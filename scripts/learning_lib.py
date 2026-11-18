@@ -452,22 +452,27 @@ learningOutcome = {outcome}
 lxSync = lxLesson.update(learningOutcome, {{{vals}}})
 ```
 
-<details id="lx-explain" class="lx-explain">
-<summary>5 · Explain: why it happens, and when it doesn't</summary>
+::::: {{#lx-explain .lx-explain}}
+[5 · Explain: why it happens, and when it doesn't]{{.lx-step}}
 
-**Why.** {md_inline(lesson["explanation"])}
+:::: {{.callout-warning appearance="simple" title="What this demonstration can't show"}}
+{md_inline(lesson["limitation"])}
+::::
 
+:::: {{.callout-note .lx-why collapse="true" title="Why it happens"}}
+{md_inline(lesson["explanation"])}
+
+**The point.** {md_inline(lesson["takeaway"])}
+::::
+
+:::: {{.callout-caution .lx-assumptions collapse="true" title="Assumptions and boundary cases"}}
 **What this demonstration assumes.**
 
 {assumptions}
 
 **Boundary case.** {md_inline(lesson["boundary"])}
-
-**What it shows, and what it doesn't.** {md_inline(lesson["limitation"])}
-
-**The point.** {md_inline(lesson["takeaway"])}
-
-</details>
+::::
+:::::
 """
 
 
@@ -504,8 +509,7 @@ def render_apply(lesson, row):
     adv = lesson.get("advanced")
     if adv:
         out += f"""
-<details class="lx-advanced">
-<summary>Advanced application: a reproducible mini-study</summary>
+::::: {{.callout-tip .lx-advanced collapse="true" title="Advanced application: a reproducible mini-study"}}
 
 **Research question.** {md_inline(adv["question"])}
 
@@ -520,8 +524,7 @@ def render_apply(lesson, row):
 **Interpretation.** {md_inline(adv["interpretation"])}
 
 **Script.** [`{adv["script"]}`](../{adv["script"]}) (base R; run it with `Rscript {adv["script"]}` from the project folder).
-
-</details>
+:::::
 """
     return out
 

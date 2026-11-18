@@ -119,7 +119,11 @@ export async function launch() {
       ws.close();
       proc.kill();
       await sleep(200);
-      rmSync(profile, {recursive: true, force: true, maxRetries: 5});
+      try {
+        rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});
+      } catch {
+        /* Windows can hold Chrome's files a moment longer; a leftover temp profile is harmless */
+      }
     },
   };
 }

@@ -59,7 +59,7 @@ Every entry has a short guided experiment built around its simulation. It works 
 2. **Predict first.** Before running anything, you pick what you expect to happen. The answer is revealed only after you commit, with feedback on every choice.
 3. **Scenarios.** Three preset scenarios, Baseline, Contrast and Stress, set the controls to show the entry's point, a case where it changes, and a case that tests its limits. Each scenario changes the model, not just the random seed.
 4. **Observe and compare.** Up to four labeled results appear under the chart, each with its unit and whether it comes from a formula, a Monte Carlo simulation, a toy model or your own choice. Results that can't be computed say *N/A* and why. **Compare** freezes one run as A so you can set up another as B and see them side by side.
-5. **Explain.** A short explanation says why the result comes out as it does, the assumptions behind it, and where it stops holding.
+5. **Explain.** The limits of the demonstration are always shown. A short explanation of why the result comes out as it does, and the assumptions behind it with the cases where it stops holding, are folded into boxes that open on request.
 6. **Check your learning** asks one question about a new situation, with feedback on every answer. You can try again; a right answer isn't needed to complete the entry.
 7. **Try it in research** suggests one concrete thing to do in your own work.
 8. **Share and reproduce.** The address bar records the scenario and settings, so a copied link reopens the same experiment. You can also download the settings and results as CSV or JSON, the simulated data where there are any, and the R and Python versions with your settings filled in.

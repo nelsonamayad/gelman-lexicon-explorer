@@ -445,6 +445,25 @@ function track(event, order) {
   }
 }
 
+// Expand a collapsed Quarto callout (a Bootstrap collapse), or open a <details>.
+function openCallout(box) {
+  if (!box) return;
+  if (box.tagName === "DETAILS") {
+    box.open = true;
+    return;
+  }
+  const body = box.querySelector(".callout-collapse");
+  const head = box.querySelector(".callout-header");
+  if (!body || body.classList.contains("show")) return;
+  const C = window.bootstrap && window.bootstrap.Collapse;
+  if (C) C.getOrCreateInstance(body, {toggle: false}).show();
+  else body.classList.add("show");
+  if (head) {
+    head.classList.remove("collapsed");
+    head.setAttribute("aria-expanded", "true");
+  }
+}
+
 function download(name, text, type) {
   const blob = new Blob([text], {type});
   const a = document.createElement("a");
@@ -716,8 +735,7 @@ class Lesson {
         parts.push(h("p", {class: "lx-hint", text: "Run the scenarios below to see it in the simulation."}));
       }
       fb.replaceChildren(...parts);
-      const ex = document.getElementById("lx-explain");
-      if (ex && ex.tagName === "DETAILS") ex.open = true;
+      openCallout(document.querySelector("#lx-explain .lx-why"));
     });
   }
 

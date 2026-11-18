@@ -115,7 +115,8 @@ const IN_PAGE = String.raw`async () => {
   else reveal.click();
   await tick();
   if (!pfb.textContent.includes(L.cfg.prediction.feedback[L.cfg.prediction.correct_index])) P("Reveal did not explain the answer");
-  if (!document.getElementById("lx-explain").open) P("Reveal did not open the explanation");
+  const why = document.querySelector("#lx-explain .lx-why .callout-header");
+  if (!why || why.getAttribute("aria-expanded") !== "true") P("Reveal did not open the explanation");
   const stressId = (L.cfg.presets.find((x) => x.id === "stress") || L.cfg.presets[2]).id;
   // Compare
   await L.applyPreset(L.cfg.presets[0].id);

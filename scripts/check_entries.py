@@ -105,6 +105,13 @@ def main():
             say(f"missing section(s): {[s for s, p in zip(SECTIONS, pos) if p == -1]}")
         elif pos != sorted(pos):
             say("sections out of order")
+        # How it works is the detailed mechanism: its body sits in a collapsed
+        # blue callout, so readers open it only if they want it.
+        how = re.search(r"^## How it works\n(.*?)(?=^<!-- learning:|^## )", text, re.S | re.M)
+        if how and not re.match(r'\s*:::: \{\.callout-note \.lx-mechanism collapse="true" title="[^"]+"\}\n',
+                                how.group(1)):
+            say('How it works should be wrapped in a collapsed callout: '
+                ':::: {.callout-note .lx-mechanism collapse="true" title="The mechanism, step by step"}')
 
         plots = len(re.findall(r"Plot\.plot\(\{", text))
         if plots == 0:

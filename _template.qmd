@@ -146,7 +146,15 @@ html`<div class="sim-readout">${md`The sample mean is **${fmt(mean(sim.map(d => 
 
 <!-- The mechanism. Use a small formula or a numbered chain of reasoning where
      it helps. For aphorisms about research culture, state the mechanism the
-     slogan points at and say plainly that the simulation is a toy model. -->
+     slogan points at and say plainly that the simulation is a toy model.
+     The body goes in a collapsed blue (note) callout, so readers open the
+     details only if they want them; check_entries.py requires it. Title it
+     "The mechanism, step by step", adding ", with the math" when the section
+     has formulas. -->
+
+:::: {.callout-note .lx-mechanism collapse="true" title="The mechanism, step by step"}
+The mechanism, in a few sentences or numbered steps.
+::::
 
 ## Key takeaways
 

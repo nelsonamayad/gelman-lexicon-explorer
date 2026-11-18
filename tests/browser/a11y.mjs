@@ -11,7 +11,8 @@
 //    buttons, the prediction choices and buttons, a simulation slider and the
 //    quiz; every focused control shows a visible focus indicator; a
 //    prediction can be chosen and locked in, and a quiz answer checked, with
-//    the keyboard alone, and the feedback lands in an aria-live region.
+//    the keyboard alone, and the feedback lands in an aria-live region; a
+//    collapsed callout is a named button that Enter opens.
 // 3. Reduced motion: with prefers-reduced-motion, no animation runs.
 // 4. Failure handling: blocked localStorage, a malformed shared link,
 //    blocked webR/Pyodide/MathJax servers, and JavaScript turned off. Reading
@@ -115,7 +116,7 @@ async function keyboardCheck(browser) {
   const p = await browser.open(`concepts/${slug}.html`);
   try {
     await p.waitFor(READY, 45000);
-    const seen = {scenario: false, predict: false, lock: false, slider: false, quiz: false};
+    const seen = {scenario: false, predict: false, lock: false, slider: false, quiz: false, callout: false};
     const invisible = new Set();
     for (let i = 0; i < 400 && !Object.values(seen).every(Boolean); i++) {
       await key(p, "Tab");
@@ -126,6 +127,7 @@ async function keyboardCheck(browser) {
       if (/Lock in my prediction/.test(f.text)) seen.lock = true;
       if (f.slider) seen.slider = true;
       if (f.name === "lx-quiz-choice") seen.quiz = true;
+      if (/callout-header/.test(f.cls)) seen.callout = true;
       if ((f.inLesson || f.slider) && !f.visible) invisible.add(`${f.tag}.${f.cls.split(" ")[0]} "${f.text}"`);
     }
     const missing = Object.entries(seen).filter(([, v]) => !v).map(([k]) => k);
@@ -159,6 +161,16 @@ async function keyboardCheck(browser) {
     const quiz = await p.eval(`(() => { const fb = document.querySelector('#lx-check .lx-feedback');
       return {recorded: !!window.lexiconLesson.record().quiz_attempted, live: fb && fb.getAttribute('aria-live'), text: fb ? fb.textContent.trim().length : 0}; })()`);
     report(quiz.recorded && quiz.live === "polite" && quiz.text > 0, `keyboard answers the check question on ${slug}`, JSON.stringify(quiz));
+    // A collapsed callout (How it works) opens with Enter.
+    await p.eval(`document.querySelector('.lx-mechanism .callout-header').focus(); true`);
+    await key(p, "Enter");
+    await p.eval("new Promise(r => setTimeout(r, 600))");
+    const fold = await p.eval(`(() => { const h = document.querySelector('.lx-mechanism .callout-header');
+      const b = document.querySelector('.lx-mechanism .callout-collapse');
+      return {role: h.getAttribute('role'), name: h.getAttribute('aria-label'), expanded: h.getAttribute('aria-expanded'),
+        shown: b.classList.contains('show') && b.getBoundingClientRect().height > 0}; })()`);
+    report(fold.role === "button" && /Note: The mechanism/.test(fold.name || "") && fold.expanded === "true" && fold.shown,
+      `keyboard opens a collapsed callout on ${slug}`, JSON.stringify(fold));
     const errs = p.errors.filter((e) => !benign(e));
     report(!errs.length, `no console errors during keyboard use on ${slug}`, errs.slice(0, 2).join("; "));
   } catch (e) {
@@ -281,9 +293,11 @@ async function noScriptCheck(browser) {
       what: (document.getElementById("what-it-is") || {textContent: ""}).textContent.length,
       glance: /At a glance/.test(document.body.textContent),
       predict: document.querySelectorAll("#lx-predict li").length,
+      folded: [...document.querySelectorAll(".callout-collapse")].filter(b => b.getBoundingClientRect().height === 0).length,
       source: !!document.getElementById("source")})`, returnByValue: true});
     const v = JSON.parse(r.result.value);
-    report(v.what > 200 && v.glance && v.predict >= 2 && v.source, `without JavaScript the explanation and lesson text are readable on ${slug}`, JSON.stringify(v));
+    report(v.what > 200 && v.glance && v.predict >= 2 && v.source && v.folded === 0,
+      `without JavaScript the explanation, lesson text and folded callouts are readable on ${slug}`, JSON.stringify(v));
   } catch (e) {
     report(false, `no-JavaScript reading on ${slug}`, "test error: " + e.message.split("\n")[0]);
   } finally {
