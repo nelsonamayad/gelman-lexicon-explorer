@@ -31,3 +31,6 @@ node_modules/
 
 # Test outputs read by scripts/learning_report.py
 learning/reports/
+
+# Site reviews and the generated coverage report: local working notes, never pushed
+reviews/

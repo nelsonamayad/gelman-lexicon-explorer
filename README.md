@@ -124,7 +124,8 @@ node tests/browser/perf.mjs              # LCP and CLS baselines (recorded, not 
 ```
 
 `python scripts/learning_report.py` writes `reviews/learning-coverage.md` from
-the lessons and the saved test outputs (see its docstring).
+the lessons and the saved test outputs (see its docstring). `reviews/` holds
+local working notes and is not in the repository.
 
 After adding an entry or changing an entry's theme, kind, related entries,
 simulation cells, scripts or lesson, run `python scripts/build_groups.py`: it
@@ -167,7 +168,6 @@ reciprocal. A new entry also needs a lesson in `learning/entries/<slug>.json`;
 | `scripts/` | The incremental renderer, `build_groups.py`, the checks, the coverage report, the release-date script and `make_cards.py` (preview cards in `assets/cards/`) |
 | `_quarto.yml`, `_brand.yml`, `styles.css` | Site structure, brand and styling |
 | `.github/workflows/` | Check-and-publish workflow (Netlify) and a manual alternative (Posit Connect Cloud) |
-| `reviews/` | Full reviews of the site and what was fixed after each |
 
 ## For maintainers: releases and publishing
 
