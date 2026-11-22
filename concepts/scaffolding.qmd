@@ -154,13 +154,13 @@ lxSync = lxLesson.update(learningOutcome, {tau, seed})
 [5 · Explain: why it happens, and when it doesn't]{.lx-step}
 
 :::: {.callout-warning appearance="simple" title="What this demonstration can't show"}
-A three-rung scaffold for group means with an empirical-Bayes estimate of the between-group spread. Real scaffolds add predictors, interactions or varying slopes one at a time; this one shows only the logic of comparing neighbouring models.
+A three-rung scaffold for group means with an empirical-Bayes estimate of the between-group spread. Real scaffolds add predictors, interactions or varying slopes one at a time; this one shows only the logic of comparing neighboring models.
 ::::
 
 :::: {.callout-note .lx-why collapse="true" title="Why it happens"}
 Partial pooling weights each group's own mean against the overall mean according to how much information the group has (its size) and how much the groups really differ (τ). Fitting the simpler models next to it shows that trade directly: small groups slide toward complete pooling, large groups stay near their own means.
 
-**The point.** Understand a model by its neighbours: fit simpler and richer versions and see which choice moves which estimate.
+**The point.** Understand a model by its neighbors: fit simpler and richer versions and see which choice moves which estimate.
 ::::
 
 :::: {.callout-caution .lx-assumptions collapse="true" title="Assumptions and boundary cases"}

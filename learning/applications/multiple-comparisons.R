@@ -28,14 +28,14 @@ one_rep <- function() {
   tau2_hat <- max(0, var(y) - se^2)
   w <- tau2_hat / (tau2_hat + se^2)
   partial <- mean(y) + w * (y - mean(y))
-  post_sd <- sqrt(w * se^2 + (1 - w) * se^2 / J)
+  diff_sd <- sqrt(2 * w) * se
   rmse <- function(e) sqrt(mean((e - theta)^2))
   pairs <- combn(J, 2)
   d_true <- theta[pairs[1, ]] - theta[pairs[2, ]]
   d_raw <- y[pairs[1, ]] - y[pairs[2, ]]
   d_pp <- partial[pairs[1, ]] - partial[pairs[2, ]]
   sig_raw <- abs(d_raw) > 1.96 * sqrt(2) * se
-  sig_pp <- abs(d_pp) > 1.96 * sqrt(2) * post_sd
+  sig_pp <- abs(d_pp) > 1.96 * diff_sd
   c(none = rmse(y), complete = rmse(rep(mean(y), J)),
     partial = rmse(partial),
     wrong_raw = sum(sig_raw & sign(d_raw) != sign(d_true)),

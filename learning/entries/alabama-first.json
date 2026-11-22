@@ -3,7 +3,7 @@
   "slug": "alabama-first",
   "entry_order": 14,
   "mode": "DECISION",
-  "limitation": "The metrics describe the layout (how often neighbouring rows change region, how big the steps between neighbours are, where the top state sits), not how fast or accurately people read it; no perceptual study was run. Which order is best depends on the reader's question.",
+  "limitation": "The metrics describe the layout (how often neighboring rows change region, how big the steps between neighbors are, where the top state sits), not how fast or accurately people read it; no perceptual study was run. Which order is best depends on the reader's question.",
   "minutes": 3,
   "at_a_glance": "Alphabetical order is the software default for tables and charts, and it is almost never the order that shows a pattern. Sort by the value or by a meaningful grouping, and the comparison the reader cares about appears.",
   "practice_context": "A report shows 50 states' test scores in an alphabetical bar chart, and the committee reading it wants to know which regions are falling behind.",
@@ -20,11 +20,11 @@
     ],
     "correct_index": 2,
     "feedback": [
-      "Alphabetical order interleaves the regions: here the region changes between 35 of the 49 pairs of neighbouring rows, so the regional difference has to be assembled in your head.",
+      "Alphabetical order interleaves the regions: here the region changes between 35 of the 49 pairs of neighboring rows, so the regional difference has to be assembled in your head.",
       "Sorting by value shows the ranking, and the colors start to cluster, but the regions are still mixed together; you'd have to count colors at the top and bottom to compare them.",
       "Grouping by region puts each region's states in one block, so a regional difference becomes a visible shift between blocks, and sorting within blocks shows the spread inside each region."
     ],
-    "try": "Run Baseline, then Contrast and By value, and watch how often the region changes between neighbouring rows."
+    "try": "Run Baseline, then Contrast and By value, and watch how often the region changes between neighboring rows."
   },
   "presets": [
     {
@@ -71,19 +71,19 @@
   "metrics": [
     {
       "id": "switches",
-      "label": "Region changes between neighbours",
+      "label": "Region changes between neighbors",
       "unit": "count",
       "origin": "Worked example",
-      "definition": "How many of the 49 pairs of neighbouring rows switch from one region to another. Fewer switches mean regions sit together."
+      "definition": "How many of the 49 pairs of neighboring rows switch from one region to another. Fewer switches mean regions sit together."
     },
     {
       "id": "mean_step",
-      "label": "Average step between neighbours",
+      "label": "Average step between neighbors",
       "unit": "number",
       "digits": 1,
       "suffix": "points",
       "origin": "Worked example",
-      "definition": "Average absolute difference in the outcome between neighbouring rows. Small steps mean similar values sit together."
+      "definition": "Average absolute difference in the outcome between neighboring rows. Small steps mean similar values sit together."
     },
     {
       "id": "top_row",
@@ -100,7 +100,7 @@
       "definition": "Whether a reader can jump to a named state (alphabetical order) or has to scan the list."
     }
   ],
-  "explanation": "Readers compare neighbours. Alphabetical order puts states next to each other for reasons unrelated to the data, so similar values are scattered and the region color changes between most neighbouring rows. Sorting by value lines up the ranking; grouping by region puts each region's states together, so a regional difference becomes a visible shift between blocks.",
+  "explanation": "Readers compare neighbors. Alphabetical order puts states next to each other for reasons unrelated to the data, so similar values are scattered and the region color changes between most neighboring rows. Sorting by value lines up the ranking; grouping by region puts each region's states together, so a regional difference becomes a visible shift between blocks.",
   "assumptions": [
     "The values and colors are identical in every order; only the arrangement changes.",
     "The reader's task is a comparison (regions or ranking), except in the lookup scenario.",

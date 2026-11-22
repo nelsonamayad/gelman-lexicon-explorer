@@ -21,7 +21,7 @@ listing:
 
 Every entry in the lexicon already includes a base-R version of its simulation under **Show simulation code**. These four **Try it in R** pages go a step further: they are hands-on labs that run R directly in your browser with [webR](https://docs.r-wasm.org/webr/latest/) (R compiled to WebAssembly), with nothing to install.
 
-Each lab breaks a core idea from the [Start here](../start-here.qmd) tour into small, editable steps, gives you concrete **Predict → Modify → Observe** experiments to try on the code, and ends with a short **Your turn** coding exercise with a hint and a worked solution.
+Each lab breaks a core statistical idea from the lexicon (three from the [Start here](../start-here.qmd) tour, plus *Mathematical Simplicity*) into small, editable steps, gives you concrete **Predict → Modify → Observe** experiments to try on the code, and ends with a short **Your turn** coding exercise with a hint and a worked solution.
 
 ::: {.callout-tip title="The four-step fake-data workflow in R"}
 Throughout his books and blog posts, Andrew Gelman advocates **fake-data simulation** as the best way to understand what a statistical method actually does before trusting it on real data. Every lab here follows the same four-step pattern in base R:

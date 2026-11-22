@@ -106,7 +106,12 @@ Plot.plot({
 //| echo: false
 {
   const g = (q, j, k) => summary.find(d => d.good === q && d.jargon === j)[k];
-  return html`<div class="sim-readout">${md`Jargon raises ratings of *bad* explanations from **${fmt(g("Bad explanation", "Plain", "rating"))}** to **${fmt(g("Bad explanation", "With jargon", "rating"))}**, while their accuracy stays at **${fmt(100 * g("Bad explanation", "With jargon", "accuracy"), 0)}%**. The tingle feels like cleaning and does no cleaning.`}</div>`;
+  const plain = g("Bad explanation", "Plain", "rating"), jarg = g("Bad explanation", "With jargon", "rating");
+  const lift = jarg - plain;
+  const note = expertise >= 0.95
+    ? `With expert readers who can judge the content themselves, jargon leaves ratings of *bad* explanations virtually unchanged (**${fmt(plain)}** plain vs **${fmt(jarg)}** with jargon), while accuracy stays at **${fmt(100 * g("Bad explanation", "With jargon", "accuracy"), 0)}%**.`
+    : `Jargon ${lift > 0.05 ? "raises" : "barely changes"} ratings of *bad* explanations from **${fmt(plain)}** to **${fmt(jarg)}**, while their accuracy stays at **${fmt(100 * g("Bad explanation", "With jargon", "accuracy"), 0)}%**. The tingle feels like cleaning and does no cleaning.`;
+  return html`<div class="sim-readout">${md`${note}`}</div>`;
 }
 ```
 

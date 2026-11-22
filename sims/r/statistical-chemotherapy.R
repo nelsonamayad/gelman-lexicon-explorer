@@ -28,7 +28,7 @@ matplot(c_grid, cbind(p_value(z_key, c_grid), p_value(z_placebo, c_grid)), # <4>
   ylab = "p-value"
 )
 abline(h = 0.05, lty = 2)
-abline(v = dose, col = "grey60")
+abline(v = dose, col = "#8a8a8a")
 legend("bottomright", c("Key result", "Placebo test (should be null)"),
   col = c("#2166ac", "#d6604d"), lwd = 2, bty = "n"
 )

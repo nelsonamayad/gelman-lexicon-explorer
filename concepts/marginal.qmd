@@ -237,7 +237,7 @@ segments(x0 - 1, p(x0) - slope, x0 + 1, p(x0) + slope,
   col = "#d6604d",
   lwd = 2
 )
-rug(x[1:800], col = "grey60")
+rug(x[1:800], col = "#8a8a8a")
 ```
 1. The page's controls: the slope of the logistic model and the point at which to take the derivative.
 2. Fixes the random numbers so the run is reproducible.

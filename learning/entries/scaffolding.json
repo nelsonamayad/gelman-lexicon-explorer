@@ -3,7 +3,7 @@
   "slug": "scaffolding",
   "entry_order": 21,
   "mode": "STAT",
-  "limitation": "A three-rung scaffold for group means with an empirical-Bayes estimate of the between-group spread. Real scaffolds add predictors, interactions or varying slopes one at a time; this one shows only the logic of comparing neighbouring models.",
+  "limitation": "A three-rung scaffold for group means with an empirical-Bayes estimate of the between-group spread. Real scaffolds add predictors, interactions or varying slopes one at a time; this one shows only the logic of comparing neighboring models.",
   "minutes": 3,
   "at_a_glance": "To understand a complex model, fit simpler and richer relatives next to it and compare their results. Seeing which modeling choice moves which estimate is how you learn what the final model is doing.",
   "practice_context": "Your multilevel model of school test scores gives one small school a much lower estimate than its raw average, and the principal asks why.",
@@ -97,7 +97,7 @@
     "The scaffold shows point estimates, not their uncertainty."
   ],
   "boundary": "When the groups really differ (Contrast), partial pooling stays close to no pooling for all but the tiniest groups; when they hardly differ (Stress), it collapses toward complete pooling. Two rungs agreeing doesn't prove either is right: it may mean the data can't tell the models apart, which is itself worth knowing.",
-  "takeaway": "Understand a model by its neighbours: fit simpler and richer versions and see which choice moves which estimate.",
+  "takeaway": "Understand a model by its neighbors: fit simpler and richer versions and see which choice moves which estimate.",
   "question": {
     "prompt": "In a scaffold of complete, no and partial pooling, one group's estimate barely changes between no pooling and partial pooling. What is the most likely reason?",
     "choices": [

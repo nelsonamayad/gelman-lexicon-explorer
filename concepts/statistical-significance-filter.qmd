@@ -246,7 +246,7 @@ cat("Power: ", round(100 * power), "%; ", sum(sig), " of 400 significant\n",
 
 plot(1:400, est, # <6>
   pch = 19, cex = 0.6,
-  col = ifelse(sig, "#d6604d", "grey70"), xlab = "Replication",
+  col = ifelse(sig, "#d6604d", "#8a8a8a"), xlab = "Replication",
   ylab = "Estimate"
 )
 abline(h = theta, lwd = 2, col = "#2166ac")

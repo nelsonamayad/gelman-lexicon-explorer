@@ -6,7 +6,7 @@
   "limitation": "One simple regression on the 32 men's mile world records from 1913 to 1999. A straight line is a rough description of records, which can't keep falling linearly; the point is what the coefficients mean, not the model.",
   "minutes": 3,
   "at_a_glance": "Be careful when centering and scaling regression predictors. Regress the mile record on raw calendar year and the intercept is the predicted record in the year Jesus was born: a meaningless extrapolation, with an inflated standard error.",
-  "practice_context": "A regression table reports an intercept of 1006 seconds for the mile world record, and a reader wonders what it means.",
+  "practice_context": "A regression table reports an intercept of 1007 seconds for the mile world record, and a reader wonders what it means.",
   "objectives": [
     "Predict which coefficients change, and which don't, when a predictor is centered.",
     "Choose a centering point that makes every reported coefficient describe something inside the data."

@@ -309,16 +309,18 @@ def main():
     # ---- version ----
     version = L.site_version()
     index = open(os.path.join(ROOT, "index.qmd"), encoding="utf-8").read()
-    m = re.search(r"\[Version ([\d.]+),[^\]]*\]\{\.site-version\}", index)
+    m = re.search(r"\[Version ([\d.]+),\s*([^\].]+)\.?\]\{\.site-version\}", index)
     if not m or m.group(1) != version:
         say(f"index.qmd's version line doesn't say Version {version} (VERSION file)")
     changelog = os.path.join(ROOT, "CHANGELOG.md")
     if not os.path.exists(changelog):
         say("CHANGELOG.md is missing")
     else:
-        top = re.search(r"^## \[?([\d.]+)", open(changelog, encoding="utf-8").read(), re.M)
+        top = re.search(r"^## \[?([\d.]+)\]?\s*[–-]\s*(.+)$", open(changelog, encoding="utf-8").read(), re.M)
         if not top or top.group(1) != version:
             say(f"CHANGELOG.md's latest version is not {version}")
+        elif m and m.group(2).strip() != top.group(2).strip():
+            say(f"index.qmd date ({m.group(2).strip()!r}) disagrees with CHANGELOG.md ({top.group(2).strip()!r})")
 
     for w in warnings:
         print("warning:", w)

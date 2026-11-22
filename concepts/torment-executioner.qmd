@@ -81,7 +81,7 @@ spun = {
 
 ```{ojs}
 html`<table class="table table-sm" style="max-width: 520px;"><thead><tr><th>Technical term</th><th>After the spinner</th></tr></thead>
-<tbody>${spun.map(d => html`<tr><td>${d.orig}</td><td style="${d.out !== d.orig ? "color:#d6604d; font-weight:600" : ""}">${d.out}</td></tr>`)}</tbody></table>`
+<tbody>${spun.map(d => html`<tr><td>${d.orig}</td><td class="${d.out !== d.orig ? "sim-accent-red" : ""}" style="${d.out !== d.orig ? "font-weight:600" : ""}">${d.out}</td></tr>`)}</tbody></table>`
 ```
 
 ```{ojs}
@@ -181,7 +181,7 @@ spun = {
 }
 
 html`<table class="table table-sm" style="max-width: 520px;"><thead><tr><th>Technical term</th><th>After the spinner</th></tr></thead>
-<tbody>${spun.map(d => html`<tr><td>${d.orig}</td><td style="${d.out !== d.orig ? "color:#d6604d; font-weight:600" : ""}">${d.out}</td></tr>`)}</tbody></table>`
+<tbody>${spun.map(d => html`<tr><td>${d.orig}</td><td class="${d.out !== d.orig ? "sim-accent-red" : ""}" style="${d.out !== d.orig ? "font-weight:600" : ""}">${d.out}</td></tr>`)}</tbody></table>`
 
 Plot.plot({
   ariaLabel: "Torment executioner: simulation chart",

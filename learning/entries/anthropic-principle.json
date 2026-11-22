@@ -15,9 +15,9 @@
   "prediction": {
     "prompt": "Suppose samples can be at most 10 and effects of 0.5 sd are already visible by eye (Stress). How much statistics territory is left?",
     "choices": [
-      "About the same as Baseline",
-      "None: anything large enough to detect is already obvious",
-      "More than Baseline"
+      "About the same share of effects as in Baseline",
+      "None: anything detectable is already obvious",
+      "More than in Baseline, as smaller effects count"
     ],
     "correct_index": 1,
     "feedback": [

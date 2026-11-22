@@ -30,7 +30,7 @@ Source check: ✓ The explanation was checked against the source.
 
 Be careful when centering and scaling regression predictors. Regress the mile record on raw calendar year and the intercept is the predicted record in the year Jesus was born: a meaningless extrapolation, with an inflated standard error.
 
-**When it matters.** A regression table reports an intercept of 1006 seconds for the mile world record, and a reader wonders what it means.
+**When it matters.** A regression table reports an intercept of 1007 seconds for the mile world record, and a reader wonders what it means.
 
 ::: {.lx-tags}
 [Intermediate]{.lx-tag} [Decision exercise]{.lx-tag .lx-mode-decision} [About 3 minutes]{.lx-tag}

@@ -1,0 +1,5 @@
+# Keep simulation scripts LF on all platforms so browser fetch() tools
+# (js/learning.js and _sim-tools.html) and Windows local renders stay identical
+# to Linux CI builds.
+sims/** text eol=lf
+learning/applications/** text eol=lf

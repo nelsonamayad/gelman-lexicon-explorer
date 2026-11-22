@@ -86,7 +86,7 @@ stableDigits = {
 ```{ojs}
 html`<table class="table table-sm" style="max-width: 280px; font-family: var(--bs-font-monospace);">
 <thead><tr><th>Replication</th><th style="text-align:right">Estimate</th></tr></thead>
-<tbody>${stableDigits.strs.map((s, i) => html`<tr><td>${i + 1}</td><td style="text-align:right; white-space:pre">${s.slice(0, stableDigits.k)}<span style="color:#d6604d">${s.slice(stableDigits.k)}</span></td></tr>`)}</tbody></table>`
+<tbody>${stableDigits.strs.map((s, i) => html`<tr><td>${i + 1}</td><td style="text-align:right; white-space:pre">${s.slice(0, stableDigits.k)}<span class="sim-accent-red">${s.slice(stableDigits.k)}</span></td></tr>`)}</tbody></table>`
 ```
 
 ```{ojs}
@@ -197,7 +197,7 @@ stableDigits = {
 
 html`<table class="table table-sm" style="max-width: 280px; font-family: var(--bs-font-monospace);">
 <thead><tr><th>Replication</th><th style="text-align:right">Estimate</th></tr></thead>
-<tbody>${stableDigits.strs.map((s, i) => html`<tr><td>${i + 1}</td><td style="text-align:right; white-space:pre">${s.slice(0, stableDigits.k)}<span style="color:#d6604d">${s.slice(stableDigits.k)}</span></td></tr>`)}</tbody></table>`
+<tbody>${stableDigits.strs.map((s, i) => html`<tr><td>${i + 1}</td><td style="text-align:right; white-space:pre">${s.slice(0, stableDigits.k)}<span class="sim-accent-red">${s.slice(stableDigits.k)}</span></td></tr>`)}</tbody></table>`
 
 Plot.plot({
   ariaLabel: "What to include: simulation chart",

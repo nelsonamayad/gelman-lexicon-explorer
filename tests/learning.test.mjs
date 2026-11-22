@@ -208,6 +208,25 @@ test("stripAnnotations removes markers and the trailer", () => {
   assert.equal(stripAnnotations(R).includes("Annotations"), false);
 });
 
+test("stripAnnotations and patchScript handle Windows CRLF line endings", () => {
+  const rCrlf = R.replace(/\n/g, "\r\n");
+  const pyCrlf = PY.replace(/\n/g, "\r\n");
+  assert.equal(stripAnnotations(rCrlf).includes("# <1>"), false);
+  assert.equal(stripAnnotations(rCrlf).includes("Annotations"), false);
+  const map = {theta: {kind: "assign", var: "theta"}, se: {kind: "assign", var: "se"}, seed: {kind: "seed"},
+    order: {kind: "assign", var: "order"}, bw: {kind: "assign", var: "bw"}};
+  const r = patchScript(rCrlf, "r", map, controls, {theta: 0.4, se: 0.1, seed: 99, order: "By value", bw: true});
+  assert.equal(r.manual.length, 0);
+  assert.match(r.code, /^theta <- 0\.4 # true effect$/m);
+  assert.match(r.code, /^set\.seed\(99\)$/m);
+  assert.doesNotMatch(r.code, /# <\d>|# Annotations/);
+  const p = patchScript(pyCrlf, "python", {theta: {kind: "assign", var: "theta"}, bw: {kind: "assign", var: "bw"},
+    seed: {kind: "seed"}}, controls, {theta: 0.75, bw: true, seed: 12});
+  assert.equal(p.manual.length, 0);
+  assert.match(p.code, /^theta = 0\.75  # true effect$/m);
+  assert.match(p.code, /default_rng\(12\)/);
+});
+
 test("metric helpers return NaN instead of throwing on empty input", () => {
   assert.ok(Number.isNaN(M.mean([])));
   assert.ok(Number.isNaN(M.share([], () => true)));

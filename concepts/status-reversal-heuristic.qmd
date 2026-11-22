@@ -107,7 +107,14 @@ Plot.plot({
 //| echo: false
 {
   const m = (s, k) => mean(claims.filter(d => d.status === s).map(d => +d[k]));
-  return html`<div class="sim-readout">${md`Average confidence: high-status claims **${pct(m("High-status source", "judged"))}**, low-status **${pct(m("Low-status source", "judged"))}**. Actual accuracy: **${pct(m("High-status source", "correct"))}** vs **${pct(m("Low-status source", "correct"))}**, which is the same. The red curve below the diagonal means overconfidence in high-status claims. ${premium > 0 ? `Here high-status sources really are more often right (advantage ${premium.toFixed(1)} in log-odds), so a bonus of the same size would be calibrated, and status reversal would now undersell them.` : "Set the bonus to 0, which is what status reversal does, and both curves sit on the diagonal."}`}</div>`;
+  const gap = Math.abs(bonus - premium);
+  const accNote = premium === 0 ? ", which is the same." : `, a real gap of ${pct(m("High-status source", "correct") - m("Low-status source", "correct"))} in favor of high-status sources.`;
+  const calNote = gap < 0.05
+    ? (premium > 0 ? `With the status bonus matching the real track-record advantage (${premium.toFixed(1)} in log-odds), both curves sit on the diagonal: judgments are calibrated, and status reversal would now undersell high-status sources.` : "With the status bonus at 0, both curves sit on the diagonal: judgments are calibrated.")
+    : bonus > premium
+      ? "The red curve below the diagonal means overconfidence in high-status claims because the bonus exceeds any real track-record advantage."
+      : "Here the real track-record advantage exceeds the bonus, so evaluators under-rate high-status claims (red curve above the diagonal).";
+  return html`<div class="sim-readout">${md`Average confidence: high-status claims **${pct(m("High-status source", "judged"))}**, low-status **${pct(m("Low-status source", "judged"))}**. Actual accuracy: **${pct(m("High-status source", "correct"))}** vs **${pct(m("Low-status source", "correct"))}**${accNote} ${calNote}`}</div>`;
 }
 ```
 

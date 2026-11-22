@@ -14,9 +14,9 @@
   "prediction": {
     "prompt": "Make true effects large relative to the noise (Contrast: τ = 1, se = 0.25). What will the Edlin factor be?",
     "choices": [
-      "Close to 1: published estimates need little shrinking",
-      "About 0.4, as in Baseline",
-      "Close to 0"
+      "Close to 1 (little shrinking needed)",
+      "About 0.4, roughly the same as Baseline",
+      "Close to 0 (almost all noise)"
     ],
     "correct_index": 0,
     "feedback": [

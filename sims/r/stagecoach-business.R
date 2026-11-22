@@ -21,7 +21,7 @@ cat("Error with padding ", padding, ": ",
 )
 
 plot(i, obs, # <6>
-  col = "grey70", pch = 19, cex = 0.5, xlab = "Time",
+  col = "#8a8a8a", pch = 19, cex = 0.5, xlab = "Time",
   ylab = "Signal"
 )
 lines(i, msg, lty = 2, lwd = 2)

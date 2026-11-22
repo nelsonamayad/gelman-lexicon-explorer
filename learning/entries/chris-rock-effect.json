@@ -12,7 +12,7 @@
     "Recognize when a graph that shows nothing familiar points to a problem with the data or the display."
   ],
   "prediction": {
-    "prompt": "Switch to the day-of-year display (Contrast). How clearly will the Christmas dip stand out against the typical swing between neighbouring points?",
+    "prompt": "Switch to the day-of-year display (Contrast). How clearly will the Christmas dip stand out against the typical swing between neighboring points?",
     "choices": [
       "Less clearly than in the raw series",
       "Far more clearly: averaging over weekdays removes the weekly zigzag",
@@ -21,7 +21,7 @@
     "correct_index": 1,
     "feedback": [
       "The raw series swings up and down every weekend, so a single dip is lost among the zigzags. Averaging weekdays removes that cycle.",
-      "Right. The typical swing between neighbouring points drops sharply once weekends are averaged out, so the Christmas dip stands out several times more clearly.",
+      "Right. The typical swing between neighboring points drops sharply once weekends are averaged out, so the Christmas dip stands out several times more clearly.",
       "The data are the same, but the display decides which variation sits next to which. Removing the weekly cycle changes what the eye can compare."
     ],
     "try": "Run Baseline, then Contrast, then Stress (much noisier data)."
@@ -35,14 +35,14 @@
      "note": "The same display with twelve times the day-to-day noise: the familiar patterns are much harder to see, because the data no longer show them clearly."}
   ],
   "metrics": [
-    {"id": "swing", "label": "Typical swing between neighbours", "unit": "percent", "digits": 1, "origin": "Worked example",
+    {"id": "swing", "label": "Typical swing between neighbors", "unit": "percent", "digits": 1, "origin": "Worked example",
      "definition": "Average absolute change between consecutive plotted points, as a share of the average level."},
     {"id": "xmas_dip", "label": "Christmas dip", "unit": "percent", "origin": "Worked example",
      "definition": "How far the plotted value on Christmas falls below the average of the three plotted points on each side."},
     {"id": "standout", "label": "Dip ÷ typical swing", "unit": "ratio", "digits": 1, "origin": "Worked example",
      "definition": "How many typical swings deep the Christmas dip is: a rough measure of how much it stands out."}
   ],
-  "explanation": "In the raw series, every weekend drops births by about a fifth, so neighbouring points swing up and down all year and a holiday dip is one bump among hundreds. Averaging each day of the year over weekdays removes the weekly cycle, so the slow seasonal wave and the holiday dips become the largest features, and the eye finds them at once.",
+  "explanation": "In the raw series, every weekend drops births by about a fifth, so neighboring points swing up and down all year and a holiday dip is one bump among hundreds. Averaging each day of the year over weekdays removes the weekly cycle, so the slow seasonal wave and the holiday dips become the largest features, and the eye finds them at once.",
   "assumptions": [
     "Simulated births: a weekend drop, a seasonal wave, holiday dips and log-normal day-to-day noise.",
     "Five years of data; the weekday of each date shifts from year to year.",

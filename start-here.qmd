@@ -31,7 +31,7 @@ Completed entries are ticked on the tours and listed on [your progress](progress
 1. **[The Statistical Significance Filter](concepts/statistical-significance-filter.qmd).** Significant estimates from noisy studies are overestimates. This is the idea behind half the lexicon.
 2. **[Kangaroo](concepts/kangaroo.qmd).** What happens when the noise is so large that a study can't learn anything at all.
 3. **[The Garden of Forking Paths](concepts/garden-of-forking-paths.qmd).** How honest researchers, running one analysis each, still end up with too many false positives.
-4. **[16](concepts/sixteen.qmd).** Why "the effect was stronger in women" usually means very little.
+4. **[16](concepts/sixteen.qmd).** Why *the effect was stronger in women* usually means very little.
 
 ## Part 2: What to do instead
 

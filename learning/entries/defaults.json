@@ -14,9 +14,9 @@
   "prediction": {
     "prompt": "Make effects large across users (Stress: typical effect size 3). How will the flat prior's error compare with the best default's?",
     "choices": [
-      "Much worse, as in Baseline",
-      "Nearly the same: when effects are large, shrinkage matters little",
-      "Better than any finite default"
+      "Much worse than the best default, as in Baseline",
+      "Nearly the same: shrinkage matters little here",
+      "Better than any finite default prior scale"
     ],
     "correct_index": 1,
     "feedback": [

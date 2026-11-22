@@ -34,7 +34,8 @@ if (!existsSync(AXE)) {
 const axeSource = readFileSync(AXE, "utf8");
 
 const ENTRIES = ["statistical-significance-filter", "mister-p", "weakly-informative-priors", "javert-paradox",
-  "alabama-first", "click-through-solution", "year-jesus-was-born", "greshams-law-bad-science"];
+  "alabama-first", "click-through-solution", "year-jesus-was-born", "greshams-law-bad-science",
+  "what-to-include", "torment-executioner"];
 const TEMPLATES = ["index.html", "start-here.html", "problems.html", "progress.html", "tours/reviewers.html",
   "themes/noise-and-evidence.html", "kinds/fallacies.html", "about.html", "random.html"];
 const DARK = 'try { localStorage.setItem("quarto-color-scheme", "alternate"); } catch (e) {}';
@@ -72,7 +73,10 @@ const INTERACT = String.raw`async () => {
 }`;
 
 async function axeCheck(browser, page, {dark = false, interact = false} = {}) {
-  const p = await browser.open(page, {init: dark ? DARK : ""});
+  // random.html redirects immediately to a random entry; block listings.json so
+  // axe audits random.html itself deterministically rather than a random entry.
+  const block = page === "random.html" ? ["*listings.json*"] : [];
+  const p = await browser.open(page, {init: dark ? DARK : "", block});
   const label = `axe ${page}${dark ? " (dark)" : ""}${interact ? " after answering" : ""}`;
   try {
     if (page.startsWith("concepts/")) await p.waitFor(READY, 45000);
@@ -386,7 +390,7 @@ await withBrowser(resolve(ROOT, "_site"), async (browser) => {
   for (const s of ENTRIES.slice(0, 5)) await axeCheck(browser, `concepts/${s}.html`, {dark: true});
   for (const s of ENTRIES.slice(0, 5)) await axeCheck(browser, `concepts/${s}.html`, {interact: true});
   for (const t of TEMPLATES) await axeCheck(browser, t);
-  for (const t of ["index.html", "problems.html", "progress.html"]) await axeCheck(browser, t, {dark: true});
+  for (const t of ["index.html", "problems.html", "progress.html", "about.html"]) await axeCheck(browser, t, {dark: true});
   await keyboardCheck(browser);
   await motionCheck(browser, "index.html");
   await motionCheck(browser, "concepts/statistical-significance-filter.html");

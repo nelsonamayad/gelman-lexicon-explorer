@@ -40,9 +40,12 @@ GLOBAL_FILES = [
     ROOT / "_brand.yml",
     ROOT / "_sidebar.yml",
     ROOT / "styles.css",
+    ROOT / "_storage.html",
+    ROOT / "_noscript.html",
     ROOT / "_a11y.html",
     ROOT / "_analytics.html",
     ROOT / "_sim-tools.html",
+    ROOT / "_learning.html",
     ROOT / "concepts" / "_metadata.yml",
     ROOT / "r" / "_metadata.yml",
     ROOT / "scripts" / "post_render.py",
@@ -59,7 +62,13 @@ INDEX_FILES = [
 # Project resources do not require every HTML page to be regenerated.  A
 # single incremental render is enough for Quarto to synchronize them into
 # _site, so use the home page as that lightweight render target.
-RESOURCE_DIRS = [ROOT / "assets", ROOT / "js", ROOT / "sims"]
+RESOURCE_DIRS = [
+    ROOT / "assets",
+    ROOT / "js",
+    ROOT / "sims",
+    ROOT / "learning" / "inventory.json",
+    ROOT / "learning" / "applications",
+]
 
 THEME_PAGES = {
     "Noise and evidence": "noise-and-evidence",

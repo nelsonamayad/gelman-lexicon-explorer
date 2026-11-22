@@ -484,17 +484,17 @@ and less when the paths are correlated. Gelman and Loken's point is different. A
 
 ::::: {.callout-tip .lx-advanced collapse="true" title="Advanced application: a reproducible mini-study"}
 
-**Research question.** With one dataset and no true effect, how often does an analyst who makes reasonable data-dependent choices (outcome, subgroup, covariate adjustment) report a significant result?
+**Research question.** With one dataset and no true effect, how often does an analyst who makes reasonable data-dependent choices (outcome, subgroup, covariate adjustment) report a significant result without running multiple tests?
 
 **Design and data.** 2,000 simulated datasets of 200 people with two correlated outcomes, a binary subgroup variable and a covariate; the treatment has no effect.
 
 **Estimand.** The treatment effect, which is zero for every outcome and subgroup.
 
-**Assumptions.** The analyst reports the best-looking of 12 reasonable analyses (2 outcomes, 3 samples, with or without the covariate); the preregistered analysis is outcome 1 in everyone, unadjusted.
+**Assumptions.** Three analysts on 12 available paths (2 outcomes, 3 samples, with or without the covariate): preregistered (outcome 1, everyone, unadjusted), forking paths (one test chosen from raw differences without checking p-values), and fishing (smallest p-value across all 12).
 
-**Evaluation.** The preregistered analysis is significant about 5% of the time; the best-looking analysis about 30% of the time, below 1 − 0.95¹² because the analyses are correlated.
+**Evaluation.** Preregistered is significant about 5% of the time, forking paths about 22% of the time, and fishing about 30% of the time (below 1 − 0.95¹² because the paths are correlated).
 
-**Interpretation.** No one needs to run many tests and hide most of them: each dataset suggests its own analysis. Preregister the main analysis, or report every reasonable analysis as a multiverse.
+**Interpretation.** Even running one test and never checking the other 11 p-values pushes the false-positive rate above 20% when the data choose the path; fishing is higher still. Preregister the main analysis, or report every reasonable analysis as a multiverse.
 
 **Script.** [`learning/applications/garden-of-forking-paths.R`](../learning/applications/garden-of-forking-paths.R) (base R; run it with `Rscript learning/applications/garden-of-forking-paths.R` from the project folder).
 :::::

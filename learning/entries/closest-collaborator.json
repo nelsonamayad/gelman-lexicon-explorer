@@ -15,9 +15,9 @@
   "prediction": {
     "prompt": "With 30% of decisions documented and a memory half-life of 4 months (Baseline), how many of the 40 decisions can you reconstruct after two years?",
     "choices": [
-      "About 30",
-      "About 12: little more than the documented ones",
-      "About 20"
+      "About 30, including most undocumented ones",
+      "About 12, little more than the documented ones",
+      "About 20, roughly half of the total decisions"
     ],
     "correct_index": 1,
     "feedback": [

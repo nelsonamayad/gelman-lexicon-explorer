@@ -56,9 +56,9 @@
   "question": {
     "prompt": "A paper shows its results barely change across three priors, all with a normal likelihood. What's the most important missing check?",
     "choices": [
-      "A fourth, even wider prior.",
-      "A larger number of MCMC iterations.",
-      "Refitting with a different data model, such as heavier-tailed errors."
+      "Trying a fourth, even wider prior distribution.",
+      "Running a larger number of MCMC iterations.",
+      "Refitting with a heavier-tailed data model."
     ],
     "correct_index": 2,
     "feedback": [

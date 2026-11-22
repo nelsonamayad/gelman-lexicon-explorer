@@ -259,7 +259,7 @@ plot(est[o], 1:30, # <7>
   xlab = "Estimate with 95% interval", ylab = "Specification"
 )
 segments(est[o] - 1.96 * se, 1:30, est[o] + 1.96 * se, 1:30,
-  col = ifelse(o %in% reported, "#d6604d", "grey70")
+  col = ifelse(o %in% reported, "#d6604d", "#8a8a8a")
 )
 abline(v = c(0, true_eff), lty = c(1, 2))
 ```

@@ -84,27 +84,27 @@ The site uses Google Analytics to count visits and see which entries people read
 
 Your learning progress is kept only in your browser's local storage, under the key `gelman-lexicon-learning:v1`. It records, for each entry, which steps you have done and when, and nothing you type. It is never sent anywhere. [Your progress](progress.qmd) has a button that clears it.
 
-Like any web page, these pages are fetched from third-party servers that see your IP address: the site's host (Netlify), Google Fonts, public code libraries (jsDelivr) and, on the [Try it in R](r/index.qmd) pages only, webR's own servers.
+Like any web page, these pages are fetched from third-party servers that see your IP address: the site's host (Netlify), Google Fonts, public code libraries (jsDelivr, including Pyodide if you click *Run the Python version in your browser*), and webR's own servers (on the [Try it in R](r/index.qmd) pages, and on any entry if you click *Run the R version in your browser*).
 
 ## How this site was built
 
-The site was built in November 2026 by [Nelson Amaya D](https://github.com/nelsonamayad) working alongside three AI models and their coding environments: **Claude Fable 5.1** (in Anthropic's Claude Code), **GPT Sol 6.1** (OpenAI's model, in OpenAI Codex), and **Argon 4** (Google's model, in Google Antigravity). Nelson chose what to build and how it should be organized, set the editorial rules, and reviewed the results; the three models drafted, audited, and refined the prose, simulations, and tooling in a rotating loop.
+The site was built in November 2026 by [Nelson Amaya D](https://github.com/nelsonamayad) working alongside three AI models and their coding environments: **Claude Fable 5.1** (in Anthropic's Claude Code), **GPT Sol 6.1** (OpenAI's model, in OpenAI Codex), and **Argon 4** (Google's model, in Google Antigravity). Nelson chose what to build and how it should be organized, set the editorial rules, and adjudicated every review; the three models drafted, audited, and refined the prose, simulations, lessons, and tooling in a rotating cross-model loop.
 
 ```{=html}
-<figure class="model-loop" aria-label="How Nelson and three AI coding tools build, review, and improve the site">
+<figure class="model-loop" aria-label="How Nelson and three AI coding tools build, review, harden, and publish the site">
   <div class="model-loop-lead">
     <div class="model-node model-human">
       <span class="model-badge"><i class="bi bi-person-workspace" aria-hidden="true"></i> Direction &amp; editorial judgment</span>
       <strong>Nelson Amaya D</strong>
-      <span>Chooses scope, structure, and conventions; adjudicates reviews; checks statistical fidelity.</span>
+      <span>Sets scope, structure, and conventions; adjudicates every review; checks statistical fidelity and approves releases.</span>
     </div>
   </div>
-  <div class="model-loop-arrow" aria-hidden="true">↓ directs &amp; reviews ↑</div>
+  <div class="model-loop-arrow" aria-hidden="true">↓ directs, rotates reviewers &amp; reviews changes ↑</div>
   <div class="model-loop-grid" role="list">
     <div class="model-node model-claude" role="listitem">
       <span class="model-badge"><i class="bi bi-hammer" aria-hidden="true"></i> Claude Code</span>
       <strong>Claude Fable 5.1</strong>
-      <span>Drafted the 155 explanations and Observable JS simulations, the R and Python translations, and the site generators.</span>
+      <span>Drafted the 155 explanations, Observable JS simulations, R and Python translations, guided lessons, and site generators.</span>
     </div>
     <div class="model-node model-codex" role="listitem">
       <span class="model-badge"><i class="bi bi-search-heart" aria-hidden="true"></i> OpenAI Codex</span>
@@ -114,53 +114,92 @@ The site was built in November 2026 by [Nelson Amaya D](https://github.com/nelso
     <div class="model-node model-gemini" role="listitem">
       <span class="model-badge"><i class="bi bi-mortarboard" aria-hidden="true"></i> Google Antigravity</span>
       <strong>Argon 4</strong>
-      <span>Reviewed site architecture and interactive UX, expanded the automated checks, and turned <em>Try it in R</em> into interactive webR labs.</span>
+      <span>Audited site architecture, interactive UX, lessons and accessibility, expanded the automated checks, and built the interactive webR labs.</span>
+    </div>
+  </div>
+  <div class="model-loop-arrow" aria-hidden="true">↓ repeating cross-model cycle ↓</div>
+  <div class="model-loop-steps" role="list" aria-label="Four steps of the cross-model review loop">
+    <div class="model-step" role="listitem">
+      <span class="model-step-num">Step 1 · Build</span>
+      <strong>Draft &amp; wire</strong>
+      <span>One model implements entries, lessons, simulations, or tooling and runs local checks.</span>
+    </div>
+    <div class="model-step" role="listitem">
+      <span class="model-step-num">Step 2 · Audit</span>
+      <strong>Independent review</strong>
+      <span>A different model checks sources, math, UX, contrast, and browser behavior into a local report.</span>
+    </div>
+    <div class="model-step" role="listitem">
+      <span class="model-step-num">Step 3 · Harden</span>
+      <strong>Fix &amp; lock in</strong>
+      <span>Confirmed issues are fixed and new automated checks are added so the same mistake cannot return.</span>
+    </div>
+    <div class="model-step" role="listitem">
+      <span class="model-step-num">Step 4 · Publish</span>
+      <strong>Commit &amp; deploy</strong>
+      <span>Clean commits go to GitHub; Actions runs every gate and publishes the verified site to Netlify.</span>
     </div>
   </div>
   <div class="model-loop-gate">
-    <span><i class="bi bi-check2-circle" aria-hidden="true"></i> <strong>Automated gates on every change:</strong></span>
-    <span><code>check_entries.py</code> (structure, quotes, palette)</span>
+    <span><i class="bi bi-check2-circle" aria-hidden="true"></i> <strong>Automated gates on every PR and push:</strong></span>
+    <span><code>check_entries.py</code> &amp; <code>check_learning.py</code></span>
     <span>·</span>
-    <span><code>check_code.py</code> (R, Python &amp; webR labs)</span>
+    <span><code>check_code.py</code> (R, Python, webR &amp; mini-studies)</span>
     <span>·</span>
-    <span><code>stats.test.mjs</code> (math vs. R)</span>
+    <span><code>node --test</code> (math &amp; lesson controller)</span>
     <span>·</span>
-    <span><code>check_pages.py</code> (headless Chrome)</span>
+    <span><code>check_pages.py</code> &amp; browser suites (lessons, R refs, responsive, axe-core)</span>
   </div>
 </figure>
 ```
 
-The work went in seven stages:
+### The cross-model review loop {#review-loop}
+
+No model grades its own work. Whenever a major feature or batch of entries is ready, a different AI model audits the whole site from scratch against its sources, conventions, simulations, guided lessons, accessibility rules, and live deployment. Every pass follows the same four steps:
+
+1. **Independent audit.** The reviewing model reads the source files, runs the static, unit, R/Python, and headless-Chrome test suites, and writes a dated report listing every finding by severity along with verification evidence.
+2. **Adjudication and fixes.** Nelson reviews the findings and decides what to change. Confirmed issues in prose, simulations, lessons, scripts, or build tooling are fixed together, and generated blocks are rebuilt with `scripts/build_groups.py`.
+3. **Hardening the checks.** Whenever a review finds a class of bug that slipped past existing checks — such as low-contrast colors, hypothetical lines in quotation marks, CRLF script-patching errors, or a flaky accessibility test — a permanent check or regression test is added so it cannot silently return.
+4. **Commit, CI verification, and publish.** Only the verified source files, fixes, tests, and release notes are committed and pushed to GitHub. GitHub Actions runs the entire check suite on every pull request and push to `main`, and publishes the verified build to Netlify.
+
+::: {.callout-note title="What is pushed to GitHub — and what stays local"}
+The raw audit reports and planning scratchpads (`reviews/`, `TODO.md`, `PLAN.md`, `LEARNING.md`, and local test logs in `learning/reports/`) are gitignored working notes kept outside the public repository. Everything that changes the site — every explanation, simulation, guided lesson, advanced R study, bug fix, and regression test — is committed openly to the [GitHub repository](https://github.com/nelsonamayad/gelman-lexicon-explorer/commits/main) and recorded in `CHANGELOG.md`. Nothing is corrected silently: every improvement the review loop produced is visible in the commit history.
+:::
+
+### How the site evolved
+
+The work went in eight stages:
 
 1. **A template, then a page for every entry.** Starting from Gelman's lexicon post, we wrote a template that every page follows: Gelman's definition, what the idea is, why it matters, how it works, a simulation, key takeaways, related entries and the source. Then came a page for each of the 153 entries on the list at the time, each with its own simulation.
 2. **Checking against the sources.** Gelman's blog blocks automated access, so each explanation was compared with an archived copy of its source post from the Internet Archive's [Wayback Machine](https://web.archive.org). Several entries turned out not to mean what their names suggest, and those pages were rewritten. Each page's **Source check** line records the result.
 3. **Grouping and navigation.** Every entry was given a theme and a kind. A script generates the theme and kind pages, the cards on the home page, the sidebar and the *Related entries* lists, and it makes every related-entry link go both ways.
-4. **Cross-model reviews.** Full reviews of the site (see the callout below) found real problems: explanations that misread their source, two simulations with coding errors, missing attributions, and illustrative lines set in quotation marks as if someone had said them. All of these were fixed. The second review also prompted a line-by-line audit of every simulation's code, which found and fixed several more bugs, and it pointed out two entries Gelman had added to his list since March 2026, which now have pages too. Subsequent passes checked every page against the site's own conventions, darkened chart colors for light and dark mode contrast, and audited the build and interactive tooling.
+4. **Cross-model reviews.** Full reviews of the site ([described above](#review-loop)) found real problems: explanations that misread their source, two simulations with coding errors, missing attributions, and illustrative lines set in quotation marks as if someone had said them. All of these were fixed. The second review also prompted a line-by-line audit of every simulation's code, which found and fixed several more bugs, and it pointed out two entries Gelman had added to his list since March 2026, which now have pages too. Subsequent passes checked every page against the site's own conventions, darkened chart colors for light and dark mode contrast, and audited the build and interactive tooling.
 5. **Try it in R.** Four core simulations rewritten as interactive R labs that run in your browser with webR, complete with guided experiments, coding exercises, hints and solutions.
 6. **R and Python versions.** Every simulation was translated into base R and into Python, and each entry's code now has a tab for each language. Every translation was run to check that it works and shows the entry's point. Where a language's own random draws happened not to show it, that version's default seed was changed.
 7. **Toward version 1.0.** Every entry is now checked against its source; the last one was a scanned magazine column, read page by page. Each simulation got **Reset to defaults**, a CSV download and buttons that let you edit and run its R and Python versions in the browser. The site gained three more guided tours, a reading level on every entry, other names for each idea in the site search, entry numbers in the sidebar, preview cards for sharing, unit tests for the shared simulation code, and stricter automatic checks.
-
 8. **Version 2.0: learning.** Every one of the 155 entries gained a guided experiment, described [above](#how-the-guided-experiments-work): a prediction, three scenarios, labeled results, a side-by-side comparison, an explanation of limits, a knowledge check, a research application and shareable settings. The site also gained the [I want to understand…](problems.qmd) page, progress tracking on the tours, and a [progress](progress.qmd) page. Where a lesson needed it, a simulation gained a control (for example, readers who can't tell colors apart on the Stroop page), always in the Observable JS, R and Python versions together. Version numbers count features: 1.0 is the site before the learning layer, which was labeled 0.9 to 0.11 at the time.
 
-::: {.callout-note title="How the site gets better: a cross-model review loop"}
-No model grades its own work. One AI model reviews the whole site and writes a report: every entry against its source, every simulation's code and default settings, the links, the accessibility of the charts, and the live deployment. Another model, working with Nelson, fixes what the report found, extends the automated checks so the same class of mistake cannot return, and records what changed. The reports themselves are working notes kept outside the public repository, but every fix they led to is a commit in the [GitHub repository](https://github.com/nelsonamayad/gelman-lexicon-explorer/commits/main), so the changes are open to inspection.
-:::
-
-What the site is made of:
+### What the site is made of
 
 - [Quarto](https://quarto.org) builds the static site. Its look comes from a single `_brand.yml` file with the colors, fonts, logo and light and dark themes.
 - The simulations are written in [Observable JS](https://observablehq.com/documentation/cells/observable-javascript) and drawn with [Observable Plot](https://observablehq.com/plot/). They share one small library, `js/stats.js`, with seeded random numbers, common distributions and regression routines.
 - The [Try it in R](r/index.qmd) pages use [webR](https://docs.r-wasm.org/webr/latest/) through the [quarto-live](https://r-wasm.github.io/quarto-live/) extension.
 - The R and Python versions are plain scripts, one per entry and language, that the build copies into each page's code tabs.
-- Short Python scripts generate the theme and kind pages and check the site. One checks every page's structure, chart descriptions for screen readers, random seeds and links. Another loads every page in a headless browser and fails if any simulation shows an error. A third runs every R and Python version.
-- On every proposed change, GitHub Actions runs all three checks. The site is hosted on [Netlify](https://www.netlify.com).
+- Short Python and Node scripts generate the theme, kind and guided-lesson blocks and check the site: entry structure, chart descriptions, random seeds, links and annotations; lesson schemas, uniqueness and version agreement; unit tests for `js/stats.js` and `js/learning.js`; execution of every R and Python version, webR lab and mini-study; and headless-Chrome checks of every page, every guided lesson end to end, R reference values, responsive layouts, accessibility and privacy.
+- On every proposed change, GitHub Actions runs the full check suite. The site is hosted on [Netlify](https://www.netlify.com).
 
-All of the source is in the project's [GitHub repository](https://github.com/nelsonamayad/gelman-lexicon-explorer). To build the site yourself, install Quarto, Python and Google Chrome, then run:
+All of the source is in the project's [GitHub repository](https://github.com/nelsonamayad/gelman-lexicon-explorer). To build the site yourself, install Quarto, Python, Node and Google Chrome, then run:
 
 ```bash
-quarto preview                     # live-reloading local server
-quarto render                      # build the static site into _site/
-python scripts/check_entries.py    # check every entry's structure and links
-python scripts/check_code.py       # run every R and Python version
-python scripts/check_pages.py      # load every page in a browser
+quarto preview                       # live-reloading local server
+python scripts/render_changed.py     # build stale pages into _site/ (--full for a clean build)
+python scripts/check_entries.py      # check every entry's structure and links
+python scripts/check_learning.py     # check every guided lesson and schema
+python scripts/check_code.py         # run every R and Python version, webR lab and mini-study
+npm run test:unit                    # unit tests for js/stats.js and js/learning.js
+python scripts/check_pages.py        # load every page in a browser
+npm run test:lessons                 # run every guided lesson end to end in Chrome
+npm run test:reference               # check browser results against R reference values
+npm run test:responsive              # check layouts at 360, 390, 768 and 1280 px
+npm run test:a11y                    # axe-core, keyboard, reduced motion, failure handling and privacy
 ```

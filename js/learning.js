@@ -352,8 +352,9 @@ const LIT = String.raw`(-?\d+(?:\.\d+)?(?:e-?\d+)?|"[^"]*"|'[^']*'|TRUE|FALSE|Tr
 
 // Strip an R script's Quarto annotation markers and trailer.
 export function stripAnnotations(code) {
-  const i = code.lastIndexOf("\n# Annotations\n");
-  return (i >= 0 ? code.slice(0, i) : code).replace(/\s*# <\d+>$/gm, "").trimEnd() + "\n";
+  const norm = code.replace(/\r\n?/g, "\n");
+  const i = norm.lastIndexOf("\n# Annotations\n");
+  return (i >= 0 ? norm.slice(0, i) : norm).replace(/\s*# <\d+>$/gm, "").trimEnd() + "\n";
 }
 
 // Rewrite the top-of-script assignment for each mapped control. `map` comes
@@ -361,7 +362,8 @@ export function stripAnnotations(code) {
 // variable is assigned a literal exactly once; a line that no longer matches
 // is skipped and listed as "set by hand" rather than guessed at.
 export function patchScript(code, lang, map, controls, values, header = []) {
-  const lines = (lang === "r" ? stripAnnotations(code) : code).split("\n");
+  const norm = code.replace(/\r\n?/g, "\n");
+  const lines = (lang === "r" ? stripAnnotations(norm) : norm).split("\n");
   const applied = [];
   const manual = [];
   for (const c of controls) {
@@ -477,14 +479,6 @@ function download(name, text, type) {
   }, 1000);
 }
 
-const ORIGIN_NOTE = {
-  "Analytical": "exact calculation",
-  "Monte Carlo": "simulated draws",
-  "Toy-model output": "hypothetical toy model",
-  "User choice": "your choice",
-  "Worked example": "fixed example",
-};
-
 class Lesson {
   constructor(cfg, els) {
     this.cfg = cfg;
@@ -495,6 +489,7 @@ class Lesson {
     this.current = null;
     this.frozen = null;
     this.activePreset = null;
+    this.dirty = false;
     this.prediction = null; // {choice, revealed}
     this.waiters = [];
     this.errors = [];
@@ -539,12 +534,16 @@ class Lesson {
   listen() {
     for (const el of Object.values(this.els)) {
       if (!el || !el.addEventListener) continue;
+      // Listen in the capture phase so trusted edits on debounced controls
+      // (js/stats.js debounce calls stopImmediatePropagation in the bubble
+      // phase) still mark the experiment and clear any stale preset highlight.
       el.addEventListener("input", (e) => {
         if (e.isTrusted) {
           this.mark("experiment_attempted");
           this.lastChange = "manual";
+          this.dirty = true;
         }
-      });
+      }, true);
     }
     // _sim-tools.html asks before doing its own Reset and CSV download.
     document.addEventListener("lexicon:reset", (e) => {
@@ -596,6 +595,8 @@ class Lesson {
     if (user) {
       this.mark("experiment_attempted");
       this.lastChange = "preset";
+      this.dirty = true;
+      this.syncURL(p.values, id);
     }
     return this.waitFor(p.values);
   }
@@ -603,10 +604,29 @@ class Lesson {
   reset() {
     this.activePreset = null;
     this.frozen = null;
+    this.dirty = false;
+    this.lastChange = null;
     this.setControls(this.defaults);
     this.renderScenarioState();
     this.renderCompare();
+    try {
+      if (window.history && window.history.replaceState && window.location.search) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      }
+    } catch {
+      /* ignore restricted history contexts */
+    }
     return this.waitFor(this.defaults);
+  }
+
+  syncURL(values, preset) {
+    try {
+      if (!window.history || !window.history.replaceState) return;
+      const qs = encodeState(this.controls, values, preset);
+      window.history.replaceState(null, "", window.location.pathname + "?" + qs + window.location.hash);
+    } catch {
+      /* ignore restricted history contexts */
+    }
   }
 
   restoreFromURL() {
@@ -641,11 +661,12 @@ class Lesson {
     const matches = (x) => Object.entries(x.values).every(([k, v]) => sameValue(this.current.values[k], v));
     const p = this.activePreset && this.cfg.presets.find((x) => x.id === this.activePreset);
     if (p && !matches(p) && this.lastChange === "manual") this.activePreset = null;
-    if (!this.activePreset && this.lastChange !== "manual" && !this.restoring) {
+    if (!this.activePreset && this.lastChange !== "manual") {
       const hit = this.cfg.presets.find(matches);
       if (hit) this.activePreset = hit.id;
     }
     this.current.preset = this.activePreset;
+    if (this.dirty) this.syncURL(this.current.values, this.activePreset);
     this.renderScenarioState();
     this.renderObserve();
     this.renderCompare();
@@ -716,7 +737,6 @@ class Lesson {
       change.hidden = true;
       reveal.disabled = true;
       fb.replaceChildren();
-      form.querySelectorAll(".lx-choice").forEach((l) => l.classList.remove("is-chosen-right", "is-chosen-wrong"));
     });
     reveal.addEventListener("click", () => {
       if (!this.prediction) return;
@@ -833,7 +853,11 @@ class Lesson {
     const charts = [...(document.getElementById("simulated-example") || document).querySelectorAll("svg[aria-label]")]
       .filter((s) => !s.closest(".lx-root"))
       .slice(0, 2)
-      .map((s) => s.cloneNode(true));
+      .map((s) => {
+        const clone = s.cloneNode(true);
+        clone.setAttribute("aria-label", "Run A (frozen): " + (clone.getAttribute("aria-label") || "chart"));
+        return clone;
+      });
     this.frozen = {...JSON.parse(JSON.stringify({values: this.current.values, outcome: {metrics: this.current.outcome.metrics, na: this.current.outcome.na}, preset: this.current.preset})), charts};
     this.renderCompare();
   }
@@ -873,11 +897,7 @@ class Lesson {
     const figs = A.charts.length
       ? h("div", {class: "lx-frozen-charts"},
           h("p", {class: "lx-hint", text: "A's chart as it was when you froze it. B is the live chart above. Each chart sets its own axis ranges, so compare the numbers in the table rather than the heights."}),
-          A.charts.map((svg) => {
-            const fig = h("figure", {class: "lx-frozen"}, svg, h("figcaption", {text: "Run A (frozen)"}));
-            svg.setAttribute("aria-label", "Run A (frozen): " + (svg.getAttribute("aria-label") || "chart"));
-            return fig;
-          }))
+          A.charts.map((svg) => h("figure", {class: "lx-frozen"}, svg, h("figcaption", {text: "Run A (frozen)"}))))
       : null;
     this.compare.replaceChildren(h("div", {class: "lx-table-wrap"}, table), h("p", {class: "lx-hint", text: note}), figs);
     if (B && A && !this.comparedOnce && JSON.stringify(A.values) !== JSON.stringify(B.values)) {
@@ -918,6 +938,7 @@ class Lesson {
       return b;
     };
     const dataBtn = btn("table", "Simulated data (CSV)", () => this.downloadData());
+    dataBtn.hidden = !this.cfg.data;
     this.dataBtn = dataBtn;
     const actions = h("div", {class: "lx-actions"},
       copy,

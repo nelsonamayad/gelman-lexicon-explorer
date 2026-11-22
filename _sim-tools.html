@@ -173,8 +173,9 @@
   };
 
   var stripTrailer = function (code) {
-    var i = code.lastIndexOf("\n# Annotations\n");
-    return (i >= 0 ? code.slice(0, i) : code).replace(/\s*# <\d+>$/gm, "").trim() + "\n";
+    var norm = code.replace(/\r\n?/g, "\n");
+    var i = norm.lastIndexOf("\n# Annotations\n");
+    return (i >= 0 ? norm.slice(0, i) : norm).replace(/\s*# <\d+>$/gm, "").trim() + "\n";
   };
 
   var addRunner = function (pane, lang) {

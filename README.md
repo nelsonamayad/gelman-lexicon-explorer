@@ -13,8 +13,8 @@ Since 2009, Andrew Gelman has kept a running list of short, funny names for
 known as they should be": the statistical significance filter, the garden of
 forking paths, the kangaroo, the piranha principle, Mister P, and 150 more.
 This site is an homage to that list. It gives each of the 155 entries its own
-page, so you can read what the idea is, why it matters, and how it works, and
-then move the sliders and watch it happen.
+page, so you can move the sliders and watch the idea happen in a guided
+experiment, and read what it is, why it matters, and how it works.
 
 > This is an independent study aid. It is not affiliated with, endorsed by or
 > reviewed by Andrew Gelman. The entry names and definitions are his; the
@@ -26,7 +26,10 @@ then move the sliders and watch it happen.
   the same shape: Gelman's definition, *At a glance*, the simulation with its
   guided experiment, *Check your learning*, then *What it is*, *Why it
   matters*, *How it works*, *Try it in research*, key takeaways, related
-  entries, and the source.
+  entries, and the source. The more technical material (the mechanism step by
+  step, a lesson's assumptions, the advanced mini-studies) is folded into
+  colored boxes that open on request; the limits of each demonstration always
+  stay visible.
 - **A guided experiment on every page.** Predict what will happen, run three
   scenarios (Baseline, Contrast, Stress), compare two runs side by side, read
   why the result comes out as it does and where it stops holding, and answer
@@ -75,19 +78,24 @@ issue** and **Edit this page** links that come straight here.
 
 - **Found a mistake?** [Open an issue](https://github.com/nelsonamayad/gelman-lexicon-explorer/issues)
   with the entry's name and what is wrong.
-- **Want to fix it yourself?** Edit the entry under `concepts/` and open a
-  pull request. Every pull request is checked automatically (front matter and
-  structure, chart labels, links, the R and Python scripts, an incremental or
-  full render as needed, and a load of every page in a headless browser), so a
-  change can't break a page without the check failing first.
+- **Want to fix it yourself?** Edit the entry under `concepts/` (or its lesson
+  under `learning/entries/`) and open a pull request. Every pull request is
+  checked automatically: front matter and structure, chart labels, links and
+  lessons; unit tests; every R and Python script; an incremental or full
+  render as needed; and, in a headless browser, every page, every guided
+  lesson end to end, reference values, layouts at four widths, and
+  accessibility, failure handling and privacy. A change can't break a page
+  without a check failing first.
 - **Adding or rewriting an entry?** Start from `_template.qmd`. The conventions
   (page structure, quotation rules, how the simulations and the R and Python
   scripts are written) are documented in [CLAUDE.md](CLAUDE.md).
 
 ## Run it locally
 
-You need [Quarto](https://quarto.org/docs/get-started/) 1.12 or later and
-Python 3. The optional checks also use Google Chrome, R, NumPy and Matplotlib.
+You need [Quarto](https://quarto.org/docs/get-started/) 1.12 or later (CI
+uses 1.12.1) and Python 3. The checks also use Node.js 22 or later, Google
+Chrome, R, NumPy, Matplotlib and the Python package `jsonschema`; run
+`npm install` once for axe-core, the browser tests' only npm dependency.
 
 ```bash
 git clone https://github.com/nelsonamayad/gelman-lexicon-explorer.git
@@ -105,9 +113,7 @@ project-wide build. GitHub Actions caches the last successful `_site`, runs
 the same incremental selector, and still opens every resulting page in Chrome;
 a cache miss or site-wide change automatically produces a full build.
 
-Before opening a pull request, run the same checks as the workflow (the
-lesson check needs `pip install jsonschema`; the accessibility check needs
-`npm install` once, for axe-core):
+Before opening a pull request, run the same checks as the workflow:
 
 ```bash
 python scripts/check_entries.py          # front matter, sections, chart labels, seeds, links, annotations
@@ -155,8 +161,10 @@ reciprocal. A new entry also needs a lesson in `learning/entries/<slug>.json`;
 |---|---|
 | `concepts/*.qmd` | One page per lexicon entry (follow `_template.qmd`) |
 | `sims/r/*.R`, `sims/python/*.py` | R and Python versions of each simulation, shown in the code tabs |
-| `js/stats.js`, `tests/` | Shared simulation helpers imported by every entry, and their unit tests |
+| `js/stats.js` | Shared simulation helpers imported by every entry |
+| `tests/`, `package.json` | Unit tests, and the headless-Chrome browser tests in `tests/browser/` (axe-core is their only npm dependency) |
 | `_sim-tools.html` | Reset, CSV download and run-in-browser buttons under each simulation |
+| `_a11y.html`, `_analytics.html`, `_noscript.html`, `_storage.html` | Accessibility fixes, consent-gated analytics, folded text without JavaScript, and a fallback when the browser blocks storage |
 | `learning/entries/*.json`, `learning/schema.json` | One guided lesson per entry, and the schema it must follow |
 | `js/learning.js`, `_learning.html` | The lesson controller (prediction, scenarios, comparison, quiz, sharing, progress) and its loader |
 | `learning/applications/*.R` | Reproducible base-R mini-studies for twelve entries |
@@ -165,18 +173,44 @@ reciprocal. A new entry also needs a lesson in `learning/entries/<slug>.json`;
 | `start-here.qmd`, `tours/*.qmd` | The guided tours |
 | `r/*.qmd` | The *Try it in R* pages (webR) |
 | `themes/*.qmd`, `kinds/*.qmd`, `_sidebar.yml`, `_group-cards.md`, `_kind-cards.md` | Generated by `scripts/build_groups.py`; don't edit by hand |
-| `scripts/` | The incremental renderer, `build_groups.py`, the checks, the coverage report, the release-date script and `make_cards.py` (preview cards in `assets/cards/`) |
+| `scripts/` | The incremental renderer, `build_groups.py`, the checks, the coverage report, the release-date script, and the image makers (`make_cards.py`, `make_social_card.py`, `make_hero.py`) |
+| `assets/` | The logo (`logo-curves.svg`, also the favicon), the site-wide preview image and each entry's preview card |
 | `_quarto.yml`, `_brand.yml`, `styles.css` | Site structure, brand and styling |
 | `.github/workflows/` | Check-and-publish workflow (Netlify) and a manual alternative (Posit Connect Cloud) |
 
-## For maintainers: releases and publishing
+## For maintainers: review loop, pushing to GitHub, and releases
+
+The site is maintained with a rotating **cross-model review loop** (described on
+the [About page](https://gelman-lexicon-explorer.netlify.app/about.html#review-loop)):
+no model grades its own work. After a major build, a different model runs a full
+audit (sources, math, lessons, browser behavior, accessibility, and deployment)
+into a local dated report under `reviews/`; confirmed fixes are applied together
+with new automated regression checks, and the full suite is re-run before
+pushing.
+
+- **What goes to GitHub:** all source pages, simulations, guided lessons,
+  generated blocks (`scripts/build_groups.py`), tests, scripts, and `CHANGELOG.md`
+  — in clear commits that serve as the public audit trail.
+- **What stays local (gitignored, never pushed):** raw review reports and
+  coverage summaries (`reviews/`), local planning notes (`TODO.md`, `PLAN.md`,
+  `LEARNING.md`), local test logs (`learning/reports/`), and rendered output
+  (`_site/`). Check `git status` before committing.
 
 Version numbers count features (see `CHANGELOG.md`). To release, set the
 date with `python scripts/set_release_date.py "1 December 2026"`, which fills
-it into the home page and the changelog, then commit, tag `vX.Y` (annotated)
-and push `main` and the tag. The publish step refuses to deploy while the
-home page still says `RELEASE-DATE`.
+it into the home page and the changelog (and `check_learning.py` verifies both
+dates match), then commit, tag `vX.Y` (annotated) and push `main` and the tag:
 
+```bash
+git status                               # confirm only tracked project files are staged
+git commit -m "Release version X.Y"
+git tag -a vX.Y -m "Version X.Y"
+git push origin main vX.Y
+```
+
+The publish step refuses to deploy while the home page still says
+`RELEASE-DATE`, but it can't tell a future date from today's: date a release
+for the day it goes live.
 
 The workflow in `.github/workflows/publish.yml` restores the last successful
 rendered-site cache, rebuilds only stale pages, checks every resulting page,

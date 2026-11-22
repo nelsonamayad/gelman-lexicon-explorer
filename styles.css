@@ -712,6 +712,16 @@ details.code-fold[open] > summary {
   border-radius: 0 0.35rem 0.35rem 0;
 }
 
+/* Small red text inside simulation tables (4.5:1+ contrast in both modes,
+   matching .today-label; chart red #d6604d is only 3.4:1 on the light ground). */
+.sim-accent-red {
+  color: #b5452f;
+}
+
+.quarto-dark .sim-accent-red {
+  color: #e8846f;
+}
+
 /* Simulation tools (_sim-tools.html): reset, download, run in the browser. */
 .sim-tools {
   display: flex;
@@ -814,10 +824,15 @@ body .quarto-title-breadcrumbs .breadcrumb li:last-of-type a {
   color: var(--bs-secondary-color);
 }
 
-/* Inline code in dark mode kept the light theme's pale background under light
-   text (2:1). */
+/* Inline code and fenced code blocks in dark mode kept the light theme's pale
+   background under light text. */
 body.quarto-dark :not(pre) > code {
   background-color: rgba(255, 255, 255, 0.1);
+}
+
+body.quarto-dark div.sourceCode,
+body.quarto-dark pre.sourceCode {
+  background-color: #1c2128;
 }
 
 /* ---------- About page: multi-model workflow depiction ---------- */
@@ -894,6 +909,38 @@ body.quarto-dark :not(pre) > code {
   border-top-color: #1a9850;
 }
 
+.model-loop-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.model-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  background: var(--bs-body-bg);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.model-step-num {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bs-primary);
+}
+
+.model-step strong {
+  font-size: 0.96rem;
+}
+
 .model-loop-gate {
   display: flex;
   flex-wrap: wrap;
@@ -909,8 +956,20 @@ body.quarto-dark :not(pre) > code {
   color: var(--bs-secondary-color);
 }
 
+@media (max-width: 991.98px) {
+  .model-loop-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 767.98px) {
   .model-loop-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .model-loop-steps {
     grid-template-columns: minmax(0, 1fr);
   }
 }

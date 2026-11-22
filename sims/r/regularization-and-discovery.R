@@ -18,7 +18,7 @@ cat("Of the true top 20, the raw estimates find ",
 )
 
 plot(theta, y, # <6>
-  pch = 19, cex = 0.6, col = "grey60",
+  pch = 19, cex = 0.6, col = "#8a8a8a",
   xlab = "True effect", ylab = "Estimate"
 )
 points(theta[top(y)], y[top(y)], col = "#d6604d", cex = 1.4)

@@ -14,9 +14,9 @@
   "prediction": {
     "prompt": "In the first layer (bubbles sized by the 2025 index), can you tell which city grew the most since 2015?",
     "choices": [
-      "No: the bubbles show only the 2025 level, and areas are hard to compare anyway",
+      "No: the bubbles show only the 2025 level",
       "Yes: the biggest bubble grew the most",
-      "Yes, if you look carefully at the colors"
+      "Yes: the colors show which cities grew"
     ],
     "correct_index": 0,
     "feedback": [
