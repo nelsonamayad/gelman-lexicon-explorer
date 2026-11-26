@@ -4,7 +4,7 @@ Version numbers count features. A new major version adds a new kind of
 experience to the site; a minor version refines what is already there. The
 home page shows the current version, and `VERSION` holds it for the checks.
 
-## [2.0] – 26 November 2026
+## [2.0] – 11 December 2026
 
 The learning release: every entry becomes a guided experiment.
 

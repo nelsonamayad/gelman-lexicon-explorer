@@ -52,7 +52,7 @@ listing:
 
 [An independent homage to the original lexicon · About the project](about.qmd){.home-about}
 
-[Version 2.0, 26 November 2026.]{.site-version}
+[Version 2.0, 11 December 2026.]{.site-version}
 ::::
 
 :::: {.home-feature}
