@@ -57,7 +57,7 @@ jobs:
       # the renderer perform a normal full build. A SHA-specific key makes each
       # successful run immutable; restore-keys selects the newest predecessor.
       - name: Restore last rendered site
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: _site
           key: rendered-site-v1-${{ runner.os }}-${{ github.sha }}
